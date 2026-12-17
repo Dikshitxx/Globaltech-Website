@@ -1,4 +1,3 @@
-import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
 
 // Array containing company services.
@@ -21,9 +20,6 @@ const services = [
 export default function Home() {
   return (
     <>
-      {/* Website Navbar */}
-      <Navbar />
-
       <main>
         {/* ================= HOME SECTION ================= */}
         <section
