@@ -1,1 +1,39 @@
 @import "tailwindcss";
+
+/* The incoming image expands from the lower-right in a curved diagonal wipe. */
+.hero-carousel__image {
+  animation: globaltech-hero-zoom 12s ease-in-out infinite alternate;
+}
+
+.hero-carousel__image--revealing {
+  animation:
+    globaltech-hero-reveal 950ms cubic-bezier(0.2, 0.7, 0.2, 1) both,
+    globaltech-hero-zoom 12s ease-in-out infinite alternate;
+}
+
+@keyframes globaltech-hero-reveal {
+  from {
+    clip-path: ellipse(0% 0% at 100% 100%);
+    opacity: 0.35;
+  }
+  to {
+    clip-path: ellipse(155% 155% at 0% 0%);
+    opacity: 1;
+  }
+}
+
+@keyframes globaltech-hero-zoom {
+  from {
+    transform: scale(1.015);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-carousel__image,
+  .hero-carousel__image--revealing {
+    animation: none;
+  }
+}

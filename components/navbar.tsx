@@ -369,14 +369,14 @@ export default function Navbar() {
   );
 
   const navSurface = isScrolled
-    ? "border-[#DCE5F0]/90 bg-white/72 shadow-[0_8px_24px_rgba(15,23,42,0.11)]"
+    ? "border-white/85 bg-white/75 shadow-[0_10px_28px_rgba(8,123,238,0.09)]"
     : pathname === "/"
-      ? "border-[#DCE5F0]/75 bg-white/55 shadow-[0_5px_20px_rgba(15,23,42,0.05)]"
-      : "border-[#DCE5F0]/75 bg-white/80 shadow-[0_5px_20px_rgba(15,23,42,0.05)]";
+      ? "border-white/85 bg-white/60 shadow-[0_8px_26px_rgba(8,123,238,0.08)]"
+      : "border-white/85 bg-white/82 shadow-[0_8px_26px_rgba(8,123,238,0.08)]";
 
   return (
     <header
-      className={`sticky top-0 z-50 flex min-h-16 items-center bg-transparent px-4 py-2 transition-transform duration-300 ease-out motion-reduce:transition-none lg:min-h-[72px] lg:px-[clamp(20px,3vw,40px)] lg:py-3 ${isNavigationHidden ? "-translate-y-[calc(100%+20px)]" : "translate-y-0"} ${pathname === "/" ? "-mb-16 lg:-mb-[72px]" : ""}`}
+      className={`sticky top-0 z-50 flex min-h-16 items-center bg-transparent px-4 py-2 transition-transform duration-300 ease-out motion-reduce:transition-none lg:min-h-[88px] lg:px-[clamp(20px,3vw,40px)] lg:py-3 ${isNavigationHidden ? "-translate-y-[calc(100%+20px)]" : "translate-y-0"} ${pathname === "/" ? "-mb-16 lg:-mb-[88px]" : ""}`}
       onKeyDown={(event) => {
         if (event.key === "Escape") {
           setOpenDropdown(null);
@@ -391,7 +391,7 @@ export default function Navbar() {
     >
       <nav
         aria-label="Main navigation"
-        className={`relative mx-auto grid min-h-12 w-full max-w-[1240px] min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center rounded-[14px] border px-3 py-1 backdrop-blur-[18px] transition-[background-color,border-color,box-shadow] duration-200 lg:min-h-11 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:rounded-2xl lg:px-5 ${navSurface}`}
+        className={`relative mx-auto grid min-h-12 w-full max-w-[1240px] min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center rounded-[20px] border px-3 py-1 backdrop-blur-[18px] transition-[background-color,border-color,box-shadow] duration-200 lg:min-h-16 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:rounded-[30px] lg:px-7 ${navSurface}`}
         onBlur={(event) => {
           if (
             event.relatedTarget instanceof Node &&
@@ -535,7 +535,7 @@ export default function Navbar() {
             </svg>
           </span>
           <Link
-            className="hidden min-h-[34px] items-center justify-center gap-2 rounded-full bg-[#087BEE] px-4 text-xs font-semibold leading-none text-white no-underline transition-[background-color,box-shadow,transform] duration-150 hover:-translate-y-px hover:bg-[#0564C7] hover:shadow-[0_5px_12px_rgba(8,123,238,0.18)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#087BEE] lg:inline-flex"
+            className="hidden min-h-12 items-center justify-center gap-2 rounded-full bg-[#087BEE] px-5 text-[13px] font-semibold leading-none text-white no-underline transition-[background-color,box-shadow,transform] duration-150 hover:-translate-y-px hover:bg-[#0564C7] hover:shadow-[0_5px_12px_rgba(8,123,238,0.18)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#087BEE] lg:inline-flex"
             href="/#contact"
             onClick={closeNavigation}
           >
@@ -552,7 +552,7 @@ export default function Navbar() {
             aria-controls="primary-navigation"
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-            className="grid h-10 w-10 place-items-center rounded-[10px] border-0 bg-transparent text-[#0F172A] hover:bg-[#F5F8FC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087BEE] lg:hidden"
+            className="grid h-10 w-10 place-items-center rounded-[10px] border border-white/70 bg-white/35 text-[#0F172A] transition-colors hover:bg-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087BEE] lg:hidden"
             onClick={() => {
               setMobileOpen((open) => !open);
               setOpenDropdown(null);
