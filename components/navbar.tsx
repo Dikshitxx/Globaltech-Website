@@ -260,7 +260,7 @@ export default function Navbar() {
           {menu === "services" && (
             <Link
               className="inline-flex items-center gap-1 text-xs font-semibold text-[#087BEE] no-underline hover:text-[#0564C7]"
-              href="/#services"
+              href="/services"
               onClick={closeNavigation}
             >
               View all services
@@ -326,44 +326,92 @@ export default function Navbar() {
     );
   };
 
-  const menuItem = (menu: MenuKey, label: string) => (
+  const menuToggleButton = (menu: MenuKey, label: string) => (
+    <button
+      aria-controls={`${menu}-dropdown`}
+      aria-expanded={openDropdown === menu}
+      aria-label={openDropdown === menu ? `Close ${label} menu` : `Open ${label} menu`}
+      className="grid h-11 w-11 cursor-pointer place-items-center border-0 bg-transparent text-[#0F172A] hover:text-[#087BEE] focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087BEE] lg:h-9 lg:w-5"
+      onClick={(event) => {
+        if (mobileOpen || event.detail === 0) {
+          toggleDropdown(menu);
+        } else {
+          setOpenDropdown(menu);
+        }
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "ArrowDown") {
+          event.preventDefault();
+          setOpenDropdown(menu);
+        }
+      }}
+      ref={(node) => {
+        dropdownTriggerRefs.current[menu] = node;
+      }}
+      type="button"
+    >
+      <svg
+        aria-hidden="true"
+        className={`h-1.5 w-[9px] fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.4] transition-transform duration-150 ${openDropdown === menu ? "rotate-180 text-[#087BEE]" : ""}`}
+        viewBox="0 0 10 6"
+      >
+        <path d="m1.25 1.25 3.75 3.5 3.75-3.5" />
+      </svg>
+    </button>
+  );
+
+  const menuItem = (menu: MenuKey, label: string, href?: string) => (
     <li
       className="relative w-full lg:w-auto after:absolute after:inset-x-[-10px] after:top-full after:h-3 after:content-[''] max-lg:after:hidden"
       key={menu}
       onMouseEnter={() => openOnHover(menu)}
       onMouseLeave={() => closeOnLeave(menu)}
     >
-      <button
-        aria-controls={`${menu}-dropdown`}
-        aria-expanded={openDropdown === menu}
-        className={`${navLinkStyles} ${openDropdown === menu ? "text-[#087BEE] after:opacity-100" : ""} lg:gap-1`}
-        onClick={(event) => {
-          if (mobileOpen || event.detail === 0) {
-            toggleDropdown(menu);
-          } else {
-            setOpenDropdown(menu);
-          }
-        }}
-        onKeyDown={(event) => {
-          if (event.key === "ArrowDown") {
-            event.preventDefault();
-            setOpenDropdown(menu);
-          }
-        }}
-        ref={(node) => {
-          dropdownTriggerRefs.current[menu] = node;
-        }}
-        type="button"
-      >
-        {label}
-        <svg
-          aria-hidden="true"
-          className={`h-1.5 w-[9px] shrink-0 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.4] transition-transform duration-150 ${openDropdown === menu ? "rotate-180" : ""}`}
-          viewBox="0 0 10 6"
+      {href ? (
+        <div className="grid grid-cols-[minmax(0,1fr)_44px] items-center lg:inline-flex lg:grid-cols-none">
+          <Link
+            aria-current={pathname === href ? "page" : undefined}
+            className={`${navLinkStyles} cursor-pointer ${pathname === href || openDropdown === menu ? "text-[#087BEE] after:opacity-100" : ""}`}
+            href={href}
+            onClick={closeNavigation}
+          >
+            {label}
+          </Link>
+          {menuToggleButton(menu, label)}
+        </div>
+      ) : (
+        <button
+          aria-controls={`${menu}-dropdown`}
+          aria-expanded={openDropdown === menu}
+          className={`${navLinkStyles} ${openDropdown === menu ? "text-[#087BEE] after:opacity-100" : ""} lg:gap-1`}
+          onClick={(event) => {
+            if (mobileOpen || event.detail === 0) {
+              toggleDropdown(menu);
+            } else {
+              setOpenDropdown(menu);
+            }
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "ArrowDown") {
+              event.preventDefault();
+              setOpenDropdown(menu);
+            }
+          }}
+          ref={(node) => {
+            dropdownTriggerRefs.current[menu] = node;
+          }}
+          type="button"
         >
-          <path d="m1.25 1.25 3.75 3.5 3.75-3.5" />
-        </svg>
-      </button>
+          {label}
+          <svg
+            aria-hidden="true"
+            className={`h-1.5 w-[9px] shrink-0 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.4] transition-transform duration-150 ${openDropdown === menu ? "rotate-180" : ""}`}
+            viewBox="0 0 10 6"
+          >
+            <path d="m1.25 1.25 3.75 3.5 3.75-3.5" />
+          </svg>
+        </button>
+      )}
       {renderMenu(menu)}
     </li>
   );
@@ -484,15 +532,17 @@ export default function Navbar() {
             </div>
             {renderMenu("about")}
           </li>
-          {menuItem("services", "Services")}
+          {menuItem("services", "Services", "/services")}
           {menuItem("products", "Products")}
           <li className="w-full list-none lg:w-auto">
-            <span
-              aria-disabled="true"
-              className={`${navLinkStyles} cursor-default text-[#64748B] after:hidden hover:text-[#64748B]`}
+            <Link
+              aria-current={pathname === "/clients" ? "page" : undefined}
+              className={`${navLinkStyles} cursor-pointer ${pathname === "/clients" ? "text-[#087BEE] after:opacity-100" : ""}`}
+              href="/clients"
+              onClick={closeNavigation}
             >
               Clients
-            </span>
+            </Link>
           </li>
           <li className="w-full list-none lg:w-auto">
             <span
