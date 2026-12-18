@@ -3,6 +3,7 @@ import Image from "next/image";
 import Footer from "@/components/footer";
 import HeroCarousel from "@/components/hero-carousel";
 import ClientLogoTicker from "@/components/client-logo-ticker";
+import AboutSection, { TeamBlock } from "@/components/sections/AboutSection";
 import { ServiceHeadingVisual } from "@/components/service-letter";
 import serviceLetterStyles from "@/components/service-letter.module.css";
 
@@ -96,13 +97,12 @@ function ServiceShowcaseCard({
           <h3 className="m-0 max-w-[68%] text-xl font-semibold leading-tight tracking-[-0.03em] text-[#111827] sm:text-2xl">
             {service.title}
           </h3>
-          <button
-            aria-label={`Expand ${service.title}; service page unavailable`}
-            className="inline-flex shrink-0 cursor-not-allowed items-center gap-1.5 pb-0.5 text-sm font-semibold text-[#1685E8]"
-            disabled
-            type="button"
+          <Link
+            aria-label={`View ${service.title} services`}
+            className="inline-flex shrink-0 items-center gap-1.5 pb-0.5 text-sm font-semibold text-[#1685E8] transition-colors hover:text-[#0564C7]"
+            href="/services"
           >
-            Expand
+            View services
             <svg
               aria-hidden="true"
               className="h-4 w-4 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.8]"
@@ -110,7 +110,7 @@ function ServiceShowcaseCard({
             >
               <path d="M3 8h9M8 4l4 4-4 4" />
             </svg>
-          </button>
+          </Link>
         </div>
         <p className="m-0 max-h-0 translate-y-2 overflow-hidden text-sm leading-6 text-[#64748B] opacity-0 transition-all duration-300 ease-out group-hover:mt-3 group-hover:max-h-24 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:mt-3 group-focus-within:max-h-24 group-focus-within:translate-y-0 group-focus-within:opacity-100 sm:text-base sm:leading-7 motion-reduce:transition-none">
           {service.description}
@@ -130,7 +130,7 @@ export default function Home() {
       <main className="w-full min-w-0 flex-1">
         <section
           aria-labelledby="home-heading"
-          className="relative isolate mx-auto w-full max-w-[1440px] overflow-hidden bg-gradient-to-br from-[#F8FBFF] via-[#EEF5FF] to-[#F7FAFE]"
+          className="relative isolate mx-auto w-full max-w-[1440px] overflow-hidden"
           id="home"
         >
           <div className="relative z-10 grid w-full min-w-0 grid-cols-1 md:grid-cols-2 lg:grid-cols-[0.95fr_1.05fr]">
@@ -166,7 +166,7 @@ export default function Home() {
                 <div className="flex flex-wrap items-center gap-2 sm:gap-3 md:gap-2 lg:gap-3">
                   <Link
                     className="inline-flex min-h-12 w-fit min-w-0 max-w-full items-center justify-center gap-2 rounded-full bg-[#087BEE] px-4 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(8,123,238,0.2)] transition hover:-translate-y-0.5 hover:bg-[#0564C7] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#087BEE]"
-                    href="#services"
+                    href="/services"
                   >
                     Explore Our Solutions
                     <svg
@@ -214,10 +214,11 @@ export default function Home() {
         </section>
 
         <ClientLogoTicker />
+        <AboutSection />
 
         <section
           aria-labelledby="editorial-heading"
-          className="relative isolate overflow-hidden bg-gradient-to-br from-[#F8FBFF] via-[#EEF5FF] to-[#F7FAFE]"
+          className="relative isolate overflow-hidden"
         >
           <div
             aria-hidden="true"
@@ -228,15 +229,6 @@ export default function Home() {
             <div className="absolute right-[15%] top-16 h-3 w-3 rounded-full bg-[#1685E8]/20 blur-[1px] sm:right-[24%] sm:top-20" />
           </div>
           <div className="editorial-reveal relative mx-auto grid max-w-[1440px] gap-8 px-5 pt-14 pb-6 sm:px-8 sm:pt-18 sm:pb-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-end lg:gap-12 lg:pt-24 lg:pb-10 lg:px-10 xl:pt-28 xl:pb-12">
-            <Image
-              alt=""
-              aria-hidden="true"
-              className="pointer-events-none absolute left-[4%] top-0 hidden h-auto w-[min(30vw,360px)] object-contain xl:block"
-              height={619}
-              sizes="(min-width: 1280px) 360px, 0px"
-              src="/images/services/services-ecosystem.webp"
-              width={1100}
-            />
             <h2
               className="m-0 max-w-[900px] text-[clamp(2.8rem,6.4vw,6rem)] font-bold leading-[0.94] tracking-[-0.065em] text-[#111827]"
               id="editorial-heading"
@@ -261,7 +253,7 @@ export default function Home() {
                 </p>
                 <Link
                   className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#1685E8] transition-colors hover:text-[#0875D1] focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1685E8]"
-                  href="#services"
+                  href="/services"
                 >
                   Explore our services
                   <svg
@@ -287,7 +279,7 @@ export default function Home() {
 
         <section
           aria-labelledby="services-heading"
-          className="w-full bg-gradient-to-br from-[#F8FBFF] via-[#EEF5FF] to-[#F7FAFE]"
+          className="w-full"
           id="services"
         >
           <div className="mx-auto max-w-[1240px] px-5 pb-16 pt-6 sm:px-8 sm:pb-20 sm:pt-8 lg:px-10 lg:pb-24 lg:pt-10">
@@ -312,6 +304,8 @@ export default function Home() {
             </div>
           </div>
         </section>
+
+        <TeamBlock />
 
         <section
           className="w-full bg-blue-800 px-6 py-14 text-center text-white"

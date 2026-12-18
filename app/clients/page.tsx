@@ -5,7 +5,7 @@ import { clientsPageClients } from "@/data/clients";
 export default function ClientsPage() {
   return (
     <>
-      <main className="min-w-0 flex-1 bg-background">
+      <main className="min-w-0 flex-1">
         <section
           aria-labelledby="clients-heading"
           className="mx-auto max-w-[1240px] px-5 py-16 sm:px-8 sm:py-20 lg:px-10 lg:py-24"

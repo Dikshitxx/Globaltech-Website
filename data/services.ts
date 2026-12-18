@@ -18,7 +18,7 @@ export const services: Service[] = [
     chips: ["24/7 monitoring", "Help desk", "Patching"],
     image: "/images/services/managed-it.webp",
     imageAlt: "Isometric server room with connected blue-lit infrastructure",
-    href: "/services/managed-it-services",
+    href: "/services",
   },
   {
     slug: "software-development",
@@ -28,7 +28,7 @@ export const services: Service[] = [
     chips: ["Web apps", "Mobile", "APIs"],
     image: "/images/services/software-development.webp",
     imageAlt: "Glass technology cube holding a connected digital network",
-    href: "/services/software-development",
+    href: "/services",
   },
   {
     slug: "cybersecurity-solutions",
@@ -38,7 +38,7 @@ export const services: Service[] = [
     chips: ["Zero trust", "Audits", "Incident response"],
     image: "/images/services/cybersecurity.webp",
     imageAlt: "Blue security shield surrounded by connected network elements",
-    href: "/services/cybersecurity-solutions",
+    href: "/services",
   },
   {
     slug: "cloud-integration",
@@ -48,7 +48,7 @@ export const services: Service[] = [
     chips: ["Migration", "Cost control", "Backups"],
     image: "/images/services/cloud-integration.webp",
     imageAlt: "Cloud computing infrastructure with illuminated server racks",
-    href: "/services/cloud-integration",
+    href: "/services",
   },
   {
     slug: "data-analytics",
@@ -58,7 +58,7 @@ export const services: Service[] = [
     chips: ["Dashboards", "Forecasting", "Pipelines"],
     image: "/images/services/data-analytics.webp",
     imageAlt: "Glowing blue glass bars visualizing data and business growth",
-    href: "/services/data-analytics",
+    href: "/services",
   },
   {
     slug: "custom-software",
@@ -68,6 +68,6 @@ export const services: Service[] = [
     chips: ["ERP", "Integrations", "Automation"],
     image: "/images/services/custom-software.webp",
     imageAlt: "Connected global technology infrastructure centered around a digital globe",
-    href: "/services/custom-software",
+    href: "/services",
   },
 ];

@@ -1,0 +1,158 @@
+.root {
+  --about-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rv {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 0.65s ease var(--d, 0s),
+    transform 0.65s var(--about-ease) var(--d, 0s);
+}
+
+.in .rv {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.clip {
+  opacity: 0;
+  clip-path: inset(10% 8% 8% 8% round 80px 20px 90px 20px);
+  transform: translateY(12px) scale(0.985);
+  transition:
+    opacity 0.7s ease var(--d, 0s),
+    clip-path 0.9s var(--about-ease) var(--d, 0s),
+    transform 0.8s var(--about-ease) var(--d, 0s);
+}
+
+.in .clip {
+  opacity: 1;
+  clip-path: inset(0 round 0);
+  transform: translateY(0) scale(1);
+}
+
+.pop {
+  opacity: 0;
+  transform: translateY(10px) scale(0.88);
+  transition:
+    opacity 0.55s ease var(--d, 0s),
+    transform 0.65s var(--about-ease) var(--d, 0s);
+}
+
+.in .pop {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.ln {
+  display: block;
+  overflow: hidden;
+}
+
+.ln > span {
+  display: inline-block;
+  transform: translateY(115%);
+  transition: transform 0.75s var(--about-ease) var(--d, 0s);
+}
+
+.in .ln > span {
+  transform: translateY(0);
+}
+
+.route {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.in .route {
+  animation: routeDraw 1s var(--about-ease) 0.55s 1 both;
+}
+
+@keyframes routeDraw {
+  to { stroke-dashoffset: 0; }
+}
+
+.ring {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.in .ring {
+  animation: locationRing 0.8s ease-out 1.25s 1 both;
+}
+
+@keyframes locationRing {
+  0% { opacity: 0; transform: scale(0.65); }
+  45% { opacity: 0.8; }
+  100% { opacity: 0; transform: scale(1.5); }
+}
+
+.pinG {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: translateY(-7px) scale(0.92);
+}
+
+.in .pinG {
+  animation: pinDrop 0.55s var(--about-ease) 0.95s 1 both;
+}
+
+@keyframes pinDrop {
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.spoke {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.9s ease var(--d, 0s);
+}
+
+.in .spoke {
+  stroke-dashoffset: 0;
+}
+
+.hubRing {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 2px solid #93c5fd;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.in .hubRing {
+  animation: hubRipple 1.2s ease-out 1s 1 forwards;
+}
+
+@keyframes hubRipple {
+  0% { transform: scale(1); opacity: 0.6; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rv,
+  .clip,
+  .pop,
+  .ln > span,
+  .ring,
+  .pinG {
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+    transition: none;
+    animation: none;
+  }
+
+  .route,
+  .spoke {
+    stroke-dashoffset: 0;
+    transition: none;
+    animation: none;
+  }
+
+  .in .hubRing {
+    animation: none;
+  }
+}
