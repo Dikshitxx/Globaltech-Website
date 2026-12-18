@@ -14,10 +14,9 @@ export const metadata: Metadata = {
 export default function ServicesPage() {
   return (
     <>
-      <main className="min-w-0 flex-1 bg-[#FBFDFF]">
+      <main className="min-w-0 flex-1">
         <section
           aria-labelledby="services-page-heading"
-          className="bg-gradient-to-br from-[#F8FBFF] via-[#EEF5FF] to-[#F7FAFE]"
         >
           <div className="mx-auto max-w-[1240px] px-5 pb-16 pt-14 sm:px-8 sm:pb-20 sm:pt-16 lg:px-10 lg:pb-24 lg:pt-20">
             <header className="mx-auto mb-10 max-w-3xl text-center sm:mb-14">
