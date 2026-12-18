@@ -1,0 +1,207 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useRef, useState } from "react";
+import { services } from "@/data/services";
+
+export default function ServicesShowcase() {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [contentVisible, setContentVisible] = useState(true);
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const previewRef = useRef<HTMLDivElement>(null);
+  const activeService = services[activeIndex];
+  const activeTabId = `service-tab-${activeService.slug}`;
+
+  const selectService = (index: number) => {
+    if (index === activeIndex) return;
+
+    setContentVisible(false);
+    setActiveIndex(index);
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => setContentVisible(true));
+    });
+  };
+
+  const selectFromClick = (index: number) => {
+    selectService(index);
+
+    if (window.matchMedia("(max-width: 639px)").matches) {
+      const preview = previewRef.current;
+      if (!preview) return;
+
+      const bounds = preview.getBoundingClientRect();
+      if (bounds.top < 0 || bounds.bottom > window.innerHeight) {
+        const prefersReducedMotion = window.matchMedia(
+          "(prefers-reduced-motion: reduce)",
+        ).matches;
+
+        preview.scrollIntoView({
+          behavior: prefersReducedMotion ? "auto" : "smooth",
+          block: "start",
+        });
+      }
+    }
+  };
+
+  const handleTabKeyDown = (
+    event: React.KeyboardEvent<HTMLButtonElement>,
+    index: number,
+  ) => {
+    let nextIndex = index;
+
+    if (event.key === "ArrowDown" || event.key === "ArrowRight") {
+      nextIndex = (index + 1) % services.length;
+    } else if (event.key === "ArrowUp" || event.key === "ArrowLeft") {
+      nextIndex = (index - 1 + services.length) % services.length;
+    } else if (event.key === "Home") {
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      nextIndex = services.length - 1;
+    } else {
+      return;
+    }
+
+    event.preventDefault();
+    selectService(nextIndex);
+    tabRefs.current[nextIndex]?.focus();
+  };
+
+  return (
+    <div className="grid min-w-0 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:gap-8">
+      <div
+        aria-label="Choose a service"
+        className="order-2 grid min-w-0 grid-cols-1 sm:grid-cols-2 lg:order-1 lg:flex lg:min-h-[480px] lg:flex-col"
+        role="tablist"
+      >
+        {services.map((service, index) => {
+          const isActive = index === activeIndex;
+
+          return (
+            <button
+              aria-controls="service-preview"
+              aria-selected={isActive}
+              className={`group relative flex min-h-[68px] min-w-0 items-center justify-between gap-3 border-b border-[#E1E8EF] px-4 py-3 text-left outline-none transition-[color,transform] duration-200 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#087BEE] motion-reduce:transition-none lg:flex-1 lg:px-5 ${
+                isActive
+                  ? "translate-x-1 text-[#111827]"
+                  : "text-[#64748B] hover:text-[#111827]"
+              }`}
+              id={`service-tab-${service.slug}`}
+              key={service.slug}
+              onClick={() => selectFromClick(index)}
+              onFocus={() => selectService(index)}
+              onKeyDown={(event) => handleTabKeyDown(event, index)}
+              onMouseEnter={() => selectService(index)}
+              ref={(node) => {
+                tabRefs.current[index] = node;
+              }}
+              role="tab"
+              tabIndex={isActive ? 0 : -1}
+              type="button"
+            >
+              <span
+                aria-hidden="true"
+                className={`absolute bottom-3 left-0 top-3 w-[3px] rounded-full bg-[#1685E8] transition-opacity duration-200 motion-reduce:transition-none ${
+                  isActive ? "opacity-100" : "opacity-0"
+                }`}
+              />
+              <span className="min-w-0 text-xl font-semibold leading-tight tracking-[-0.035em] sm:text-[21px] lg:text-[25px] xl:text-[30px]">
+                {service.title}
+              </span>
+              <span
+                className={`shrink-0 rounded-full bg-[#D6EAFC] px-3 py-1.5 text-[11px] font-semibold leading-tight text-[#1685E8] transition-opacity duration-200 motion-reduce:transition-none ${
+                  isActive ? "opacity-100" : "opacity-0"
+                }`}
+              >
+                {service.category}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div
+        aria-labelledby={activeTabId}
+        className="group relative order-1 h-[380px] min-w-0 scroll-mt-24 overflow-hidden rounded-[30px] border border-[#E1E8EF] bg-[#EEF5FF] shadow-[0_8px_30px_rgba(17,24,39,0.06)] sm:h-[440px] lg:order-2 lg:h-full lg:min-h-[480px]"
+        id="service-preview"
+        ref={previewRef}
+        role="tabpanel"
+      >
+        {services.map((service, index) => {
+          const isActive = index === activeIndex;
+
+          return (
+            <div
+              aria-hidden={!isActive}
+              className={`absolute inset-0 transition-opacity duration-350 ease-out motion-reduce:transition-none ${
+                isActive ? "opacity-100" : "pointer-events-none opacity-0"
+              }`}
+              key={service.slug}
+            >
+              <Image
+                alt={service.imageAlt}
+                className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02] motion-reduce:transition-none"
+                fetchPriority={index === 0 ? "high" : "auto"}
+                height={1500}
+                loading={index === 0 ? "eager" : "lazy"}
+                sizes="(min-width: 1024px) 56vw, (min-width: 640px) 92vw, calc(100vw - 40px)"
+                src={service.image}
+                width={1200}
+              />
+            </div>
+          );
+        })}
+
+        <div
+          aria-live="polite"
+          className={`absolute inset-x-4 bottom-4 flex h-[270px] flex-col rounded-[22px] border border-white/75 bg-white/88 p-4 shadow-[0_8px_30px_rgba(17,24,39,0.10)] backdrop-blur-xl transition-[opacity,transform] duration-300 ease-out sm:inset-x-5 sm:bottom-5 sm:h-[250px] sm:p-5 motion-reduce:transition-none ${
+            contentVisible
+              ? "translate-y-0 opacity-100"
+              : "translate-y-1 opacity-0"
+          }`}
+          key={activeService.slug}
+        >
+          <div>
+            <span className="inline-flex rounded-full bg-[#D6EAFC] px-3 py-1 text-xs font-semibold text-[#1685E8]">
+              {activeService.category}
+            </span>
+            <h2 className="mb-1.5 mt-2 text-xl font-semibold leading-tight tracking-[-0.03em] text-[#111827] sm:text-2xl">
+              {activeService.title}
+            </h2>
+            <p className="m-0 line-clamp-2 text-sm leading-5 text-[#64748B] sm:text-base sm:leading-6">
+              {activeService.description}
+            </p>
+            <ul
+              aria-label={`${activeService.title} features`}
+              className="mt-3 flex flex-wrap gap-2 p-0"
+            >
+              {activeService.chips.map((chip) => (
+                <li
+                  className="list-none rounded-full border border-[#E1E8EF] bg-white/75 px-2.5 py-1 text-xs font-medium text-[#64748B]"
+                  key={chip}
+                >
+                  {chip}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <Link
+            className="mt-auto inline-flex min-h-10 w-fit items-center gap-2 rounded-full bg-[#087BEE] px-4 text-sm font-semibold text-white no-underline transition-[background-color,transform] duration-150 hover:-translate-y-px hover:bg-[#0564C7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087BEE]"
+            href={activeService.href}
+            prefetch={false}
+          >
+            Learn more
+            <svg
+              aria-hidden="true"
+              className="h-4 w-4 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.7] transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none"
+              viewBox="0 0 16 16"
+            >
+              <path d="M2.5 8h10M8 3.5 12.5 8 8 12.5" />
+            </svg>
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}

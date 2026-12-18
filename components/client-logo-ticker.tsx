@@ -5,7 +5,7 @@ export default function ClientLogoTicker() {
   return (
     <section
       aria-labelledby="client-ticker-heading"
-      className="overflow-hidden border-y border-[#E5EEF8] bg-[#F8FBFF] py-12 sm:py-14"
+      className="overflow-hidden border-y border-[#E5EEF8] bg-gradient-to-br from-[#F8FBFF] via-[#EEF5FF] to-[#F7FAFE] py-12 sm:py-14"
     >
       <div className="mx-auto max-w-[1240px] px-5 sm:px-8 lg:px-10">
         <div className="mb-8 text-center">
