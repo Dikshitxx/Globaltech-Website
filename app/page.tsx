@@ -1,99 +1,124 @@
 import Link from "next/link";
+import Image from "next/image";
 import Footer from "@/components/footer";
 import HeroCarousel from "@/components/hero-carousel";
 import ClientLogoTicker from "@/components/client-logo-ticker";
 
-type ServiceIconName =
-  | "managed"
-  | "software"
-  | "security"
-  | "cloud"
-  | "analytics"
-  | "custom";
-
 const services: {
+  category: string;
   title: string;
   description: string;
-  icon: ServiceIconName;
+  image: string;
+  imageAlt: string;
 }[] = [
   {
+    category: "IT operations",
     title: "Managed IT services",
     description:
       "Reliable day-to-day support to keep your business running smoothly.",
-    icon: "managed",
+    image: "/images/services/managed-it.webp",
+    imageAlt: "Isometric server room with connected blue-lit infrastructure",
   },
   {
+    category: "Digital products",
     title: "Software development",
     description:
       "Thoughtful digital products built around the way your team works.",
-    icon: "software",
+    image: "/images/services/software-development.webp",
+    imageAlt: "Glass-like technology cube with a connected digital network",
   },
   {
+    category: "Digital protection",
     title: "Cybersecurity solutions",
     description:
       "Practical protection for your data, devices, and people.",
-    icon: "security",
+    image: "/images/services/cybersecurity.webp",
+    imageAlt: "Blue security shield surrounded by connected network elements",
   },
   {
+    category: "Cloud services",
     title: "Cloud integration",
     description:
       "Connect your tools and teams with secure, flexible cloud services.",
-    icon: "cloud",
+    image: "/images/services/cloud-integration.webp",
+    imageAlt: "Cloud computing infrastructure with illuminated server racks",
   },
   {
+    category: "Business intelligence",
     title: "Data analytics",
     description:
       "Turn business information into clearer, more confident decisions.",
-    icon: "analytics",
+    image: "/images/services/data-analytics.webp",
+    imageAlt: "Glowing blue glass bars visualizing data and business growth",
   },
   {
+    category: "Enterprise systems",
     title: "Custom software",
     description:
       "Purpose-built applications designed around your business needs.",
-    icon: "custom",
+    image: "/images/services/custom-software.webp",
+    imageAlt: "Connected global technology infrastructure centered around a digital globe",
   },
 ];
 
-function ServiceIcon({ name }: { name: ServiceIconName }) {
+function ServiceShowcaseCard({
+  service,
+}: {
+  service: (typeof services)[number];
+}) {
   return (
-    <svg
-      aria-hidden="true"
-      className="h-6 w-6 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.6]"
-      viewBox="0 0 24 24"
+    <article
+      className="group relative aspect-[4/5] w-[82vw] max-w-[360px] shrink-0 snap-start overflow-hidden rounded-[22px] border border-[#E1E8EF] bg-white shadow-[0_8px_30px_rgba(17,24,39,0.06)] outline-none transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(22,133,232,0.16)] focus-visible:ring-2 focus-visible:ring-[#1685E8] focus-visible:ring-offset-4 focus-visible:ring-offset-[#F2F8FE] motion-reduce:transition-none sm:w-auto sm:max-w-none"
+      tabIndex={0}
     >
-      {name === "managed" ? (
-        <>
-          <rect x="3.5" y="4.5" width="13" height="5" rx="1" />
-          <rect x="3.5" y="14.5" width="13" height="5" rx="1" />
-          <path d="M7 7h.01M7 17h.01m9.5-9h4m-4 10h4m-2-3v-4m-2 2h4" />
-        </>
-      ) : name === "software" ? (
-        <>
-          <rect x="3.5" y="4" width="12" height="15" rx="2" />
-          <path d="M7 8h5m-5 4 2-2-2-2m4 8H8m8-7h4v11h-7" />
-        </>
-      ) : name === "security" ? (
-        <>
-          <path d="m12 3 8 3v5.5c0 4.7-3.3 7.8-8 9.5-4.7-1.7-8-4.8-8-9.5V6l8-3Z" />
-          <path d="m8.5 11.5 2.3 2.3 4.8-5" />
-        </>
-      ) : name === "cloud" ? (
-        <>
-          <path d="M7.5 18h9a4.5 4.5 0 0 0 .4-9 6 6 0 0 0-11.5.8A4.1 4.1 0 0 0 7.5 18Z" />
-          <path d="m9 14 2 2 4-4" />
-        </>
-      ) : name === "analytics" ? (
-        <>
-          <path d="M4 20V11m5 9V5m5 15v-7m5 7V8M2 20h20" />
-          <path d="m4 8 5-4 5 5 5-6" />
-        </>
-      ) : (
-        <>
-          <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H20v12.5a1.5 1.5 0 0 1-1.5 1.5H4V5.5Z" />
-          <path d="M4 18v2h14m-9-11 2 2-2 2m4 0h2" />
-        </>
-      )}
-    </svg>
+      <Image
+        alt={service.imageAlt}
+        className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.045] group-focus-within:scale-[1.045] motion-reduce:transition-none"
+        fill
+        sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+        src={service.image}
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-gradient-to-t from-white via-white/55 to-transparent opacity-95"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-gradient-to-t from-[#DDF3F0]/95 via-[#D6EAFC]/55 to-white/10 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100 motion-reduce:transition-none"
+      />
+      <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
+        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#1685E8] sm:text-sm">
+          {service.category}
+        </p>
+        <div className="flex items-end justify-between gap-2">
+          <h3 className="m-0 max-w-[68%] text-xl font-semibold leading-tight tracking-[-0.03em] text-[#111827] sm:text-2xl">
+            {service.title}
+          </h3>
+          <button
+            aria-label={`Expand ${service.title}; service page unavailable`}
+            className="inline-flex shrink-0 cursor-not-allowed items-center gap-1.5 pb-0.5 text-sm font-semibold text-[#1685E8]"
+            disabled
+            type="button"
+          >
+            Expand
+            <svg
+              aria-hidden="true"
+              className="h-4 w-4 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.8]"
+              viewBox="0 0 16 16"
+            >
+              <path d="M3 8h9M8 4l4 4-4 4" />
+            </svg>
+          </button>
+        </div>
+        <p className="m-0 max-h-0 translate-y-2 overflow-hidden text-sm leading-6 text-[#64748B] opacity-0 transition-all duration-300 ease-out group-hover:mt-3 group-hover:max-h-24 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:mt-3 group-focus-within:max-h-24 group-focus-within:translate-y-0 group-focus-within:opacity-100 sm:text-base sm:leading-7 motion-reduce:transition-none">
+          {service.description}
+        </p>
+      </div>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 rounded-[22px] ring-1 ring-inset ring-white/70 transition-colors duration-300 group-hover:ring-[#1685E8]/35 group-focus-within:ring-[#1685E8]/35"
+      />
+    </article>
   );
 }
 
@@ -189,76 +214,88 @@ export default function Home() {
         <ClientLogoTicker />
 
         <section
+          aria-labelledby="editorial-heading"
+          className="relative isolate overflow-hidden bg-gradient-to-br from-[#F8FBFF] via-[#EEF5FF] to-[#F7FAFE]"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 overflow-hidden"
+          >
+            <div className="absolute -right-24 -top-36 h-[30rem] w-[30rem] rounded-full border border-[#1685E8]/10 sm:right-[8%] sm:top-[-18rem]" />
+            <div className="absolute -right-10 -top-24 h-[22rem] w-[22rem] rounded-full border border-[#1685E8]/10 sm:right-[12%] sm:top-[-14rem]" />
+            <div className="absolute right-[15%] top-16 h-3 w-3 rounded-full bg-[#1685E8]/20 blur-[1px] sm:right-[24%] sm:top-20" />
+          </div>
+          <div className="editorial-reveal relative mx-auto grid max-w-[1440px] gap-8 px-5 pt-14 pb-6 sm:px-8 sm:pt-18 sm:pb-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-end lg:gap-12 lg:pt-24 lg:pb-10 lg:px-10 xl:pt-28 xl:pb-12">
+            <h2
+              className="m-0 max-w-[900px] text-[clamp(2.8rem,6.4vw,6rem)] font-bold leading-[0.94] tracking-[-0.065em] text-[#111827]"
+              id="editorial-heading"
+            >
+              <span className="block">READY FOR</span>
+              <span className="block lg:whitespace-nowrap">
+                WHAT&apos;S <span className="text-[#1685E8]">NEXT?</span>
+              </span>
+            </h2>
+            <div className="grid items-center md:justify-self-end xl:grid-cols-[0.9fr_1.15fr]">
+              <div className="relative z-10 max-w-[440px]">
+                <span
+                  aria-hidden="true"
+                  className="mb-5 block h-1 w-10 rounded-full bg-[#1685E8]"
+                />
+                <p className="mb-3 text-lg font-semibold tracking-[-0.02em] text-[#111827] sm:text-xl">
+                  IT that keeps your business moving.
+                </p>
+                <p className="mb-6 text-base leading-7 text-[#64748B] sm:text-lg sm:leading-8">
+                  From everyday support to secure cloud systems and custom software,
+                  GlobalTech gives your team the tools and guidance to work with confidence.
+                </p>
+                <Link
+                  className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#1685E8] transition-colors hover:text-[#0875D1] focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1685E8]"
+                  href="#services"
+                >
+                  Explore our services
+                  <svg
+                    aria-hidden="true"
+                    className="h-4 w-4 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.8]"
+                    viewBox="0 0 16 16"
+                  >
+                    <path d="M2.5 8h10M8 3.5 12.5 8 8 12.5" />
+                  </svg>
+                </Link>
+              </div>
+              <Image
+                alt="GlobalTech laptop connected to cloud, software and security services"
+                className="hidden h-auto w-full max-w-[420px] justify-self-end object-contain xl:block"
+                height={619}
+                sizes="(min-width: 1536px) 400px, (min-width: 1280px) 320px, 0px"
+                src="/images/services/services-ecosystem.webp"
+                width={1100}
+              />
+            </div>
+          </div>
+        </section>
+
+        <section
           aria-labelledby="services-heading"
-          className="w-full border-t border-[#E7EEF7] bg-gradient-to-br from-[#F8FBFF] via-[#EEF5FF] to-[#F7FAFE]"
+          className="w-full bg-gradient-to-br from-[#F8FBFF] via-[#EEF5FF] to-[#F7FAFE]"
           id="services"
         >
-          <div className="mx-auto max-w-[1240px] px-5 py-16 sm:px-8 sm:py-20 lg:px-10 lg:py-24">
-            <div className="mx-auto mb-10 max-w-3xl text-center sm:mb-14">
+          <div className="mx-auto max-w-[1240px] px-5 pb-16 pt-6 sm:px-8 sm:pb-20 sm:pt-8 lg:px-10 lg:pb-24 lg:pt-10">
+            <div className="mx-auto mb-8 max-w-3xl text-center sm:mb-10">
               <div className="mb-3 flex items-center justify-center gap-5 sm:gap-7">
-                <span aria-hidden="true" className="h-px w-12 bg-[#C8D9EF] sm:w-28" />
+                <span aria-hidden="true" className="h-px w-12 bg-[#E1E8EF] sm:w-28" />
                 <h2
-                  className="m-0 text-3xl font-bold tracking-[-0.04em] text-[#0F172A] sm:text-4xl"
+                  className="m-0 text-3xl font-bold tracking-[-0.04em] text-[#111827] sm:text-4xl"
                   id="services-heading"
                 >
                   Our Services
                 </h2>
-                <span aria-hidden="true" className="h-px w-12 bg-[#C8D9EF] sm:w-28" />
+                <span aria-hidden="true" className="h-px w-12 bg-[#E1E8EF] sm:w-28" />
               </div>
-              <p className="m-0 text-base leading-7 text-[#526A8E] sm:text-lg">
-                Technology solutions for modern businesses.
-              </p>
             </div>
 
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:auto-rows-fr lg:grid-cols-4 lg:gap-6">
-              {[services[0]].map((service) => (
-                <article
-                  className="flex min-h-[220px] flex-col items-start rounded-[22px] border border-[#E1EAF4] bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.035)] sm:p-7"
-                  key={service.title}
-                >
-                  <span className="mb-5 grid h-12 w-12 place-items-center rounded-2xl bg-[#D6EAFC] text-[#087BEE]">
-                    <ServiceIcon name={service.icon} />
-                  </span>
-                  <h3 className="mb-3 text-xl font-semibold tracking-[-0.02em] text-[#0F172A]">
-                    {service.title}
-                  </h3>
-                  <p className="m-0 text-base leading-7 text-[#52647D]">
-                    {service.description}
-                  </p>
-                </article>
-              ))}
-
-              <div
-                aria-hidden="true"
-                className="relative order-first col-span-2 min-h-[220px] overflow-hidden rounded-[22px] border border-[#D7E7F8] bg-gradient-to-br from-[#EAF3FF] via-[#DCEBFA] to-[#D6EAFC] sm:order-none"
-              >
-                <svg aria-hidden="true" className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid slice" viewBox="0 0 680 300">
-                  <defs>
-                    <linearGradient id="main-services-wave" x1="0" x2="1" y1="0" y2="1">
-                      <stop offset="0" stopColor="white" stopOpacity=".86" />
-                      <stop offset="1" stopColor="#CFE4FA" stopOpacity=".35" />
-                    </linearGradient>
-                  </defs>
-                  <path d="M-25 225C55 77 163 16 273 54c103 36 85 169 183 177 86 7 110-139 250-173v110c-96 5-116 106-227 111-148 6-135-148-232-156-71-6-127 51-171 177Z" fill="url(#main-services-wave)" />
-                  <path d="M60 250C125 145 194 82 270 97c83 16 78 135 162 147 84 12 124-83 226-124" fill="none" stroke="white" strokeLinecap="round" strokeOpacity=".85" strokeWidth="12" />
-                </svg>
-              </div>
-
-              {services.slice(1).map((service) => (
-                <article
-                  className="flex min-h-[220px] flex-col items-start rounded-[22px] border border-[#E1EAF4] bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.035)] sm:p-7"
-                  key={service.title}
-                >
-                  <span className="mb-5 grid h-12 w-12 place-items-center rounded-2xl bg-[#D6EAFC] text-[#087BEE]">
-                    <ServiceIcon name={service.icon} />
-                  </span>
-                  <h3 className="mb-3 text-xl font-semibold tracking-[-0.02em] text-[#0F172A]">
-                    {service.title}
-                  </h3>
-                  <p className="m-0 text-base leading-7 text-[#52647D]">
-                    {service.description}
-                  </p>
-                </article>
+            <div className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:p-0 lg:grid-cols-3 lg:gap-6">
+              {services.map((service) => (
+                <ServiceShowcaseCard key={service.title} service={service} />
               ))}
             </div>
           </div>
