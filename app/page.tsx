@@ -3,6 +3,8 @@ import Image from "next/image";
 import Footer from "@/components/footer";
 import HeroCarousel from "@/components/hero-carousel";
 import ClientLogoTicker from "@/components/client-logo-ticker";
+import { ServiceHeadingVisual } from "@/components/service-letter";
+import serviceLetterStyles from "@/components/service-letter.module.css";
 
 const services: {
   category: string;
@@ -226,6 +228,15 @@ export default function Home() {
             <div className="absolute right-[15%] top-16 h-3 w-3 rounded-full bg-[#1685E8]/20 blur-[1px] sm:right-[24%] sm:top-20" />
           </div>
           <div className="editorial-reveal relative mx-auto grid max-w-[1440px] gap-8 px-5 pt-14 pb-6 sm:px-8 sm:pt-18 sm:pb-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-end lg:gap-12 lg:pt-24 lg:pb-10 lg:px-10 xl:pt-28 xl:pb-12">
+            <Image
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none absolute left-[4%] top-0 hidden h-auto w-[min(30vw,360px)] object-contain xl:block"
+              height={619}
+              sizes="(min-width: 1280px) 360px, 0px"
+              src="/images/services/services-ecosystem.webp"
+              width={1100}
+            />
             <h2
               className="m-0 max-w-[900px] text-[clamp(2.8rem,6.4vw,6rem)] font-bold leading-[0.94] tracking-[-0.065em] text-[#111827]"
               id="editorial-heading"
@@ -281,15 +292,16 @@ export default function Home() {
         >
           <div className="mx-auto max-w-[1240px] px-5 pb-16 pt-6 sm:px-8 sm:pb-20 sm:pt-8 lg:px-10 lg:pb-24 lg:pt-10">
             <div className="mx-auto mb-8 max-w-3xl text-center sm:mb-10">
-              <div className="mb-3 flex items-center justify-center gap-5 sm:gap-7">
-                <span aria-hidden="true" className="h-px w-12 bg-[#E1E8EF] sm:w-28" />
+              <div className="mb-3 sm:mb-4">
                 <h2
-                  className="m-0 text-3xl font-bold tracking-[-0.04em] text-[#111827] sm:text-4xl"
+                  className="m-0 w-full text-[2.25rem] font-bold tracking-[-0.04em] text-[#111827] sm:text-[2.75rem]"
                   id="services-heading"
                 >
-                  Our Services
+                  <span className={serviceLetterStyles.visuallyHidden}>
+                    Our Services
+                  </span>
+                  <ServiceHeadingVisual />
                 </h2>
-                <span aria-hidden="true" className="h-px w-12 bg-[#E1E8EF] sm:w-28" />
               </div>
             </div>
 

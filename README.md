@@ -29,6 +29,15 @@ To learn more about Next.js, take a look at the following resources:
 
 You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
+## Service image credits
+
+These service images are by BudgetPixel AI under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+They have been cropped to a consistent portrait aspect ratio and converted to WebP.
+
+- “Isometric AI Server Room” ([source](https://budgetpixel.com/images/isometric-ai-server-room-1dae2a06)): `managed-it.webp`
+- “Glass Cube With Glowing Neural Network” ([source](https://budgetpixel.com/images/glass-cube-with-glowing-neural-network-c9fcae03)): `software-development.webp`
+- “Glowing Growth Bar Chart” ([source](https://budgetpixel.com/images/glowing-growth-bar-chart-6733aebd)): `data-analytics.webp`
+
 ## Deploy on Vercel
 
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.

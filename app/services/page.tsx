@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Footer from "@/components/footer";
 import ServicesShowcase from "@/components/services-showcase";
+import { ServiceHeadingVisual } from "@/components/service-letter";
+import serviceLetterStyles from "@/components/service-letter.module.css";
 
 export const metadata: Metadata = {
   title: "Services | GlobalTech",
@@ -19,18 +21,15 @@ export default function ServicesPage() {
         >
           <div className="mx-auto max-w-[1240px] px-5 pb-16 pt-14 sm:px-8 sm:pb-20 sm:pt-16 lg:px-10 lg:pb-24 lg:pt-20">
             <header className="mx-auto mb-10 max-w-3xl text-center sm:mb-14">
-              <p className="mb-3 text-sm font-semibold uppercase tracking-[0.12em] text-[#1685E8]">
-                What we do
-              </p>
               <h1
-                className="mb-4 text-4xl font-bold leading-tight tracking-[-0.045em] text-[#111827] sm:text-5xl"
+                className="m-0 w-full text-[2.125rem] font-semibold leading-tight tracking-[-0.035em] text-[#111827] sm:text-[2.5rem]"
                 id="services-page-heading"
               >
-                Technology that moves your business forward
+                <span className={serviceLetterStyles.visuallyHidden}>
+                  Our Services
+                </span>
+                <ServiceHeadingVisual />
               </h1>
-              <p className="m-0 text-base leading-7 text-[#64748B] sm:text-lg">
-                Practical technology and dependable support for the way your team works.
-              </p>
             </header>
 
             <ServicesShowcase />
