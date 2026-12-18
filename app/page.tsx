@@ -150,7 +150,7 @@ export default function Home() {
 
         <section
           aria-labelledby="services-heading"
-          className="w-full border-t border-[#E7EEF7] bg-white"
+          className="w-full border-t border-[#E7EEF7] bg-gradient-to-br from-[#F8FBFF] via-[#EEF5FF] to-[#F7FAFE]"
           id="services"
         >
           <div className="mx-auto max-w-[1240px] px-5 py-16 sm:px-8 sm:py-20 lg:px-10 lg:py-24">
