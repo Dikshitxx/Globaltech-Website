@@ -19,19 +19,15 @@ const menus: Record<MenuKey, { title: string; entries: MenuEntry[] }> = {
     entries: [
       {
         title: "Company Overview",
-        description: "Learn about GlobalTech and the work we do.",
+        description: "Learn about Globaltech and the work we do.",
         icon: "company",
         href: "/about",
       },
       {
-        title: "Mission & Vision",
-        description: "The goals and principles that guide our work.",
-        icon: "company",
-      },
-      {
-        title: "Our Team",
-        description: "Meet the people behind GlobalTech.",
+        title: "Meet Our Team",
+        description: "Meet the people behind Globaltech.",
         icon: "team",
+        href: "/about/team",
       },
     ],
   },
@@ -42,49 +38,49 @@ const menus: Record<MenuKey, { title: string; entries: MenuEntry[] }> = {
         title: "Software Development",
         description: "Software for your business workflows.",
         icon: "service",
-        href: "/#services",
+        href: "/services",
       },
       {
         title: "Web Development",
         description: "Websites and applications for your business.",
         icon: "service",
-        href: "/#services",
+        href: "/services",
       },
       {
         title: "Mobile App Development",
         description: "Mobile tools for customers and teams.",
         icon: "service",
-        href: "/#services",
+        href: "/services",
       },
       {
         title: "Cloud Computing",
         description: "Cloud platforms and computing services.",
         icon: "cloud",
-        href: "/#services",
+        href: "/services",
       },
       {
         title: "Web Hosting & Domain",
         description: "Hosting and domain services for your website.",
         icon: "product",
-        href: "/#services",
+        href: "/services",
       },
       {
         title: "IT Infrastructure",
         description: "Infrastructure and technology support.",
         icon: "product",
-        href: "/#services",
+        href: "/services",
       },
       {
         title: "API Integration",
         description: "Connect applications and business systems.",
         icon: "service",
-        href: "/#services",
+        href: "/services",
       },
       {
         title: "Accounting Consultancy",
         description: "Guidance for accounting workflows.",
         icon: "product",
-        href: "/#services",
+        href: "/services",
       },
     ],
   },
@@ -166,6 +162,7 @@ function MenuIcon({ name }: { name: MenuEntry["icon"] }) {
 
 export default function Navbar() {
   const pathname = usePathname();
+  const isAboutRoute = pathname === "/about" || pathname.startsWith("/about/");
   const [openDropdown, setOpenDropdown] = useState<MenuKey | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -278,13 +275,14 @@ export default function Navbar() {
           className={`grid min-w-0 grid-cols-1 gap-1 p-0 lg:grid-cols-2 ${menu === "about" ? "lg:grid-cols-1" : ""}`}
         >
           {entries.map((entry) => {
+            const isEntryActive = Boolean(entry.href && pathname === entry.href);
             const iconColor =
               menu === "products"
                 ? "bg-[#E9F8FF] text-[#0B8DBB]"
                 : menu === "resources"
                   ? "bg-[#F0EFFF] text-[#5C62CF]"
                   : "bg-[#EAF3FF] text-[#087BEE]";
-            const entryClasses = `grid min-h-14 min-w-0 grid-cols-[36px_minmax(0,1fr)] items-center gap-2.5 rounded-xl p-2 text-[#0F172A] no-underline transition-colors duration-150 lg:min-h-[62px] lg:grid-cols-[40px_minmax(0,1fr)] lg:gap-3 ${entry.href ? "hover:bg-[#F5F8FC]" : "cursor-default opacity-70"}`;
+            const entryClasses = `grid min-h-14 min-w-0 grid-cols-[36px_minmax(0,1fr)] items-center gap-2.5 rounded-xl p-2 text-[#0F172A] no-underline transition-colors duration-150 lg:min-h-[62px] lg:grid-cols-[40px_minmax(0,1fr)] lg:gap-3 ${entry.href ? "hover:bg-[#F5F8FC]" : "cursor-default opacity-70"} ${isEntryActive ? "bg-[#F5F8FC] text-[#087BEE]" : ""}`;
             const content = (
               <>
                 <span
@@ -307,6 +305,7 @@ export default function Navbar() {
               <li className="min-w-0 list-none" key={entry.title}>
                 {entry.href ? (
                   <Link
+                    aria-current={isEntryActive ? "page" : undefined}
                     className={`${entryClasses} focus-visible:rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087BEE]`}
                     href={entry.href}
                     onClick={closeNavigation}
@@ -492,7 +491,7 @@ export default function Navbar() {
             <div className="grid grid-cols-[minmax(0,1fr)_44px] items-center lg:inline-flex lg:grid-cols-none">
               <Link
                 aria-current={pathname === "/about" ? "page" : undefined}
-                className={`${navLinkStyles} ${pathname === "/about" || openDropdown === "about" ? "text-[#087BEE] after:opacity-100" : ""}`}
+                className={`${navLinkStyles} ${isAboutRoute || openDropdown === "about" ? "text-[#087BEE] after:opacity-100" : ""}`}
                 href="/about"
                 onClick={closeNavigation}
               >
