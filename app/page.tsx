@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Footer from "@/components/footer";
 import HeroCarousel from "@/components/hero-carousel";
+import ClientLogoTicker from "@/components/client-logo-ticker";
 
 type ServiceIconName = "support" | "cloud" | "consulting";
 
@@ -144,6 +145,8 @@ export default function Home() {
             </div>
           </div>
         </section>
+
+        <ClientLogoTicker />
 
         <section
           aria-labelledby="services-heading"

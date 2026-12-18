@@ -37,3 +37,49 @@
     animation: none;
   }
 }
+
+.client-logo-ticker__viewport {
+  overflow: hidden;
+}
+
+.client-logo-ticker__track {
+  display: flex;
+  width: max-content;
+  animation: client-logo-marquee 38s linear infinite;
+  will-change: transform;
+}
+
+.client-logo-ticker__group {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 3rem;
+  padding-right: 3rem;
+}
+
+@keyframes client-logo-marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .client-logo-ticker__viewport:hover .client-logo-ticker__track {
+    animation-play-state: paused;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .client-logo-ticker__viewport {
+    overflow-x: auto;
+  }
+
+  .client-logo-ticker__track {
+    animation: none;
+    will-change: auto;
+  }
+
+  .client-logo-ticker__group--duplicate {
+    display: none;
+  }
+}
