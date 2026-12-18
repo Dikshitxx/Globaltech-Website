@@ -3,7 +3,13 @@ import Footer from "@/components/footer";
 import HeroCarousel from "@/components/hero-carousel";
 import ClientLogoTicker from "@/components/client-logo-ticker";
 
-type ServiceIconName = "support" | "cloud" | "consulting";
+type ServiceIconName =
+  | "managed"
+  | "software"
+  | "security"
+  | "cloud"
+  | "analytics"
+  | "custom";
 
 const services: {
   title: string;
@@ -11,22 +17,40 @@ const services: {
   icon: ServiceIconName;
 }[] = [
   {
-    title: "IT Support",
+    title: "Managed IT services",
     description:
-      "Friendly, practical help to keep your computers and systems running.",
-    icon: "support",
+      "Reliable day-to-day support to keep your business running smoothly.",
+    icon: "managed",
   },
   {
-    title: "Cloud Solutions",
+    title: "Software development",
     description:
-      "Secure cloud tools that help your team work together from anywhere.",
+      "Thoughtful digital products built around the way your team works.",
+    icon: "software",
+  },
+  {
+    title: "Cybersecurity solutions",
+    description:
+      "Practical protection for your data, devices, and people.",
+    icon: "security",
+  },
+  {
+    title: "Cloud integration",
+    description:
+      "Connect your tools and teams with secure, flexible cloud services.",
     icon: "cloud",
   },
   {
-    title: "IT Consulting",
+    title: "Data analytics",
     description:
-      "Clear technology guidance to help you make confident business decisions.",
-    icon: "consulting",
+      "Turn business information into clearer, more confident decisions.",
+    icon: "analytics",
+  },
+  {
+    title: "Custom software",
+    description:
+      "Purpose-built applications designed around your business needs.",
+    icon: "custom",
   },
 ];
 
@@ -37,20 +61,36 @@ function ServiceIcon({ name }: { name: ServiceIconName }) {
       className="h-6 w-6 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.6]"
       viewBox="0 0 24 24"
     >
-      {name === "support" ? (
+      {name === "managed" ? (
         <>
-          <path d="M4 13v-1a8 8 0 0 1 16 0v1" />
-          <path d="M4 13h3v6H6a2 2 0 0 1-2-2v-4Zm16 0h-3v6h1a2 2 0 0 0 2-2v-4ZM17 19a5 5 0 0 1-5 2h-1" />
+          <rect x="3.5" y="4.5" width="13" height="5" rx="1" />
+          <rect x="3.5" y="14.5" width="13" height="5" rx="1" />
+          <path d="M7 7h.01M7 17h.01m9.5-9h4m-4 10h4m-2-3v-4m-2 2h4" />
+        </>
+      ) : name === "software" ? (
+        <>
+          <rect x="3.5" y="4" width="12" height="15" rx="2" />
+          <path d="M7 8h5m-5 4 2-2-2-2m4 8H8m8-7h4v11h-7" />
+        </>
+      ) : name === "security" ? (
+        <>
+          <path d="m12 3 8 3v5.5c0 4.7-3.3 7.8-8 9.5-4.7-1.7-8-4.8-8-9.5V6l8-3Z" />
+          <path d="m8.5 11.5 2.3 2.3 4.8-5" />
         </>
       ) : name === "cloud" ? (
         <>
           <path d="M7.5 18h9a4.5 4.5 0 0 0 .4-9 6 6 0 0 0-11.5.8A4.1 4.1 0 0 0 7.5 18Z" />
           <path d="m9 14 2 2 4-4" />
         </>
+      ) : name === "analytics" ? (
+        <>
+          <path d="M4 20V11m5 9V5m5 15v-7m5 7V8M2 20h20" />
+          <path d="m4 8 5-4 5 5 5-6" />
+        </>
       ) : (
         <>
-          <circle cx="12" cy="12" r="8.5" />
-          <path d="M12 7v5l3 2M4 12h2m12 0h2M12 4v2m0 12v2" />
+          <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H20v12.5a1.5 1.5 0 0 1-1.5 1.5H4V5.5Z" />
+          <path d="M4 18v2h14m-9-11 2 2-2 2m4 0h2" />
         </>
       )}
     </svg>
@@ -150,19 +190,19 @@ export default function Home() {
 
         <section
           aria-labelledby="services-heading"
-          className="w-full border-t border-[#E7EEF7] bg-white"
+          className="w-full border-t border-[#E7EEF7] bg-gradient-to-br from-[#F8FBFF] via-[#EEF5FF] to-[#F7FAFE]"
           id="services"
         >
           <div className="mx-auto max-w-[1240px] px-5 py-16 sm:px-8 sm:py-20 lg:px-10 lg:py-24">
             <div className="mx-auto mb-10 max-w-3xl text-center sm:mb-14">
               <div className="mb-3 flex items-center justify-center gap-5 sm:gap-7">
                 <span aria-hidden="true" className="h-px w-12 bg-[#C8D9EF] sm:w-28" />
-              <h2
+                <h2
                   className="m-0 text-3xl font-bold tracking-[-0.04em] text-[#0F172A] sm:text-4xl"
-                id="services-heading"
-              >
+                  id="services-heading"
+                >
                   Our Services
-              </h2>
+                </h2>
                 <span aria-hidden="true" className="h-px w-12 bg-[#C8D9EF] sm:w-28" />
               </div>
               <p className="m-0 text-base leading-7 text-[#526A8E] sm:text-lg">
@@ -170,24 +210,52 @@ export default function Home() {
               </p>
             </div>
 
-            <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-              {services.map((service, index) => (
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:auto-rows-fr lg:grid-cols-4 lg:gap-6">
+              {[services[0]].map((service) => (
                 <article
-                  className="group rounded-[22px] border border-[#E1EAF4] bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.035)] transition duration-200 hover:-translate-y-1 hover:border-[#C7DDF8] hover:shadow-[0_18px_45px_rgba(15,23,42,0.08)] sm:p-7"
+                  className="flex min-h-[220px] flex-col items-start rounded-[22px] border border-[#E1EAF4] bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.035)] sm:p-7"
                   key={service.title}
                 >
-                  <div className="mb-6 flex items-center justify-between">
-                    <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#EAF3FF] text-[#087BEE] transition-colors group-hover:bg-[#087BEE] group-hover:text-white">
-                      <ServiceIcon name={service.icon} />
-                    </span>
-                    <span className="text-xs font-semibold tracking-[0.12em] text-[#A1B1C5]">
-                      0{index + 1}
-                    </span>
-                  </div>
+                  <span className="mb-5 grid h-12 w-12 place-items-center rounded-2xl bg-[#D6EAFC] text-[#087BEE]">
+                    <ServiceIcon name={service.icon} />
+                  </span>
                   <h3 className="mb-3 text-xl font-semibold tracking-[-0.02em] text-[#0F172A]">
                     {service.title}
                   </h3>
-                  <p className="m-0 text-sm leading-6 text-[#64748B] sm:text-base sm:leading-7">
+                  <p className="m-0 text-base leading-7 text-[#52647D]">
+                    {service.description}
+                  </p>
+                </article>
+              ))}
+
+              <div
+                aria-hidden="true"
+                className="relative order-first col-span-2 min-h-[220px] overflow-hidden rounded-[22px] border border-[#D7E7F8] bg-gradient-to-br from-[#EAF3FF] via-[#DCEBFA] to-[#D6EAFC] sm:order-none"
+              >
+                <svg aria-hidden="true" className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid slice" viewBox="0 0 680 300">
+                  <defs>
+                    <linearGradient id="main-services-wave" x1="0" x2="1" y1="0" y2="1">
+                      <stop offset="0" stopColor="white" stopOpacity=".86" />
+                      <stop offset="1" stopColor="#CFE4FA" stopOpacity=".35" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M-25 225C55 77 163 16 273 54c103 36 85 169 183 177 86 7 110-139 250-173v110c-96 5-116 106-227 111-148 6-135-148-232-156-71-6-127 51-171 177Z" fill="url(#main-services-wave)" />
+                  <path d="M60 250C125 145 194 82 270 97c83 16 78 135 162 147 84 12 124-83 226-124" fill="none" stroke="white" strokeLinecap="round" strokeOpacity=".85" strokeWidth="12" />
+                </svg>
+              </div>
+
+              {services.slice(1).map((service) => (
+                <article
+                  className="flex min-h-[220px] flex-col items-start rounded-[22px] border border-[#E1EAF4] bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.035)] sm:p-7"
+                  key={service.title}
+                >
+                  <span className="mb-5 grid h-12 w-12 place-items-center rounded-2xl bg-[#D6EAFC] text-[#087BEE]">
+                    <ServiceIcon name={service.icon} />
+                  </span>
+                  <h3 className="mb-3 text-xl font-semibold tracking-[-0.02em] text-[#0F172A]">
+                    {service.title}
+                  </h3>
+                  <p className="m-0 text-base leading-7 text-[#52647D]">
                     {service.description}
                   </p>
                 </article>
