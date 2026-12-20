@@ -1,8 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { teamIntro } from "@/data/team-intro";
-import Reveal from "@/components/ui/reveal";
-import TeamOrbit from "@/components/ui/team-orbit";
+import Reveal from "./reveal";
+import TeamOrbit from "./team-orbit";
 import styles from "./team-intro.module.css";
 
 function Arrow() {
@@ -24,7 +24,7 @@ function Arrow() {
 
 export default function TeamIntro() {
   return (
-    <section aria-labelledby="team-intro-heading" className="w-full pt-4 pb-24">
+    <section aria-labelledby="team-intro-heading" className="w-full pt-4 pb-8 sm:pb-10 lg:pb-12">
       <div className="mx-auto max-w-[1240px] px-6">
         <div className="grid items-start gap-10 rounded-[2rem] border border-blue-100 bg-[#eaf2ff] p-5 shadow-[0_24px_70px_rgba(24,67,128,0.08)] sm:p-8 lg:grid-cols-2 lg:gap-12 lg:p-10 xl:gap-16">
           <div className="min-w-0">

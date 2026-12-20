@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import Navbar from "@/components/navbar";
-import BlobBackdrop from "@/components/ui/BlobBackdrop";
+import Navbar from "@/components/layout/navbar";
+import BlobBackdrop from "@/components/ui/blob-backdrop";
 import "./globals.css";
 
 const geistSans = Geist({

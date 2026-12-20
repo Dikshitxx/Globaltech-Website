@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Footer from "@/components/footer";
+import Footer from "@/components/layout/footer";
 import { clientsPageClients } from "@/data/clients";
 
 export default function ClientsPage() {

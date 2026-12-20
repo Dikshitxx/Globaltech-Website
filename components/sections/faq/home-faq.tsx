@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import FaqItem from "@/components/ui/faq-item";
 import { faqItems } from "@/data/faqs";
-import styles from "@/components/faq.module.css";
+import styles from "./faq.module.css";
 
 const featuredFaqs = faqItems.filter((item) => item.featured);
 

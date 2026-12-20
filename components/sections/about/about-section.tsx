@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import s from "./AboutSection.module.css";
+import s from "./about-section.module.css";
 
 const ABOUT = {
   eyebrow: "About GlobalTech",

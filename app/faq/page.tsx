@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Footer from "@/components/footer";
-import { FaqPageExperience } from "@/components/faq-experience";
+import Footer from "@/components/layout/footer";
+import { FaqPageExperience } from "@/components/sections/faq/faq-experience";
 
 export const metadata: Metadata = {
   title: "Frequently Asked Questions | GlobalTech",

@@ -1,13 +1,13 @@
 import Link from "next/link";
 import Image from "next/image";
-import Footer from "@/components/footer";
-import HeroCarousel from "@/components/hero-carousel";
-import ClientLogoTicker from "@/components/client-logo-ticker";
-import AboutSection from "@/components/sections/AboutSection";
+import Footer from "@/components/layout/footer";
+import HeroCarousel from "@/components/sections/hero/hero-carousel";
+import ClientLogoTicker from "@/components/sections/clients/client-logo-ticker";
+import AboutSection from "@/components/sections/about/about-section";
 import TeamIntro from "@/components/sections/team/team-intro";
-import { ServiceHeadingVisual } from "@/components/service-letter";
-import serviceLetterStyles from "@/components/service-letter.module.css";
-import { HomepageTestimonials } from "@/components/testimonials-experience";
+import { ServiceHeadingVisual } from "@/components/sections/services/service-letter";
+import serviceLetterStyles from "@/components/sections/services/service-letter.module.css";
+import { HomepageTestimonials } from "@/components/sections/testimonials/testimonials-experience";
 import HomeFaq from "@/components/sections/faq/home-faq";
 
 const services: {
@@ -232,7 +232,7 @@ export default function Home() {
             <div className="absolute -right-10 -top-24 h-[22rem] w-[22rem] rounded-full border border-[#1685E8]/10 sm:right-[12%] sm:top-[-14rem]" />
             <div className="absolute right-[15%] top-16 h-3 w-3 rounded-full bg-[#1685E8]/20 blur-[1px] sm:right-[24%] sm:top-20" />
           </div>
-          <div className="editorial-reveal relative mx-auto grid max-w-[1440px] gap-8 px-5 pt-14 pb-6 sm:px-8 sm:pt-18 sm:pb-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-end lg:gap-12 lg:pt-24 lg:pb-10 lg:px-10 xl:pt-28 xl:pb-12">
+          <div className="editorial-reveal relative mx-auto grid max-w-[1440px] gap-8 px-5 pt-8 pb-6 sm:px-8 sm:pt-10 sm:pb-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-end lg:gap-12 lg:pt-12 lg:pb-10 lg:px-10 xl:pt-14 xl:pb-12">
             <h2
               className="m-0 max-w-[900px] text-[clamp(2.8rem,6.4vw,6rem)] font-bold leading-[0.94] tracking-[-0.065em] text-[#111827]"
               id="editorial-heading"

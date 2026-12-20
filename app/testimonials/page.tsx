@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Footer from "@/components/footer";
-import { TestimonialsPageExperience } from "@/components/testimonials-experience";
+import Footer from "@/components/layout/footer";
+import { TestimonialsPageExperience } from "@/components/sections/testimonials/testimonials-experience";
 
 export const metadata: Metadata = {
   title: "Client Testimonials | GlobalTech Solutions",

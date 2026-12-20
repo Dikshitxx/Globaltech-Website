@@ -4,9 +4,9 @@ import {
   areClientReviewsSample,
   clientReviews,
   type ClientReview,
-} from "@/data/clientsreview";
+} from "@/data/client-reviews";
 import { clientsPageClients, homepageTickerClients } from "@/data/clients";
-import TestimonialReveal from "@/components/testimonial-reveal";
+import TestimonialReveal from "./testimonial-reveal";
 import styles from "./testimonials.module.css";
 
 function Arrow({ className = "" }: { className?: string }) {

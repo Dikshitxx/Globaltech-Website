@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import Footer from "@/components/footer";
+import Footer from "@/components/layout/footer";
 
 export const metadata: Metadata = {
   title: "Meet Our Team | GlobalTech Nepal",

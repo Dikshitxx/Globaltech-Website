@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Footer from "@/components/footer";
-import ServicesShowcase from "@/components/services-showcase";
-import { ServiceHeadingVisual } from "@/components/service-letter";
-import serviceLetterStyles from "@/components/service-letter.module.css";
+import Footer from "@/components/layout/footer";
+import ServicesShowcase from "@/components/sections/services/services-showcase";
+import { ServiceHeadingVisual } from "@/components/sections/services/service-letter";
+import serviceLetterStyles from "@/components/sections/services/service-letter.module.css";
 
 export const metadata: Metadata = {
   title: "Services | GlobalTech",
