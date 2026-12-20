@@ -102,7 +102,12 @@ const menus: Record<MenuKey, { title: string; entries: MenuEntry[] }> = {
   resources: {
     title: "Resources",
     entries: [
-      { title: "Blog / News", description: "Company news and updates.", icon: "resource" },
+      {
+        title: "Blog / News",
+        description: "Ideas and perspectives from GlobalTech.",
+        icon: "resource",
+        href: "/blogs",
+      },
       { title: "Product Documentation", description: "Documentation for GlobalTech products.", icon: "resource" },
       { title: "User Guides", description: "Step-by-step product guidance.", icon: "resource" },
       { title: "FAQs", description: "Answers to common questions.", icon: "resource" },
@@ -163,6 +168,7 @@ function MenuIcon({ name }: { name: MenuEntry["icon"] }) {
 export default function Navbar() {
   const pathname = usePathname();
   const isAboutRoute = pathname === "/about" || pathname.startsWith("/about/");
+  const isBlogRoute = pathname === "/blogs" || pathname.startsWith("/blogs/");
   const [openDropdown, setOpenDropdown] = useState<MenuKey | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -550,6 +556,16 @@ export default function Navbar() {
             >
               Careers
             </span>
+          </li>
+          <li className="w-full list-none lg:w-auto">
+            <Link
+              aria-current={isBlogRoute ? "page" : undefined}
+              className={`${navLinkStyles} ${isBlogRoute ? "text-[#087BEE] after:opacity-100" : ""}`}
+              href="/blogs"
+              onClick={closeNavigation}
+            >
+              Blog
+            </Link>
           </li>
           {menuItem("resources", "Resources")}
           <li className="mt-2 block w-full list-none px-2 pt-2 lg:hidden">

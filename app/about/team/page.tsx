@@ -122,7 +122,7 @@ export default function TeamPage() {
                 Experience that spans the business and its technology.
               </h2>
               <p className="mb-0 mt-4 max-w-[650px] text-base leading-7 text-[#64748B] sm:text-lg sm:leading-8">
-                GlobalTech's published company story names these areas as the experience behind its work.
+                GlobalTech&apos;s published company story names these areas as the experience behind its work.
               </p>
             </div>
 
@@ -159,7 +159,7 @@ export default function TeamPage() {
                 See how the people, products and purpose fit together.
               </h2>
               <p className="mb-6 mt-4 max-w-[600px] text-base leading-7 text-white/70">
-                Explore GlobalTech's background, customer-first approach and the direction that guides its technology work.
+                Explore GlobalTech&apos;s background, customer-first approach and the direction that guides its technology work.
               </p>
               <Link className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-[#0F2746] transition hover:-translate-y-0.5 hover:bg-[#EAF3FF] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-white" href="/about">
                 Back to Company Overview
