@@ -20,22 +20,6 @@ const ABOUT = {
   primary: { label: "Discover our story", href: "/about" },
 };
 
-const TEAM = {
-  eyebrow: "The people behind the work",
-  lines: ["Technology is a"],
-  highlight: "team effort.",
-  description:
-    "Our team brings experience across business development, ERP, software, accounting, systems and networking. Get to know the people behind the work.",
-  cta: { label: "Meet our team", href: "/about/team" },
-  // x and y are percentages inside the diagram box (400 x 300 viewBox)
-  nodes: [
-    { label: "Business & ERP", x: 27, y: 20 },
-    { label: "Software", x: 74, y: 17 },
-    { label: "Accounting", x: 27, y: 80 },
-    { label: "Systems & networking", x: 64, y: 83 },
-  ],
-};
-
 const d = (v: string) => ({ "--d": v }) as CSSProperties;
 
 function useInView<T extends HTMLElement>(threshold = 0.2) {
@@ -121,7 +105,7 @@ function AboutBlock() {
   return (
     <section
       ref={ref}
-      className={`${s.root} ${inView ? s.in : ""} relative overflow-hidden pb-12 pt-20 md:pb-16 md:pt-28`}
+      className={`${s.root} ${inView ? s.in : ""} relative overflow-hidden pb-3 pt-20 md:pb-4 md:pt-28`}
     >
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 md:grid-cols-[1.05fr_1fr] md:gap-16">
         {/* COLLAGE */}
@@ -251,113 +235,6 @@ function AboutBlock() {
               <Arrow />
             </Link>
           </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-export function TeamBlock() {
-  const [ref, inView] = useInView<HTMLElement>(0.3);
-
-  return (
-    <section ref={ref} className={`${s.root} ${inView ? s.in : ""} px-6 pb-20 md:pb-28`}>
-      <div
-        className={`${s.rv} relative mx-auto grid max-w-6xl items-center gap-10 overflow-hidden rounded-[2rem] border border-blue-100 bg-[#eaf2ff] p-6 shadow-[0_24px_70px_rgba(24,67,128,0.08)] sm:p-8 md:grid-cols-[1.05fr_1fr] md:gap-8 md:p-14`}
-        style={d("0s")}
-      >
-        <div aria-hidden className="pointer-events-none absolute -right-20 -top-28 h-72 w-72 rounded-full border border-blue-200/60" />
-        <div aria-hidden className="pointer-events-none absolute -bottom-40 left-[28%] h-80 w-80 rounded-full bg-[radial-gradient(closest-side,rgba(147,197,253,0.22),transparent)]" />
-        {/* TEXT */}
-        <div className="relative z-10">
-          <p className={`${s.rv} mb-3 text-xs font-bold uppercase tracking-[0.14em] text-[#1a7aff]`} style={d(".2s")}>
-            {TEAM.eyebrow}
-          </p>
-
-          <h2 className="text-[clamp(2rem,4vw,3.25rem)] font-extrabold leading-[1.08] tracking-tight text-[#0b1530]">
-            {TEAM.lines.map((line, i) => (
-              <span key={line} className={s.ln} style={d(`${0.25 + i * 0.12}s`)}>
-                <span style={d(`${0.25 + i * 0.12}s`)}>{line}</span>
-              </span>
-            ))}
-            <span className={s.ln} style={d(`${0.25 + TEAM.lines.length * 0.12}s`)}>
-              <span className="text-[#1a7aff]" style={d(`${0.25 + TEAM.lines.length * 0.12}s`)}>
-                {TEAM.highlight}
-              </span>
-            </span>
-          </h2>
-
-          <p className={`${s.rv} mt-5 max-w-md text-base leading-relaxed text-slate-600`} style={d(".55s")}>
-            {TEAM.description}
-          </p>
-
-          <div className={`${s.rv} mt-7`} style={d(".7s")}>
-            <Link
-              href={TEAM.cta.href}
-              className="inline-flex items-center gap-2 rounded-full bg-[#1a7aff] px-6 py-3 text-sm font-semibold text-white shadow-md shadow-blue-600/20 transition hover:bg-[#1668d9]"
-            >
-              {TEAM.cta.label}
-              <Arrow />
-            </Link>
-          </div>
-        </div>
-
-        {/* HUB DIAGRAM */}
-        <div className="relative z-10 mx-auto aspect-[4/3] w-full max-w-[460px]">
-          <div
-            aria-hidden
-            className="absolute left-1/2 top-1/2 h-[70%] w-[70%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(147,197,253,0.35),transparent)]"
-          />
-
-          <svg viewBox="0 0 400 300" className="absolute inset-0 h-full w-full" aria-hidden>
-            {TEAM.nodes.map((n, i) => (
-              <path
-                key={n.label}
-                className={s.spoke}
-                pathLength={1}
-                d={`M200 150 L${n.x * 4} ${n.y * 3}`}
-                fill="none"
-                stroke="#60a5fa"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                style={d(`${0.8 + i * 0.15}s`)}
-              />
-            ))}
-          </svg>
-
-          {/* hub */}
-          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-            <div
-              className={`${s.pop} relative flex h-28 w-28 items-center justify-center rounded-full bg-white shadow-xl shadow-blue-900/10 md:h-32 md:w-32`}
-              style={d(".4s")}
-            >
-              <span className={s.hubRing} aria-hidden />
-              <div className="flex h-[66%] w-[66%] items-center justify-center rounded-full bg-[#0b1530] text-sky-300">
-                <svg aria-hidden viewBox="0 0 24 24" className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                  <circle cx="9" cy="8" r="3.2" />
-                  <path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6" />
-                  <circle cx="17" cy="9" r="2.4" />
-                  <path d="M16 14.2c2.9.3 5 2.8 5 5.8" />
-                </svg>
-              </div>
-            </div>
-          </div>
-
-          {/* chips */}
-          {TEAM.nodes.map((n, i) => (
-            <div
-              key={n.label}
-              className="absolute -translate-x-1/2 -translate-y-1/2"
-              style={{ left: `${n.x}%`, top: `${n.y}%` }}
-            >
-              <div
-                className={`${s.pop} whitespace-nowrap rounded-xl border border-blue-100 bg-white px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-[#1a7aff] shadow-md shadow-blue-900/5 transition-shadow hover:border-blue-300 hover:shadow-lg md:px-4 md:py-2.5 md:text-xs`}
-                style={d(`${1.4 + i * 0.15}s`)}
-              >
-                {n.label}
-              </div>
-            </div>
-          ))}
         </div>
       </div>
     </section>
