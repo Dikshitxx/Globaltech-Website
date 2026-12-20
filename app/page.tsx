@@ -6,6 +6,7 @@ import ClientLogoTicker from "@/components/client-logo-ticker";
 import AboutSection, { TeamBlock } from "@/components/sections/AboutSection";
 import { ServiceHeadingVisual } from "@/components/service-letter";
 import serviceLetterStyles from "@/components/service-letter.module.css";
+import { HomepageTestimonials } from "@/components/testimonials-experience";
 
 const services: {
   category: string;
@@ -282,7 +283,7 @@ export default function Home() {
           className="w-full"
           id="services"
         >
-          <div className="mx-auto max-w-[1240px] px-5 pb-16 pt-6 sm:px-8 sm:pb-20 sm:pt-8 lg:px-10 lg:pb-24 lg:pt-10">
+          <div className="mx-auto max-w-[1240px] px-5 pb-12 pt-6 sm:px-8 sm:pb-14 sm:pt-8 lg:px-10 lg:pb-16 lg:pt-10">
             <div className="mx-auto mb-8 max-w-3xl text-center sm:mb-10">
               <div className="mb-3 sm:mb-4">
                 <h2
@@ -304,6 +305,8 @@ export default function Home() {
             </div>
           </div>
         </section>
+
+        <HomepageTestimonials />
 
         <TeamBlock />
 
