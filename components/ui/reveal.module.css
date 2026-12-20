@@ -1,0 +1,29 @@
+.reveal {
+  visibility: hidden;
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+  transition:
+    opacity var(--reveal-duration, 500ms) ease-out var(--reveal-delay, 0ms),
+    transform var(--reveal-duration, 500ms) ease-out var(--reveal-delay, 0ms);
+}
+
+.fromRight {
+  transform: translate3d(20px, 0, 0);
+}
+
+.visible {
+  visibility: visible;
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .fromRight,
+  .visible {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

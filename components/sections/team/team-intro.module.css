@@ -1,0 +1,42 @@
+.floatingBlob {
+  position: absolute;
+  z-index: 0;
+  inset: 1.5rem;
+  border-radius: 2rem;
+  background: rgb(26 122 255 / 12%);
+  filter: blur(28px);
+  animation: gentle-float 12s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.ceoCard {
+  position: relative;
+  transition:
+    transform 300ms ease-out,
+    box-shadow 300ms ease-out;
+}
+
+.ceoCard:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 48px rgb(15 50 90 / 14%);
+}
+
+@keyframes gentle-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floatingBlob {
+    animation: none;
+  }
+
+  .ceoCard {
+    transition: none;
+  }
+}

@@ -3,10 +3,12 @@ import Image from "next/image";
 import Footer from "@/components/footer";
 import HeroCarousel from "@/components/hero-carousel";
 import ClientLogoTicker from "@/components/client-logo-ticker";
-import AboutSection, { TeamBlock } from "@/components/sections/AboutSection";
+import AboutSection from "@/components/sections/AboutSection";
+import TeamIntro from "@/components/sections/team/team-intro";
 import { ServiceHeadingVisual } from "@/components/service-letter";
 import serviceLetterStyles from "@/components/service-letter.module.css";
 import { HomepageTestimonials } from "@/components/testimonials-experience";
+import HomeFaq from "@/components/sections/faq/home-faq";
 
 const services: {
   category: string;
@@ -216,6 +218,7 @@ export default function Home() {
 
         <ClientLogoTicker />
         <AboutSection />
+        <TeamIntro />
 
         <section
           aria-labelledby="editorial-heading"
@@ -308,7 +311,7 @@ export default function Home() {
 
         <HomepageTestimonials />
 
-        <TeamBlock />
+        <HomeFaq />
 
         <section
           className="w-full bg-blue-800 px-6 py-14 text-center text-white"
