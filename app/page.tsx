@@ -9,6 +9,7 @@ import { ServiceHeadingVisual } from "@/components/sections/services/service-let
 import serviceLetterStyles from "@/components/sections/services/service-letter.module.css";
 import { HomepageTestimonials } from "@/components/sections/testimonials/testimonials-experience";
 import HomeFaq from "@/components/sections/faq/home-faq";
+import LatestInsights from "@/components/blog/latest-insights";
 
 const services: {
   category: string;
@@ -308,6 +309,8 @@ export default function Home() {
             </div>
           </div>
         </section>
+
+        <LatestInsights />
 
         <HomepageTestimonials />
 

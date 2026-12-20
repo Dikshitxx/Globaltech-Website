@@ -29,8 +29,8 @@ function useInView<T extends HTMLElement>(threshold = 0.2) {
     const el = ref.current;
     if (!el) return;
     if (!("IntersectionObserver" in window)) {
-      setInView(true);
-      return;
+      const frame = requestAnimationFrame(() => setInView(true));
+      return () => cancelAnimationFrame(frame);
     }
     const io = new IntersectionObserver(
       ([entry]) => {
@@ -77,8 +77,8 @@ function Count({
   useEffect(() => {
     if (!run) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setN(to);
-      return;
+      const frame = requestAnimationFrame(() => setN(to));
+      return () => cancelAnimationFrame(frame);
     }
     let raf = 0;
     let t0: number | null = null;
