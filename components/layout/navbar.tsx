@@ -29,6 +29,12 @@ const menus: Record<MenuKey, { title: string; entries: MenuEntry[] }> = {
         icon: "team",
         href: "/about/team",
       },
+      {
+        title: "Testimonials",
+        description: "Hear from the people we work with.",
+        icon: "team",
+        href: "/testimonials",
+      },
     ],
   },
   services: {
@@ -110,7 +116,12 @@ const menus: Record<MenuKey, { title: string; entries: MenuEntry[] }> = {
       },
       { title: "Product Documentation", description: "Documentation for GlobalTech products.", icon: "resource" },
       { title: "User Guides", description: "Step-by-step product guidance.", icon: "resource" },
-      { title: "FAQs", description: "Answers to common questions.", icon: "resource" },
+      {
+        title: "FAQs",
+        description: "Answers to common questions.",
+        icon: "resource",
+        href: "/faq",
+      },
       { title: "Case Studies", description: "Examples of customer projects.", icon: "resource" },
     ],
   },
@@ -167,8 +178,10 @@ function MenuIcon({ name }: { name: MenuEntry["icon"] }) {
 
 export default function Navbar() {
   const pathname = usePathname();
-  const isAboutRoute = pathname === "/about" || pathname.startsWith("/about/");
-  const isBlogRoute = pathname === "/blogs" || pathname.startsWith("/blogs/");
+  const isAboutRoute =
+    pathname === "/about" ||
+    pathname.startsWith("/about/") ||
+    pathname === "/testimonials";
   const [openDropdown, setOpenDropdown] = useState<MenuKey | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -239,6 +252,12 @@ export default function Navbar() {
     }
   };
 
+  const isEntryActive = (entry: MenuEntry) =>
+    Boolean(
+      entry.href &&
+        (pathname === entry.href || pathname.startsWith(`${entry.href}/`)),
+    );
+
   const renderMenu = (menu: MenuKey) => {
     const isOpen = openDropdown === menu;
     const { title, entries } = menus[menu];
@@ -281,14 +300,14 @@ export default function Navbar() {
           className={`grid min-w-0 grid-cols-1 gap-1 p-0 lg:grid-cols-2 ${menu === "about" ? "lg:grid-cols-1" : ""}`}
         >
           {entries.map((entry) => {
-            const isEntryActive = Boolean(entry.href && pathname === entry.href);
+            const entryActive = isEntryActive(entry);
             const iconColor =
               menu === "products"
                 ? "bg-[#E9F8FF] text-[#0B8DBB]"
                 : menu === "resources"
                   ? "bg-[#F0EFFF] text-[#5C62CF]"
                   : "bg-[#EAF3FF] text-[#087BEE]";
-            const entryClasses = `grid min-h-14 min-w-0 grid-cols-[36px_minmax(0,1fr)] items-center gap-2.5 rounded-xl p-2 text-[#0F172A] no-underline transition-colors duration-150 lg:min-h-[62px] lg:grid-cols-[40px_minmax(0,1fr)] lg:gap-3 ${entry.href ? "hover:bg-[#F5F8FC]" : "cursor-default opacity-70"} ${isEntryActive ? "bg-[#F5F8FC] text-[#087BEE]" : ""}`;
+            const entryClasses = `grid min-h-14 min-w-0 grid-cols-[36px_minmax(0,1fr)] items-center gap-2.5 rounded-xl p-2 text-[#0F172A] no-underline transition-colors duration-150 lg:min-h-[62px] lg:grid-cols-[40px_minmax(0,1fr)] lg:gap-3 ${entry.href ? "hover:bg-[#F5F8FC]" : "cursor-default opacity-70"} ${entryActive ? "bg-[#F5F8FC] text-[#087BEE]" : ""}`;
             const content = (
               <>
                 <span
@@ -311,7 +330,7 @@ export default function Navbar() {
               <li className="min-w-0 list-none" key={entry.title}>
                 {entry.href ? (
                   <Link
-                    aria-current={isEntryActive ? "page" : undefined}
+                    aria-current={entryActive ? "page" : undefined}
                     className={`${entryClasses} focus-visible:rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087BEE]`}
                     href={entry.href}
                     onClick={closeNavigation}
@@ -388,7 +407,7 @@ export default function Navbar() {
         <button
           aria-controls={`${menu}-dropdown`}
           aria-expanded={openDropdown === menu}
-          className={`${navLinkStyles} ${openDropdown === menu ? "text-[#087BEE] after:opacity-100" : ""} lg:gap-1`}
+          className={`${navLinkStyles} ${openDropdown === menu || menus[menu].entries.some(isEntryActive) ? "text-[#087BEE] after:opacity-100" : ""} lg:gap-1`}
           onClick={(event) => {
             if (mobileOpen || event.detail === 0) {
               toggleDropdown(menu);
@@ -556,16 +575,6 @@ export default function Navbar() {
             >
               Careers
             </span>
-          </li>
-          <li className="w-full list-none lg:w-auto">
-            <Link
-              aria-current={isBlogRoute ? "page" : undefined}
-              className={`${navLinkStyles} ${isBlogRoute ? "text-[#087BEE] after:opacity-100" : ""}`}
-              href="/blogs"
-              onClick={closeNavigation}
-            >
-              Blog
-            </Link>
           </li>
           {menuItem("resources", "Resources")}
           <li className="mt-2 block w-full list-none px-2 pt-2 lg:hidden">
