@@ -27,7 +27,7 @@ export default function ShareArticleButton({ title }: { title: string }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <button
-        className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border border-[#DCE5F0] bg-white px-3.5 text-sm font-semibold text-[#52647D] transition-colors hover:border-[#AFCFF4] hover:text-[#087BEE] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087BEE]"
+        className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-[#DCE5F0] bg-white px-3.5 text-sm font-semibold text-[#52647D] transition-colors hover:border-[#AFCFF4] hover:text-[#087BEE] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087BEE] lg:min-h-10"
         onClick={shareArticle}
         type="button"
       >

@@ -65,18 +65,18 @@ export default function HeroCarousel() {
   return (
     <div
       aria-label="Featured GlobalTech images"
-      className="relative mx-auto mt-0 aspect-[9/10] w-full min-w-0 max-w-full md:mt-12 md:aspect-auto md:min-h-[460px] md:max-w-none lg:min-h-[600px]"
+      className="relative mx-auto mt-5 w-full min-w-0 max-w-full px-5 lg:mt-12 lg:aspect-auto lg:min-h-[600px] lg:max-w-none lg:px-0"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       role="region"
     >
-      <figure className="absolute inset-0 m-0">
-        <div className="absolute inset-0 overflow-hidden border border-white/80 bg-[#D7E9FA] shadow-[0_22px_55px_rgba(28,75,125,0.14)] [border-radius:36%_24px_24px_36%_/_50%_24px_24px_50%]">
+      <figure className="relative m-0 flex flex-col gap-2 lg:absolute lg:inset-0 lg:block">
+        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-white/80 bg-[#D7E9FA] shadow-[0_22px_55px_rgba(28,75,125,0.14)] lg:absolute lg:inset-0 lg:aspect-auto lg:rounded-[36%_24px_24px_36%_/_50%_24px_24px_50%]">
           {isTransitioning && previousSlide !== null && (
             <Image
               alt=""
               aria-hidden="true"
-              className={`hero-carousel__image ${slides[previousSlide].position}`}
+              className={`hero-carousel__image object-contain lg:object-fill ${slides[previousSlide].position}`}
               fill
               sizes="(min-width: 1024px) 50vw, 100vw"
               src={slides[previousSlide].src}
@@ -85,7 +85,7 @@ export default function HeroCarousel() {
           <Image
             key={activeSlide}
             alt={slides[activeSlide].alt}
-            className={`hero-carousel__image ${slides[activeSlide].position} ${isTransitioning ? "hero-carousel__image--revealing" : ""}`}
+            className={`hero-carousel__image object-contain lg:object-fill ${slides[activeSlide].position} ${isTransitioning ? "hero-carousel__image--revealing" : ""}`}
             fill
             preload={activeSlide === 0}
             sizes="(min-width: 1024px) 50vw, 100vw"
@@ -97,11 +97,11 @@ export default function HeroCarousel() {
           />
         </div>
 
-        <figcaption className="absolute right-4 top-4 z-20 max-w-[calc(100%-2rem)] rounded-2xl border border-white/70 bg-white/85 px-4 py-3 shadow-[0_8px_30px_rgba(15,23,42,0.12)] backdrop-blur-md md:bottom-6 md:top-auto">
+        <figcaption className="relative z-20 w-full rounded-2xl border border-white/70 bg-white/85 px-4 py-3 shadow-[0_8px_30px_rgba(15,23,42,0.12)] backdrop-blur-md lg:absolute lg:right-4 lg:bottom-6 lg:top-auto lg:w-auto lg:max-w-[calc(100%-2rem)]">
           <p className="m-0 text-xs font-semibold text-[#087BEE]">
             {slides[activeSlide].title}
           </p>
-          <p className="m-0 mt-0.5 text-xs leading-5 text-[#314765]">
+          <p className="m-0 mt-0.5 text-sm leading-5 text-[#314765] lg:text-xs">
             {slides[activeSlide].description}
           </p>
         </figcaption>
@@ -109,7 +109,7 @@ export default function HeroCarousel() {
 
       <div
         aria-label="Select a slide"
-        className="absolute bottom-[38%] left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 md:bottom-6 md:left-[2%] md:translate-x-0 lg:left-1/2 lg:-translate-x-1/2"
+        className="relative z-30 mx-auto mt-1 flex w-fit items-center gap-2 lg:absolute lg:bottom-6 lg:left-1/2 lg:mt-0 lg:-translate-x-1/2"
         role="group"
       >
         {slides.map((slide, index) => (
@@ -117,7 +117,7 @@ export default function HeroCarousel() {
             key={slide.title}
             aria-label={`Show slide ${index + 1}: ${slide.title}`}
             aria-pressed={activeSlide === index}
-            className="grid h-7 w-7 place-items-center rounded-full bg-transparent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#087BEE]"
+            className="grid h-11 w-11 place-items-center rounded-full bg-transparent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#087BEE] lg:h-7 lg:w-7"
             onClick={() => showSlide(index)}
             type="button"
           >

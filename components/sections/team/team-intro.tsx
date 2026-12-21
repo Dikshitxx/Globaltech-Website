@@ -23,12 +23,19 @@ function Arrow() {
 }
 
 export default function TeamIntro() {
+  const visibleTeamMembers = teamIntro.teamMembers.slice(0, 4);
+  const additionalTeamMemberCount =
+    Math.max(
+      0,
+      teamIntro.teamMembers.length - visibleTeamMembers.length + teamIntro.moreTeamMembers,
+    );
+
   return (
     <section aria-labelledby="team-intro-heading" className="w-full pt-4 pb-8 sm:pb-10 lg:pb-12">
-      <div className="mx-auto max-w-[1240px] px-6">
-        <div className="grid items-start gap-10 rounded-[2rem] border border-blue-100 bg-[#eaf2ff] p-5 shadow-[0_24px_70px_rgba(24,67,128,0.08)] sm:p-8 lg:grid-cols-2 lg:gap-12 lg:p-10 xl:gap-16">
+      <div className="mx-auto max-w-[1240px] px-5 lg:px-6">
+        <div className="grid items-start gap-10 rounded-[2rem] border border-blue-100 bg-[#eaf2ff] p-5 shadow-[0_24px_70px_rgba(24,67,128,0.08)] lg:grid-cols-2 lg:gap-12 lg:p-10 xl:gap-16">
           <div className="min-w-0">
-            <Reveal delay={0}>
+            <Reveal className="hidden lg:block" delay={0}>
               <p className="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-[#1a7aff]">
                 {teamIntro.eyebrow}
               </p>
@@ -52,8 +59,8 @@ export default function TeamIntro() {
               </p>
             </Reveal>
 
-            <Reveal className="mt-6" delay={180}>
-            <div className="-ml-5 md:-ml-6">
+            <Reveal className="mt-6 hidden lg:block" delay={180}>
+              <div className="-ml-5 md:-ml-6">
                 <TeamOrbit
                   members={teamIntro.teamMembers}
                   moreCount={teamIntro.moreTeamMembers}
@@ -61,19 +68,77 @@ export default function TeamIntro() {
               </div>
             </Reveal>
 
-            <Reveal className="mt-6 flex justify-start" delay={240}>
+            <Reveal className="mt-6 lg:hidden" delay={180}>
+              <div
+                aria-label={`Our team: ${visibleTeamMembers.map((member) => member.name).join(", ")} and ${additionalTeamMemberCount} more members`}
+                className="flex items-center"
+                role="img"
+              >
+                {visibleTeamMembers.map((member, index) => (
+                  <span
+                    className={`relative h-11 w-11 shrink-0 overflow-hidden rounded-full border-2 border-white bg-blue-100 shadow-sm ${index > 0 ? "-ml-2.5" : ""}`}
+                    key={member.name}
+                    style={{ zIndex: index + 1 }}
+                  >
+                    <Image
+                      alt=""
+                      className="object-cover object-[center_20%]"
+                      fill
+                      sizes="44px"
+                      src={member.image}
+                    />
+                  </span>
+                ))}
+                {additionalTeamMemberCount > 0 && (
+                  <span
+                    aria-hidden="true"
+                    className="relative z-10 -ml-2.5 grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-white bg-[#1a7aff] text-xs font-bold text-white shadow-sm"
+                  >
+                    +{additionalTeamMemberCount}
+                  </span>
+                )}
+              </div>
+            </Reveal>
+
+            <Reveal className="mt-4 flex justify-start lg:mt-6" delay={240}>
               <Link
-                className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#1a7aff] px-6 py-3 text-sm font-semibold text-white shadow-md shadow-blue-600/20 transition-colors hover:bg-[#1668d9] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1a7aff]"
+                className="group inline-flex min-h-11 items-center gap-2 text-base font-semibold text-[#1a7aff] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1a7aff] lg:min-h-12 lg:justify-center lg:rounded-full lg:bg-[#1a7aff] lg:px-6 lg:py-3 lg:text-sm lg:text-white lg:shadow-md lg:shadow-blue-600/20 lg:transition-colors lg:hover:-translate-y-0.5 lg:hover:bg-[#1668d9]"
                 href={teamIntro.cta.href}
               >
                 {teamIntro.cta.label}
                 <Arrow />
               </Link>
             </Reveal>
+
+            <Reveal className="mt-5 w-full lg:hidden" delay={300}>
+              <figure className="m-0 w-full rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <blockquote className="m-0 text-[15px] leading-6 text-slate-600">
+                  <p className="m-0">{teamIntro.ceo.quote}</p>
+                </blockquote>
+                <figcaption className="mt-4 flex min-w-0 items-center gap-3">
+                  <Image
+                    alt={teamIntro.ceo.imageAlt}
+                    className="h-[72px] w-16 shrink-0 rounded-xl object-cover object-[center_20%]"
+                    height={72}
+                    sizes="64px"
+                    src={teamIntro.ceo.image}
+                    width={64}
+                  />
+                  <span className="flex min-w-0 flex-col gap-1">
+                    <span className="text-sm font-semibold text-slate-900">
+                      {teamIntro.ceo.name}
+                    </span>
+                    <span className="text-xs leading-5 text-slate-500">
+                      {teamIntro.ceo.title}
+                    </span>
+                  </span>
+                </figcaption>
+              </figure>
+            </Reveal>
           </div>
 
-          <Reveal className="relative w-full lg:mt-0" delay={100} direction="right" duration={600}>
-            <div aria-hidden="true" className={styles.floatingBlob} />
+          <Reveal className="relative hidden w-full lg:mt-0 lg:block" delay={100} direction="right" duration={600}>
+            <div aria-hidden="true" className={`${styles.floatingBlob} hidden lg:block`} />
             <figure className={`${styles.ceoCard} relative z-10 mx-auto w-full max-w-[480px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg shadow-slate-900/10 lg:ml-auto lg:mr-0`}>
               <div className="relative aspect-[4/3] w-full overflow-hidden bg-blue-100">
                 <Image

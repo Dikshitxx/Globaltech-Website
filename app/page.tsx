@@ -104,7 +104,7 @@ function ServiceShowcaseCard({
           </h3>
           <Link
             aria-label={`View ${service.title} services`}
-            className="inline-flex shrink-0 items-center gap-1.5 pb-0.5 text-sm font-semibold text-[#1685E8] transition-colors hover:text-[#0564C7]"
+            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 pb-0.5 text-sm font-semibold text-[#1685E8] transition-colors hover:text-[#0564C7] lg:min-h-0"
             href="/services"
           >
             View services
@@ -138,8 +138,8 @@ export default function Home() {
           className="relative isolate mx-auto w-full max-w-[1440px] overflow-hidden"
           id="home"
         >
-          <div className="relative z-10 grid w-full min-w-0 grid-cols-1 md:grid-cols-2 lg:grid-cols-[0.95fr_1.05fr]">
-            <div className="flex min-w-0 w-full flex-col justify-center px-5 pb-3 pt-24 sm:px-8 sm:pb-5 sm:pt-28 md:min-h-[460px] md:pb-8 md:pl-[clamp(24px,4vw,48px)] md:pr-3 md:pt-24 lg:min-h-[600px] lg:pb-10 lg:pl-[clamp(48px,5.5vw,80px)] lg:pr-6">
+          <div className="relative z-10 grid w-full min-w-0 grid-cols-1 lg:grid-cols-[0.95fr_1.05fr]">
+            <div className="flex min-w-0 w-full flex-col justify-center px-5 pb-3 pt-24 sm:pb-5 sm:pt-28 md:min-h-[460px] md:pb-8 md:pt-24 lg:min-h-[600px] lg:pb-10 lg:pl-[clamp(48px,5.5vw,80px)] lg:pr-6">
               <div className="min-w-0 w-full max-w-full lg:max-w-[600px]">
                 <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#C7DDF8] bg-white/75 px-3.5 py-2 text-xs font-semibold text-[#087BEE] shadow-sm backdrop-blur-sm sm:text-sm">
                   <svg
@@ -153,7 +153,7 @@ export default function Home() {
                 </p>
 
                 <h1
-                  className="mb-4 text-[clamp(2.2rem,4.2vw,3.85rem)] font-bold leading-[1.04] tracking-[-0.05em] text-[#0F172A]"
+                  className="mb-4 text-[clamp(30px,8.5vw,40px)] font-bold leading-[1.04] tracking-[-0.05em] text-[#0F172A] lg:text-[clamp(2.2rem,4.2vw,3.85rem)]"
                   id="home-heading"
                 >
                   <span className="block">Technology that</span>
@@ -168,9 +168,9 @@ export default function Home() {
                   your team work smarter and stay ahead.
                 </p>
 
-                <div className="flex flex-wrap items-center gap-2 sm:gap-3 md:gap-2 lg:gap-3">
+                <div className="flex flex-col items-stretch gap-1 lg:flex-row lg:flex-wrap lg:items-center lg:gap-3">
                   <Link
-                    className="inline-flex min-h-12 w-fit min-w-0 max-w-full items-center justify-center gap-2 rounded-full bg-[#087BEE] px-4 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(8,123,238,0.2)] transition hover:-translate-y-0.5 hover:bg-[#0564C7] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#087BEE]"
+                    className="inline-flex min-h-12 w-full min-w-0 max-w-full items-center justify-center gap-2 rounded-full bg-[#087BEE] px-4 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(8,123,238,0.2)] transition hover:-translate-y-0.5 hover:bg-[#0564C7] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#087BEE] lg:w-fit"
                     href="/services"
                   >
                     Explore Our Solutions
@@ -183,13 +183,20 @@ export default function Home() {
                     </svg>
                   </Link>
                   <Link
-                    className="inline-flex min-h-12 w-fit min-w-0 max-w-full items-center justify-center gap-2 rounded-full border border-[#087BEE] bg-white/55 px-4 text-sm font-semibold text-[#087BEE] transition hover:bg-white/90 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#087BEE]"
+                    className="inline-flex min-h-11 w-full min-w-0 max-w-full items-center justify-center gap-1.5 border-0 bg-transparent px-0 text-sm font-medium text-[#087BEE] transition focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#087BEE] lg:min-h-12 lg:w-fit lg:gap-2 lg:rounded-full lg:border lg:bg-white/55 lg:px-4 lg:font-semibold lg:hover:bg-white/90"
                     href="/about"
                   >
                     Learn More
                     <svg
                       aria-hidden="true"
-                      className="h-7 w-7 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.7]"
+                      className="h-3.5 w-3.5 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.7] lg:hidden"
+                      viewBox="0 0 16 16"
+                    >
+                      <path d="m5 3.5 6 4.5-6 4.5v-9Z" />
+                    </svg>
+                    <svg
+                      aria-hidden="true"
+                      className="hidden h-7 w-7 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.7] lg:block"
                       viewBox="0 0 28 28"
                     >
                       <circle cx="14" cy="14" r="11" />

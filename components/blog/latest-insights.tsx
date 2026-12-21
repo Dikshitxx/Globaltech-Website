@@ -66,7 +66,7 @@ export default function LatestInsights() {
               </div>
             </div>
             <Link
-              className="inline-flex min-h-10 shrink-0 items-center gap-2 text-sm font-semibold text-[#087BEE] transition-colors hover:text-[#0564C7] focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087BEE] sm:ml-14"
+              className="inline-flex min-h-11 shrink-0 items-center gap-2 text-sm font-semibold text-[#087BEE] transition-colors hover:text-[#0564C7] focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087BEE] sm:ml-14 lg:min-h-10"
               href="/blogs"
             >
               Visit insights

@@ -43,7 +43,7 @@ export function BlogEmptyState({
         </p>
         {searchActive && onClear ? (
           <button
-            className="mt-5 inline-flex min-h-10 cursor-pointer items-center rounded-full border border-[#C7DDF8] bg-white px-4 text-sm font-semibold text-[#087BEE] transition-colors hover:bg-[#EEF5FF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087BEE]"
+            className="mt-5 inline-flex min-h-11 cursor-pointer items-center rounded-full border border-[#C7DDF8] bg-white px-4 text-sm font-semibold text-[#087BEE] transition-colors hover:bg-[#EEF5FF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087BEE] lg:min-h-10"
             onClick={onClear}
             type="button"
           >
@@ -51,7 +51,7 @@ export function BlogEmptyState({
           </button>
         ) : (
           <Link
-            className="mt-5 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-[#087BEE] transition-colors hover:text-[#0564C7] focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087BEE]"
+            className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#087BEE] transition-colors hover:text-[#0564C7] focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087BEE] lg:min-h-10"
             href="/"
           >
             Back to GlobalTech home

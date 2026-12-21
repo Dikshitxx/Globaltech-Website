@@ -453,6 +453,23 @@
   .homeIntro {
     position: static;
   }
+
+  .categoryButton {
+    min-height: 2.75rem;
+  }
+
+  .searchField input {
+    min-height: 2.75rem;
+  }
+
+  .clearButton {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  .resetButton {
+    min-height: 2.75rem;
+  }
 }
 
 @media (max-width: 639px) {

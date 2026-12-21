@@ -61,6 +61,16 @@
   line-height: 1.5;
 }
 
+@media (max-width: 1023px) {
+  .sampleNotice {
+    font-size: 0.875rem;
+  }
+
+  .trustLabel {
+    font-size: 0.875rem;
+  }
+}
+
 .sampleDot {
   width: 0.45rem;
   height: 0.45rem;

@@ -281,7 +281,7 @@ export default function Navbar() {
           </p>
           {menu === "services" && (
             <Link
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#087BEE] no-underline hover:text-[#0564C7]"
+              className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-[#087BEE] no-underline hover:text-[#0564C7] lg:min-h-0"
               href="/services"
               onClick={closeNavigation}
             >
@@ -319,7 +319,7 @@ export default function Navbar() {
                   <strong className="text-[13px] font-semibold leading-tight">
                     {entry.title}
                   </strong>
-                  <small className="text-xs leading-[1.4] text-[#64748B] lg:text-[11px]">
+                  <small className="text-sm leading-[1.4] text-[#64748B] lg:text-[11px]">
                     {entry.description}
                   </small>
                 </span>
@@ -478,7 +478,7 @@ export default function Navbar() {
       >
         <Link
           aria-label="GlobalTech home"
-          className="inline-flex min-w-0 items-center justify-self-start gap-2 text-[#0F172A] no-underline"
+          className="inline-flex min-h-11 min-w-0 items-center justify-self-start gap-2 text-[#0F172A] no-underline lg:min-h-0"
           href="/"
           onClick={closeNavigation}
         >
@@ -626,7 +626,7 @@ export default function Navbar() {
             aria-controls="primary-navigation"
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-            className="grid h-10 w-10 place-items-center rounded-[10px] border border-white/70 bg-white/35 text-[#0F172A] transition-colors hover:bg-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087BEE] lg:hidden"
+            className="grid h-11 w-11 place-items-center rounded-[10px] border border-white/70 bg-white/35 text-[#0F172A] transition-colors hover:bg-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087BEE] lg:hidden"
             onClick={() => {
               setMobileOpen((open) => !open);
               setOpenDropdown(null);

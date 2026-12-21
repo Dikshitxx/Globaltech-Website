@@ -71,7 +71,7 @@ export default function FaqItem({
         <button
           aria-controls={answerId}
           aria-expanded={isOpen}
-          className="flex min-h-10 min-w-0 flex-1 items-center justify-between gap-3 rounded-md text-left text-[#111827] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087BEE] sm:gap-4"
+          className="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-3 rounded-md text-left text-[#111827] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087BEE] sm:gap-4 lg:min-h-10"
           id={questionId}
           onClick={onToggle}
           onKeyDown={onKeyDown}

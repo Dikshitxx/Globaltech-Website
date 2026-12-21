@@ -85,7 +85,7 @@ export default function BlogExplorer({
             <path d="m15.5 15.5 4.2 4.2" />
           </svg>
           <input
-            className="min-h-12 w-full rounded-full border border-[#DCE5F0] bg-white/90 py-2 pl-11 pr-12 text-sm text-[#111827] outline-none transition-[border-color,box-shadow] placeholder:text-[#94A3B8] focus:border-[#1685E8] focus:shadow-[0_0_0_3px_rgba(22,133,232,0.12)]"
+            className="min-h-12 w-full rounded-full border border-[#DCE5F0] bg-white/90 py-2 pl-11 pr-14 text-sm text-[#111827] outline-none transition-[border-color,box-shadow] placeholder:text-[#94A3B8] focus:border-[#1685E8] focus:shadow-[0_0_0_3px_rgba(22,133,232,0.12)] lg:pr-12"
             onChange={(event) => {
               setQuery(event.target.value);
               setVisibleCount(PAGE_SIZE);
@@ -97,7 +97,7 @@ export default function BlogExplorer({
           {query && (
             <button
               aria-label="Clear search"
-              className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-[#64748B] transition-colors hover:bg-[#EEF5FF] hover:text-[#087BEE] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#087BEE]"
+              className="absolute right-1 top-1/2 grid h-11 w-11 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-[#64748B] transition-colors hover:bg-[#EEF5FF] hover:text-[#087BEE] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#087BEE] lg:right-2 lg:h-8 lg:w-8"
               onClick={() => {
                 setQuery("");
                 setVisibleCount(PAGE_SIZE);
@@ -127,7 +127,7 @@ export default function BlogExplorer({
           return (
             <button
               aria-pressed={isActive}
-              className={`inline-flex min-h-10 cursor-pointer items-center rounded-full border px-4 text-sm font-semibold transition-[background-color,border-color,color,transform] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087BEE] motion-reduce:transition-none ${
+              className={`inline-flex min-h-11 cursor-pointer items-center rounded-full border px-4 text-sm font-semibold transition-[background-color,border-color,color,transform] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087BEE] motion-reduce:transition-none lg:min-h-10 ${
                 isActive
                   ? "border-[#087BEE] bg-[#087BEE] text-white shadow-[0_7px_18px_rgba(8,123,238,0.18)]"
                   : "border-[#DCE5F0] bg-white/75 text-[#52647D] hover:-translate-y-px hover:border-[#AFCFF4] hover:text-[#087BEE]"
