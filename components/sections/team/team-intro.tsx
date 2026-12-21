@@ -70,7 +70,7 @@ export default function TeamIntro() {
 
             <Reveal className="mt-6 lg:hidden" delay={180}>
               <div
-                aria-label={`Our team: ${visibleTeamMembers.map((member) => member.name).join(", ")} and ${additionalTeamMemberCount} more members`}
+                aria-label={`Portraits unavailable for ${visibleTeamMembers.map((member) => member.name).join(", ")} and ${additionalTeamMemberCount} more members`}
                 className="flex items-center"
                 role="img"
               >
@@ -82,7 +82,7 @@ export default function TeamIntro() {
                   >
                     <Image
                       alt=""
-                      className="object-cover object-[center_20%]"
+                      className="object-contain"
                       fill
                       sizes="44px"
                       src={member.image}
@@ -118,7 +118,7 @@ export default function TeamIntro() {
                 <figcaption className="mt-4 flex min-w-0 items-center gap-3">
                   <Image
                     alt={teamIntro.ceo.imageAlt}
-                    className="h-[72px] w-16 shrink-0 rounded-xl object-cover object-[center_20%]"
+                    className="h-[72px] w-16 shrink-0 rounded-xl bg-white object-contain"
                     height={72}
                     sizes="64px"
                     src={teamIntro.ceo.image}
@@ -140,10 +140,10 @@ export default function TeamIntro() {
           <Reveal className="relative hidden w-full lg:mt-0 lg:block" delay={100} direction="right" duration={600}>
             <div aria-hidden="true" className={`${styles.floatingBlob} hidden lg:block`} />
             <figure className={`${styles.ceoCard} relative z-10 mx-auto w-full max-w-[480px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg shadow-slate-900/10 lg:ml-auto lg:mr-0`}>
-              <div className="relative aspect-[4/3] w-full overflow-hidden bg-blue-100">
+              <div className="relative aspect-[4/3] w-full overflow-hidden bg-white">
                 <Image
                   alt={teamIntro.ceo.imageAlt}
-                  className="object-cover object-top"
+                  className="object-contain"
                   fill
                   sizes="(min-width: 768px) 480px, 100vw"
                   src={teamIntro.ceo.image}
@@ -161,8 +161,8 @@ export default function TeamIntro() {
                 <div className="my-5 border-t border-slate-200" />
                 <div className="grid min-w-0 grid-cols-[40px_minmax(0,1fr)] items-center gap-x-3 gap-y-1">
                   <Image
-                    alt={`${teamIntro.ceo.name} avatar`}
-                    className="row-span-2 h-10 w-10 shrink-0 rounded-full object-cover object-top ring-2 ring-white shadow-sm"
+                    alt={teamIntro.ceo.imageAlt}
+                    className="row-span-2 h-10 w-10 shrink-0 rounded-full bg-white object-contain ring-2 ring-white shadow-sm"
                     height={40}
                     sizes="40px"
                     src={teamIntro.ceo.image}

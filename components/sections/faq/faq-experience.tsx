@@ -188,7 +188,7 @@ function FAQContactCta() {
           <h2 id="faq-contact-heading">Talk with the GlobalTech team.</h2>
           <p>Share what you&apos;re looking for and start a conversation with us.</p>
         </div>
-        <Link className={styles.contactButton} href="/#contact">
+        <Link className={styles.contactButton} href="/contact">
           Contact Us
           <ArrowIcon />
         </Link>

@@ -64,20 +64,17 @@ export default function Footer() {
           <section className="min-w-0 xl:border-r xl:border-[#1B2947] xl:pr-9">
             <Link
               aria-label="GlobalTech home"
-              className="mb-5 inline-flex items-center gap-3 text-white no-underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7FB0FF]"
+              className="mb-5 inline-flex items-center text-white no-underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7FB0FF]"
               href="/"
             >
               <Image
                 alt=""
                 aria-hidden="true"
-                className="h-12 w-12 object-contain"
-                height={70}
-                src="/images/globaltech-mark.png"
-                width={70}
+                className="h-auto w-[190px]"
+                height={112}
+                src="/images/globaltech-logo.png"
+                width={520}
               />
-              <span className="text-[28px] font-bold leading-none tracking-[-0.055em]">
-                GlobalTech
-              </span>
             </Link>
 
             <p className="mb-6 max-w-[300px] text-[16px] leading-[1.8] text-[#D2D9E8]">

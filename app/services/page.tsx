@@ -47,7 +47,7 @@ export default function ServicesPage() {
             </div>
             <Link
               className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-[#087BEE] px-5 text-sm font-semibold text-white no-underline transition-[background-color,transform] duration-150 hover:-translate-y-px hover:bg-[#0564C7] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#087BEE]"
-              href="/#contact"
+              href="/contact"
             >
               Contact our team
               <svg
