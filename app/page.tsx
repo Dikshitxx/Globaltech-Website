@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import Footer from "@/components/layout/footer";
+import Footer from "@/components/Footer";
 import HeroCarousel from "@/components/sections/hero/hero-carousel";
 import ClientLogoTicker from "@/components/sections/clients/client-logo-ticker";
 import AboutSection from "@/components/sections/about/about-section";
@@ -10,6 +10,7 @@ import serviceLetterStyles from "@/components/sections/services/service-letter.m
 import { HomepageTestimonials } from "@/components/sections/testimonials/testimonials-experience";
 import HomeFaq from "@/components/sections/faq/home-faq";
 import LatestInsights from "@/components/blog/latest-insights";
+import CtaSection from "@/components/CtaSection";
 
 const services: {
   category: string;
@@ -316,19 +317,7 @@ export default function Home() {
 
         <HomeFaq />
 
-        <section
-          className="w-full bg-blue-800 px-6 py-14 text-center text-white"
-          id="contact"
-        >
-          <h2 className="mb-3 text-3xl font-bold">Ready to get started?</h2>
-          <p className="mb-6">Let&apos;s talk about how we can help your business.</p>
-          <a
-            className="inline-block rounded bg-white px-6 py-3 font-semibold text-blue-800 transition-colors hover:bg-blue-50"
-            href="mailto:hello@globaltech.com"
-          >
-            Contact us
-          </a>
-        </section>
+        <CtaSection />
       </main>
 
       <Footer />

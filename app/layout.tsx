@@ -31,7 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       data-scroll-behavior="smooth"
       className={`${geistSans.variable} ${geistMono.variable} h-full scroll-smooth antialiased motion-reduce:scroll-auto`}
     >
-      <body className="relative isolate min-h-full flex flex-col overflow-x-clip">
+      <body className="relative isolate min-h-full flex flex-col overflow-x-clip" id="top">
         <BlobBackdrop />
         <Suspense fallback={<div aria-hidden="true" className="min-h-16 lg:min-h-[88px]" />}>
           <Navbar />

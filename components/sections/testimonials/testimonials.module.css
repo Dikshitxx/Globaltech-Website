@@ -6,7 +6,7 @@
 .homeSection {
   position: relative;
   padding-top: clamp(3rem, 5vw, 4.5rem);
-  padding-bottom: clamp(4.5rem, 8vw, 7.5rem);
+  padding-bottom: clamp(2.5rem, 4vw, 3.5rem);
 }
 
 .homeIntro {
@@ -591,7 +591,7 @@
 
   .homeSection {
     padding-top: 3.25rem;
-    padding-bottom: 4.25rem;
+    padding-bottom: 2.75rem;
   }
 
   .homeIntro {
