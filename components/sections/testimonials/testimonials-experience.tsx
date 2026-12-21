@@ -285,7 +285,7 @@ export function TestimonialsPageExperience() {
               next step.
             </p>
           </div>
-          <Link className={styles.contactButton} href="/#contact">
+          <Link className={styles.contactButton} href="/contact">
             Talk to our team
             <Arrow className={styles.actionArrow} />
           </Link>

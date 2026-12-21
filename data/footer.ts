@@ -3,7 +3,7 @@ import { services } from "@/data/services";
 export const ctaActions = {
   contact: {
     label: "Contact Us",
-    href: "mailto:hello@globaltech.com",
+    href: "/contact",
   },
   services: {
     label: "Explore Our Services",
@@ -34,5 +34,5 @@ export const footerContact = {
     label: "Teku, Kathmandu",
     href: "https://www.google.com/maps/dir/?api=1&destination=27.6975665%2C85.304631",
   },
-  ctaHref: "/#contact",
+  ctaHref: "/contact",
 };

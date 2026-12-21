@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { products } from "@/data/products";
 
 type MenuKey = "about" | "services" | "products" | "resources";
 type MenuEntry = {
@@ -92,18 +93,11 @@ const menus: Record<MenuKey, { title: string; entries: MenuEntry[] }> = {
   },
   products: {
     title: "Products",
-    entries: [
-      { title: "OMS Accounting", description: "Accounting management.", icon: "product" },
-      { title: "OMS Payroll", description: "Payroll management.", icon: "product" },
-      { title: "OMS CRM", description: "Customer relationship management.", icon: "product" },
-      { title: "OMS POS", description: "Point-of-sale management.", icon: "product" },
-      { title: "OMS F&B", description: "Food and beverage management.", icon: "product" },
-      { title: "OMS LAB", description: "Laboratory management.", icon: "product" },
-      { title: "OMS Fixed Assets", description: "Fixed asset management.", icon: "product" },
-      { title: "Hospital Manager", description: "Hospital management.", icon: "product" },
-      { title: "E-Commerce", description: "Online commerce tools.", icon: "product" },
-      { title: "Smart Salesman", description: "Sales tools for teams.", icon: "product" },
-    ],
+    entries: products.map((product) => ({
+      title: product.name,
+      description: product.description,
+      icon: "product" as const,
+    })),
   },
   resources: {
     title: "Resources",
@@ -580,7 +574,7 @@ export default function Navbar() {
           <li className="mt-2 block w-full list-none px-2 pt-2 lg:hidden">
             <Link
               className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[#087BEE] px-4 text-xs font-semibold text-white no-underline transition-colors hover:bg-[#0564C7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087BEE]"
-              href="/#contact"
+              href="/contact"
               onClick={closeNavigation}
             >
               Contact Us
@@ -610,7 +604,7 @@ export default function Navbar() {
           </span>
           <Link
             className="hidden min-h-12 items-center justify-center gap-2 rounded-full bg-[#087BEE] px-5 text-[13px] font-semibold leading-none text-white no-underline transition-[background-color,box-shadow,transform] duration-150 hover:-translate-y-px hover:bg-[#0564C7] hover:shadow-[0_5px_12px_rgba(8,123,238,0.18)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#087BEE] lg:inline-flex"
-            href="/#contact"
+            href="/contact"
             onClick={closeNavigation}
           >
             Contact Us
