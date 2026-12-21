@@ -66,8 +66,8 @@
   height: 100%;
   border: 2px solid #fff;
   border-radius: 50%;
-  object-fit: cover;
-  object-position: top;
+  object-fit: contain;
+  object-position: center;
   box-shadow: 0 5px 14px rgb(15 50 90 / 16%);
 }
 

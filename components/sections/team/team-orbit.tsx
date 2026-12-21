@@ -21,7 +21,7 @@ export default function TeamOrbit({ members, moreCount }: TeamOrbitProps) {
 
   return (
     <div
-      aria-label={`GlobalTech team orbit with ${members.map((member) => member.name).join(", ")} and ${moreCount} more team members`}
+      aria-label={`GlobalTech team orbit; portraits unavailable for ${members.map((member) => member.name).join(", ")} and ${moreCount} more team members`}
       className={styles.orbit}
       role="img"
     >
@@ -51,13 +51,13 @@ export default function TeamOrbit({ members, moreCount }: TeamOrbitProps) {
               <span className={styles.counterRotation}>
                 {item.kind === "member" ? (
                   <span
-                    aria-label={item.member.name}
+                    aria-label={`${item.member.name}, portrait unavailable`}
                     className={styles.avatarTrigger}
                     role="img"
                     tabIndex={0}
                   >
                     <Image
-                      alt={item.member.name}
+                      alt=""
                       className={styles.avatarImage}
                       fill
                       sizes="(max-width: 767px) 40px, 48px"

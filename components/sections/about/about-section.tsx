@@ -186,7 +186,13 @@ function AboutBlock() {
             style={d(".95s")}
             aria-hidden
           >
-            G
+            <Image
+              alt=""
+              className="h-14 w-14 rounded-full bg-white p-1 object-contain md:h-16 md:w-16"
+              height={112}
+              src="/images/globaltech-symbol.png"
+              width={112}
+            />
           </div>
 
         </div>
@@ -195,8 +201,8 @@ function AboutBlock() {
         <div className={s.textContent}>
           <div className={s.aboutIntro}>
             <div className={`${s.rv} ${s.aboutEyebrow} mb-3 inline-flex items-center gap-3 text-sm font-bold uppercase tracking-[0.14em] text-[#1a7aff]`} style={d(".05s")}>
-              <span className={`${s.eyebrowIcon} relative block h-10 w-10 shrink-0 overflow-hidden rounded-full border border-blue-100 bg-white shadow-sm [&_img]:absolute [&_img]:-left-[39px] [&_img]:-top-[22px] [&_img]:h-28 [&_img]:w-28 [&_img]:max-w-none [&_img]:object-contain`}>
-                <Image alt="" height={200} src="/image.png" width={200} />
+              <span className={`${s.eyebrowIcon} relative block h-10 w-10 shrink-0 overflow-hidden rounded-full border border-blue-100 bg-white shadow-sm [&_img]:h-full [&_img]:w-full [&_img]:object-contain [&_img]:p-1`}>
+                <Image alt="" height={112} src="/images/globaltech-symbol.png" width={112} />
               </span>
               <span>{ABOUT.eyebrow}</span>
             </div>

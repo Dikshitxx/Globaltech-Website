@@ -9,6 +9,8 @@ import { clientsPageClients, homepageTickerClients } from "@/data/clients";
 import TestimonialReveal from "./testimonial-reveal";
 import styles from "./testimonials.module.css";
 
+const defaultPortrait = "/noimageimage.svg";
+
 function Arrow({ className = "" }: { className?: string }) {
   return (
     <svg
@@ -19,11 +21,6 @@ function Arrow({ className = "" }: { className?: string }) {
       <path d="M2.5 8h10M8 3.5 12.5 8 8 12.5" />
     </svg>
   );
-}
-
-function getInitials(name?: string) {
-  const parts = name?.trim().split(/\s+/).filter(Boolean) ?? [];
-  return parts.slice(0, 2).map((part) => part[0].toUpperCase()).join("") || "GT";
 }
 
 export function TestimonialCard({
@@ -37,6 +34,7 @@ export function TestimonialCard({
 }) {
   const name = review.clientName?.trim() || "Client partner";
   const details = [review.position?.trim(), review.company?.trim()].filter(Boolean);
+  const portrait = review.portrait || defaultPortrait;
 
   return (
     <article className={`${styles.card} ${featured ? styles.featuredCard : styles.standardCard}`}>
@@ -52,21 +50,15 @@ export function TestimonialCard({
       </blockquote>
 
       <footer className={styles.author}>
-        {review.portrait ? (
-          <span className={styles.avatar}>
-            <Image
-              alt=""
-              className={styles.avatarImage}
-              fill
-              sizes="48px"
-              src={review.portrait}
-            />
-          </span>
-        ) : (
-          <span aria-hidden="true" className={styles.avatarFallback}>
-            {getInitials(name)}
-          </span>
-        )}
+        <span className={styles.avatar}>
+          <Image
+            alt=""
+            className={styles.avatarImage}
+            fill
+            sizes="48px"
+            src={portrait}
+          />
+        </span>
 
         <span className={styles.authorText}>
           <span className={styles.authorName}>{name}</span>

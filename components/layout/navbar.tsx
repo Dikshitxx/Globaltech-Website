@@ -476,20 +476,26 @@ export default function Navbar() {
           href="/"
           onClick={closeNavigation}
         >
-          <span
+          <Image
+            alt=""
             aria-hidden="true"
-            className="relative block h-7 w-7 shrink-0 overflow-hidden lg:h-[30px] lg:w-[30px] [&_img]:absolute [&_img]:-left-[31px] [&_img]:-top-[18px] [&_img]:h-[90px] [&_img]:w-[90px] [&_img]:max-w-none [&_img]:object-contain"
-          >
-            <Image alt="" height={200} src="/image.png" width={200} />
-          </span>
-          <span className="inline-flex items-baseline text-[16px] font-bold leading-none tracking-[-0.045em] lg:text-[17px]">
-            <span className="text-[#0F172A]">Global</span>
-            <span className="text-[#087BEE]">Tech</span>
-          </span>
+            className="h-10 w-10 shrink-0 rounded-full border border-blue-100 bg-white p-0.5 object-contain shadow-sm lg:h-11 lg:w-11"
+            height={112}
+            src="/images/globaltech-symbol.png"
+            width={112}
+          />
+          <Image
+            alt=""
+            aria-hidden="true"
+            className="h-8 w-auto shrink-0 object-contain"
+            height={112}
+            src="/images/globaltech-wordmark-theme.png"
+            width={412}
+          />
         </Link>
 
         <ul
-          className={`absolute inset-x-0 top-[calc(100%+8px)] z-50 ${mobileOpen ? "flex" : "hidden"} box-border max-h-[calc(100dvh-84px)] min-w-0 flex-col gap-0 overflow-y-auto rounded-2xl border border-[#DCE5F0] bg-white p-3 shadow-[0_18px_45px_rgba(15,23,42,0.13)] lg:static lg:col-start-2 lg:row-auto lg:flex lg:max-h-none lg:flex-row lg:items-center lg:justify-center lg:gap-[clamp(14px,1.7vw,24px)] lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none`}
+          className={`absolute inset-x-0 top-[calc(100%+8px)] z-50 ${mobileOpen ? "flex" : "hidden"} box-border max-h-[calc(100dvh-84px)] min-w-0 flex-col gap-0 overflow-y-auto rounded-2xl border border-[#DCE5F0] bg-white p-3 shadow-[0_18px_45px_rgba(15,23,42,0.13)] lg:static lg:col-start-2 lg:row-auto lg:flex lg:max-h-none lg:flex-row lg:items-center lg:justify-center lg:gap-[clamp(14px,1.4vw,20px)] lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none`}
           id="primary-navigation"
         >
           <li className="w-full list-none lg:w-auto">
@@ -589,7 +595,7 @@ export default function Navbar() {
           </li>
         </ul>
 
-        <div className="col-start-2 flex items-center justify-self-end gap-3 lg:col-start-3">
+        <div className="col-start-2 flex items-center justify-self-end gap-4 lg:col-start-3">
           <span
             aria-hidden="true"
             className="hidden h-9 w-9 place-items-center text-[#0F172A] lg:grid"

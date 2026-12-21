@@ -231,8 +231,7 @@
   padding-top: 1rem;
 }
 
-.avatar,
-.avatarFallback {
+.avatar {
   position: relative;
   display: grid;
   width: 2.75rem;
@@ -243,20 +242,15 @@
   border: 1px solid #d2e2f4;
   border-radius: 50%;
   background: #e7f1fc;
-  color: #087bca;
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
 }
 
-.featuredCard .avatar,
-.featuredCard .avatarFallback {
+.featuredCard .avatar {
   width: 3.15rem;
   height: 3.15rem;
 }
 
 .avatarImage {
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .authorText {
