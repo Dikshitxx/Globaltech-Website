@@ -121,8 +121,8 @@ export default function AboutPage() {
                 width={1100}
               />
               <div className="absolute bottom-1 right-0 rounded-2xl border border-[#DCE9F7] bg-white/95 px-4 py-3 shadow-[0_12px_32px_rgba(15,39,70,0.1)] sm:bottom-3 sm:right-4">
-                <p className="m-0 text-xs font-semibold text-[#0F172A]">One-step technology solutions</p>
-                <p className="m-0 mt-1 text-[11px] text-[#64748B]">Built around customer needs</p>
+                <p className="m-0 text-sm font-semibold text-[#0F172A] lg:text-xs">One-step technology solutions</p>
+                <p className="m-0 mt-1 text-sm text-[#64748B] lg:text-[11px]">Built around customer needs</p>
               </div>
             </div>
 

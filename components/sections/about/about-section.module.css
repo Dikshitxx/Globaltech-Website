@@ -131,6 +131,204 @@
   100% { transform: scale(1.9); opacity: 0; }
 }
 
+@media (max-width: 1023px) {
+  .root .aboutLayout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+
+  .root .textContent {
+    display: contents;
+  }
+
+  .root .aboutIntro,
+  .root .aboutDescription,
+  .root .aboutStats,
+  .root .aboutAction,
+  .root .photo,
+  .root .mapCard {
+    grid-column: 1;
+  }
+
+  .root .aboutEyebrow {
+    gap: 0;
+    margin-bottom: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+
+  .root .eyebrowIcon {
+    display: none;
+  }
+
+  .root .aboutIntro h2 {
+    font-size: clamp(22px, 6.5vw, 28px);
+  }
+
+  .root .aboutIntro {
+    grid-row: 1;
+  }
+
+  .root .aboutDescription {
+    grid-row: 2;
+    margin-top: 0;
+  }
+
+  .root .aboutStats {
+    grid-row: 4;
+    margin-top: 0;
+    max-width: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .root .collage {
+    display: contents;
+  }
+
+  .root .photo {
+    grid-row: 3;
+    position: relative;
+    top: auto;
+    left: auto;
+    width: 100%;
+    height: auto;
+    max-width: none;
+    aspect-ratio: 16 / 10;
+    border-radius: 16px;
+    clip-path: inset(10% 8% 8% 8% round 16px);
+  }
+
+  .root.in .photo {
+    clip-path: inset(0 round 16px);
+  }
+
+  .root .photo img {
+    object-position: 35% center;
+  }
+
+  .root .mapCard {
+    grid-row: 5;
+    position: relative;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    width: 100%;
+  }
+
+  .root .mapIllustration {
+    display: none;
+  }
+
+  .root .badge {
+    display: none;
+  }
+
+  .root .locationContent {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 60px;
+    padding: 8px 10px;
+  }
+
+  .root .locationPin {
+    display: grid;
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+    place-items: center;
+    color: #1a7aff;
+  }
+
+  .root .locationText {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .root .officeHours,
+  .root .statLabel {
+    color: #475569;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .root .aboutStats > div:not(.replyStat) {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  .root .aboutStats > div:not(.replyStat) > p:first-child {
+    font-size: 18px;
+    line-height: 1.4;
+  }
+
+  .root .replyStat {
+    grid-column: 1 / -1;
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  .root .replyMetric,
+  .root .desktopReplyLabel {
+    display: none;
+  }
+
+  .root .mobileReplyLabel {
+    display: inline;
+  }
+
+  .root .directionsLink {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    place-items: center;
+    gap: 0;
+    min-height: 44px;
+  }
+
+  .root .directionsText {
+    display: none;
+  }
+
+  .root .directionsLink svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .root .aboutAction {
+    grid-row: 6;
+    margin-top: 0;
+  }
+
+  .root .storyLink {
+    width: 100%;
+    min-height: 48px;
+    justify-content: center;
+  }
+}
+
+.desktopReplyLabel {
+  display: inline;
+}
+
+.mobileReplyLabel {
+  display: none;
+}
+
+.locationPin {
+  display: none;
+}
+
+.directionsText {
+  display: inline;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rv,
   .clip,

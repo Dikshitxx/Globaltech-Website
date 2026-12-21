@@ -55,7 +55,7 @@ export function BlogCard({ post }: { post: BlogPost }) {
             </p>
           </div>
           <Link
-            className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-[#087BEE] transition-colors hover:text-[#0564C7] focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087BEE]"
+            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-[#087BEE] transition-colors hover:text-[#0564C7] focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087BEE] lg:min-h-10"
             href={`/blogs/${post.slug}`}
           >
             Read article
@@ -107,7 +107,7 @@ export function FeaturedBlogArticle({ post }: { post: BlogPost }) {
           id="featured-insight-heading"
         >
           <Link
-            className="transition-colors hover:text-[#087BEE] focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087BEE]"
+            className="inline-flex min-h-11 items-center transition-colors hover:text-[#087BEE] focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087BEE] lg:min-h-0 lg:inline"
             href={`/blogs/${post.slug}`}
           >
             {post.title}

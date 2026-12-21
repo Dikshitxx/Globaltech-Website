@@ -220,7 +220,7 @@ export default function BlogArticle({ post }: { post: BlogPost }) {
         <article>
           <header className="mx-auto max-w-[960px] px-5 pb-8 pt-12 sm:px-8 sm:pb-10 sm:pt-16 lg:px-10 lg:pt-20">
             <Link
-              className="mb-8 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-[#087BEE] transition-colors hover:text-[#0564C7] focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087BEE]"
+              className="mb-8 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#087BEE] transition-colors hover:text-[#0564C7] focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087BEE] lg:min-h-10"
               href="/blogs"
             >
               <svg
@@ -234,7 +234,7 @@ export default function BlogArticle({ post }: { post: BlogPost }) {
             </Link>
             <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
               <Link
-                className="rounded-full bg-[#EEF5FF] px-3 py-1.5 text-xs font-semibold text-[#087BEE] transition-colors hover:bg-[#DCEBFF]"
+                className="inline-flex min-h-11 items-center rounded-full bg-[#EEF5FF] px-3 py-1.5 text-xs font-semibold text-[#087BEE] transition-colors hover:bg-[#DCEBFF] lg:min-h-0"
                 href="/blogs"
               >
                 {post.category}
@@ -395,7 +395,7 @@ export default function BlogArticle({ post }: { post: BlogPost }) {
                   </h2>
                 </div>
                 <Link
-                  className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-[#087BEE] transition-colors hover:text-[#0564C7]"
+                  className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-[#087BEE] transition-colors hover:text-[#0564C7] lg:min-h-10"
                   href="/blogs"
                 >
                   All insights

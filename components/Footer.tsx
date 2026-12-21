@@ -45,7 +45,7 @@ function FooterLinks({ links }: { links: { label: string; href: string }[] }) {
       {links.map((link) => (
         <li key={link.label}>
           <Link
-            className="w-fit text-inherit no-underline transition-colors duration-150 hover:text-white focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#7FB0FF] motion-reduce:transition-none"
+            className="inline-flex min-h-11 min-w-11 items-center text-inherit no-underline transition-colors duration-150 hover:text-white focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#7FB0FF] motion-reduce:transition-none lg:inline lg:min-h-0 lg:min-w-0"
             href={link.href}
           >
             {link.label}
@@ -85,7 +85,7 @@ export default function Footer() {
             </p>
 
             <a
-              className="inline-flex min-h-10 items-center gap-2 text-sm font-medium text-[#D2D9E8] no-underline transition-colors hover:text-white focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#7FB0FF] motion-reduce:transition-none"
+              className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-[#D2D9E8] no-underline transition-colors hover:text-white focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#7FB0FF] motion-reduce:transition-none lg:min-h-10"
               href={`mailto:${footerContact.email}`}
             >
               {footerContact.email}
@@ -119,7 +119,7 @@ export default function Footer() {
             <ul className="m-0 flex list-none flex-col gap-3 p-0 text-[15px] leading-6 text-[#D2D9E8]">
               <li>
                 <a
-                  className="inline-flex items-center gap-3 text-inherit no-underline transition-colors hover:text-white focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#7FB0FF] motion-reduce:transition-none"
+                  className="inline-flex min-h-11 min-w-11 items-center gap-3 text-inherit no-underline transition-colors hover:text-white focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#7FB0FF] motion-reduce:transition-none lg:min-h-0 lg:min-w-0"
                   href={`mailto:${footerContact.email}`}
                 >
                   <svg
@@ -140,7 +140,7 @@ export default function Footer() {
               </li>
               <li>
                 <a
-                  className="inline-flex items-center gap-3 text-inherit no-underline transition-colors hover:text-white focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#7FB0FF] motion-reduce:transition-none"
+                  className="inline-flex min-h-11 min-w-11 items-center gap-3 text-inherit no-underline transition-colors hover:text-white focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#7FB0FF] motion-reduce:transition-none lg:min-h-0 lg:min-w-0"
                   href={footerContact.location.href}
                   rel="noreferrer"
                   target="_blank"

@@ -53,7 +53,7 @@ export default function ArticleTableOfContents({
           >
             <a
               aria-current={activeId === heading.id ? "location" : undefined}
-              className={`block rounded-lg px-2.5 py-2 text-[13px] leading-5 transition-colors hover:bg-[#F3F8FE] hover:text-[#087BEE] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#087BEE] ${
+              className={`flex min-h-11 items-center rounded-lg px-2.5 py-2 text-[13px] leading-5 transition-colors hover:bg-[#F3F8FE] hover:text-[#087BEE] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#087BEE] lg:block lg:min-h-0 ${
                 activeId === heading.id
                   ? "bg-[#EEF5FF] font-semibold text-[#087BEE]"
                   : "text-[#64748B]"
