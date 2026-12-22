@@ -9,6 +9,7 @@ import { resolveContactTeam } from "@/data/contact-teams";
 import { faqItems } from "@/data/faqs";
 import { services } from "@/data/services";
 import { footerContact } from "@/data/footer";
+import { getProductBySlug } from "@/data/products.data";
 
 export const metadata: Metadata = {
   title: "Contact GlobalTech | Let's talk about your business",
@@ -101,21 +102,28 @@ const contactFaqIds = new Set([
 type ContactSearchParams = Promise<{
   team?: string | string[];
   item?: string | string[];
+  product?: string | string[];
 }>;
 
 async function ContactFormForTeam({ searchParams }: { searchParams: ContactSearchParams }) {
-  const { team, item } = await searchParams;
+  const { team, item, product } = await searchParams;
   const initialTeam = resolveContactTeam(team);
   const requestedItem = Array.isArray(item) ? item[0] : item;
   const initialItem = services.some((service) => service.slug === requestedItem)
     ? requestedItem ?? ""
     : "";
+  const requestedProduct = Array.isArray(product) ? product[0] : product;
+  const initialProduct = requestedProduct
+    ? getProductBySlug(requestedProduct)
+    : undefined;
+  const initialProducts = initialProduct ? [initialProduct.slug] : [];
 
   return (
     <ContactForm
       initialItem={initialItem}
+      initialProducts={initialProducts}
       initialTeam={initialTeam}
-      key={`${initialTeam}:${initialItem}`}
+      key={`${initialTeam}:${initialItem}:${initialProducts.join(",")}`}
     />
   );
 }
