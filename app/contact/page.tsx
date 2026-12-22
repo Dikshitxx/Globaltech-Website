@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
 import { Suspense } from "react";
 import ContactFaq from "@/components/contact/contact-faq";
 import ContactForm from "@/components/contact/contact-form";
 import Footer from "@/components/layout/footer";
+import SocialIcon from "@/components/ui/social-icon";
 import { contactDetails } from "@/data/contact";
 import { resolveContactTeam } from "@/data/contact-teams";
 import { faqItems } from "@/data/faqs";
@@ -70,24 +70,6 @@ function WhatsAppIcon() {
     <svg aria-hidden="true" className="h-5 w-5 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.7]" viewBox="0 0 24 24">
       <path d="M20.4 11.7a8.4 8.4 0 0 1-12.5 7.3L3.6 20l1.1-4.1a8.4 8.4 0 1 1 15.7-4.2Z" />
       <path d="M8.3 7.6c.3-.4.6-.4.9-.4h.5c.2 0 .4.1.5.4l.8 1.9c.1.2.1.4 0 .6l-.6.8c-.2.2-.2.4-.1.6.5.9 1.3 1.7 2.2 2.2.2.1.4.1.6-.1l.8-.9c.2-.2.4-.2.7-.1l1.8.9c.3.1.4.3.4.5 0 .4-.2 1.2-.8 1.7-.5.5-1.4.7-2.2.5-1-.2-2.4-.8-3.8-2.1a10 10 0 0 1-2.5-3.3c-.7-1.5-.2-2.7.2-3.2Z" />
-    </svg>
-  );
-}
-
-function SocialIcon({ label }: { label: string }) {
-  const paths: Record<string, ReactNode> = {
-    LinkedIn: <><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2ZM8.3 18H5.7V9.6h2.6ZM7 8.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3ZM18.3 18h-2.6v-4.1c0-1 0-2.2-1.4-2.2s-1.6 1.1-1.6 2.1V18h-2.6V9.6h2.5v1.1h.1a2.8 2.8 0 0 1 2.5-1.4c2.7 0 3.2 1.8 3.2 4.1Z" /></>,
-    Facebook: <path d="M13.5 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.7V3.6c-.3 0-1.3-.1-2.4-.1-2.4 0-4.1 1.5-4.1 4.2v2.3H7.6V13h2.7v8h3.2Z" />,
-    Instagram: <><rect height="17" rx="5" width="17" x="3.5" y="3.5" strokeWidth="2" /><circle cx="12" cy="12" r="4" strokeWidth="2" /><circle cx="17.6" cy="6.8" r=".8" fill="currentColor" stroke="none" /></>,
-  };
-
-  return (
-    <svg
-      aria-hidden="true"
-      className={`h-5 w-5 ${label === "Instagram" ? "fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round]" : "fill-current"}`}
-      viewBox="0 0 24 24"
-    >
-      {paths[label] ?? <circle cx="12" cy="12" r="8" />}
     </svg>
   );
 }
@@ -301,7 +283,7 @@ export default function ContactPage({ searchParams }: { searchParams: ContactSea
                   <h3 className="m-0 text-sm font-semibold text-[#111827]">Follow GlobalTech</h3>
                   <span className="text-sm text-[#64748B]">Social channels</span>
                 </div>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 gap-2">
                   {contactDetails.socials.map((social) => (
                     <a
                       aria-label={`Open GlobalTech on ${social.label}`}

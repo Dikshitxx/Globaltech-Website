@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import SocialIcon from "@/components/ui/social-icon";
+import { contactDetails } from "@/data/contact";
 import {
   footerCompanyLinks,
   footerContact,
@@ -87,6 +89,25 @@ export default function Footer() {
             >
               {footerContact.email}
             </a>
+
+            <p className="mb-3 mt-5 text-sm font-semibold text-white">
+              Follow GlobalTech
+            </p>
+            <ul aria-label="Social media" className="m-0 flex list-none gap-2 p-0">
+              {contactDetails.socials.map((social) => (
+                <li key={social.label}>
+                  <a
+                    aria-label={`Follow GlobalTech on ${social.label}`}
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#334363] text-[#D2D9E8] no-underline transition-colors hover:border-[#7FB0FF] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7FB0FF] motion-reduce:transition-none"
+                    href={social.href}
+                    rel="noreferrer"
+                    target="_blank"
+                  >
+                    <SocialIcon label={social.label} />
+                  </a>
+                </li>
+              ))}
+            </ul>
           </section>
 
           <nav aria-label="Company" className="min-w-0 xl:pl-16 xl:pr-5">
@@ -114,6 +135,9 @@ export default function Footer() {
             <ColumnTitle>Contact</ColumnTitle>
 
             <ul className="m-0 flex list-none flex-col gap-3 p-0 text-[15px] leading-6 text-[#D2D9E8]">
+              <li className="font-semibold text-white">
+                {footerContact.companyName}
+              </li>
               <li>
                 <a
                   className="inline-flex min-h-11 min-w-11 items-center gap-3 text-inherit no-underline transition-colors hover:text-white focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#7FB0FF] motion-reduce:transition-none lg:min-h-0 lg:min-w-0"
@@ -157,6 +181,48 @@ export default function Footer() {
                   </svg>
                   {footerContact.location.label}
                 </a>
+              </li>
+              <li className="flex items-start gap-3">
+                <svg
+                  aria-hidden="true"
+                  className="mt-1 h-[19px] w-[19px] shrink-0 text-white"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="1.8"
+                  viewBox="0 0 24 24"
+                >
+                  <path d="M7 3.5 4.7 4.8a2 2 0 0 0-.9 2.4c1.7 4.7 5.3 8.3 10 10a2 2 0 0 0 2.4-.9l1.3-2.3-4-2-1.5 1.7a12 12 0 0 1-5.1-5.1l1.7-1.5-2-3.6Z" />
+                </svg>
+                <ul className="m-0 flex list-none flex-wrap gap-x-3 p-0">
+                  {footerContact.phones.map((phone) => (
+                    <li key={phone.label}>
+                      <a
+                        className="inline-flex min-h-9 items-center text-inherit no-underline transition-colors hover:text-white focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7FB0FF] motion-reduce:transition-none"
+                        href={phone.href}
+                      >
+                        {phone.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+              <li className="flex items-start gap-3">
+                <svg
+                  aria-hidden="true"
+                  className="mt-1 h-[19px] w-[19px] shrink-0 text-white"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="1.8"
+                  viewBox="0 0 24 24"
+                >
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 7v5l3 2" />
+                </svg>
+                <span>{footerContact.hours}</span>
               </li>
             </ul>
 

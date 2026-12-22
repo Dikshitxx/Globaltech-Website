@@ -3,6 +3,7 @@ import Link from "next/link";
 import CtaSection from "@/components/CtaSection";
 import Footer from "@/components/layout/footer";
 import ProductCatalogue from "@/components/products/product-catalogue";
+import IrdBillingCallout from "@/components/products/ird-billing-callout";
 import ProductDemoLink, {
   getProductDemoHref,
 } from "@/components/products/product-demo-link";
@@ -174,6 +175,8 @@ export default function ProductsPage() {
         </section>
 
         <ProductCatalogue products={products} />
+
+        <IrdBillingCallout />
 
         <section
           aria-labelledby="ecosystem-heading"

@@ -11,8 +11,8 @@ const ABOUT = {
   highlight: "ready to grow.",
   description:
     "From cloud-based accounting and custom ERP to systems and networking, we bring practical technology together around the way your organisation works.",
-  image: "/images/crousel-second-image.png",
-  imageAlt: "The GlobalTech office in Kathmandu",
+  image: "/images/about-section.png",
+  imageAlt: "GlobalTech team working together in the office",
   location: "Teku, Kathmandu",
   hours: "Sun to Fri, 10 AM to 6 PM",
   mapsUrl:
@@ -119,7 +119,7 @@ function AboutBlock() {
               alt={ABOUT.imageAlt}
               fill
               sizes="(min-width: 768px) 420px, 80vw"
-              className="object-cover transition-transform duration-700 group-hover:scale-105"
+              className="scale-[1.35] object-cover transition-transform duration-700 group-hover:scale-[1.38]"
             />
           </div>
 
@@ -182,13 +182,13 @@ function AboutBlock() {
           </div>
 
           <div
-            className={`${s.pop} ${s.badge} absolute -left-1 bottom-[8%] flex h-24 w-24 items-center justify-center rounded-full border-4 border-white bg-[#1a7aff] text-5xl font-extrabold text-white shadow-lg shadow-blue-600/25 md:h-28 md:w-28 md:text-6xl`}
+            className={`${s.pop} ${s.badge} absolute -left-1 bottom-[8%] flex h-24 w-24 items-center justify-center rounded-full border-4 border-white bg-white shadow-lg shadow-slate-900/10 md:h-28 md:w-28`}
             style={d(".95s")}
             aria-hidden
           >
             <Image
               alt=""
-              className="h-14 w-14 rounded-full bg-white p-1 object-contain md:h-16 md:w-16"
+              className="h-20 w-20 rounded-full bg-white p-1 object-contain md:h-24 md:w-24"
               height={112}
               src="/images/globaltech-symbol.png"
               width={112}

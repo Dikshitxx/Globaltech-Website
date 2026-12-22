@@ -76,57 +76,49 @@ function ServiceShowcaseCard({
 }: {
   service: (typeof services)[number];
 }) {
+  const serviceIcon = (() => {
+    switch (service.title) {
+      case "Managed IT services":
+        return <><rect x="9" y="8" width="30" height="12" rx="2" /><rect x="9" y="27" width="30" height="12" rx="2" /><path d="M14 14h.1M19 14h12M14 33h.1M19 33h12" /></>;
+      case "Software development":
+        return <><path d="m17 14-10 10 10 10M31 14l10 10-10 10M28 10l-8 28" /></>;
+      case "Cybersecurity solutions":
+        return <><path d="M24 5 38 10v11c0 10-6 17-14 22C16 38 10 31 10 21V10l14-5Z" /><path d="m17 24 5 5 10-11" /></>;
+      case "Cloud integration":
+        return <><path d="M14 34h22a8 8 0 0 0 1-16 13 13 0 0 0-25-2 9 9 0 0 0 2 18Z" /><path d="M24 32V20m-5 5 5-5 5 5" /></>;
+      case "Data analytics":
+        return <><path d="M8 39V9M8 39h33" /><rect x="14" y="25" width="6" height="14" rx="1" /><rect x="25" y="18" width="6" height="21" rx="1" /><rect x="36" y="11" width="5" height="28" rx="1" /></>;
+      default:
+        return <><rect x="6" y="8" width="15" height="15" rx="3" /><rect x="27" y="25" width="15" height="15" rx="3" /><path d="M21 15h6a5 5 0 0 1 5 5v5M15 23v5a5 5 0 0 0 5 5h7" /><circle cx="13.5" cy="15.5" r="1" /><circle cx="34.5" cy="32.5" r="1" /></>;
+    }
+  })();
+
   return (
-    <article
-      className="group relative aspect-[4/5] w-[82vw] max-w-[360px] shrink-0 snap-start overflow-hidden rounded-[22px] border border-[#E1E8EF] bg-white shadow-[0_8px_30px_rgba(17,24,39,0.06)] outline-none transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(22,133,232,0.16)] focus-visible:ring-2 focus-visible:ring-[#1685E8] focus-visible:ring-offset-4 focus-visible:ring-offset-[#F2F8FE] motion-reduce:transition-none sm:w-auto sm:max-w-none"
-      tabIndex={0}
-    >
-      <Image
-        alt={service.imageAlt}
-        className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.045] group-focus-within:scale-[1.045] motion-reduce:transition-none"
-        fill
-        sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-        src={service.image}
-      />
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-t from-white via-white/55 to-transparent opacity-95"
-      />
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-t from-[#DDF3F0]/95 via-[#D6EAFC]/55 to-white/10 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100 motion-reduce:transition-none"
-      />
-      <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
-        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#1685E8] sm:text-sm">
+    <article className="group flex min-h-[330px] flex-col rounded-2xl border border-[#C9DDF5] bg-white p-5 shadow-[0_10px_28px_rgba(15,50,90,0.05)] transition duration-300 hover:-translate-y-1 hover:border-[#8FC0F5] hover:shadow-[0_18px_40px_rgba(22,133,232,0.12)] focus-within:ring-2 focus-within:ring-[#087BEE] focus-within:ring-offset-2 motion-reduce:transition-none sm:min-h-[350px] sm:p-6">
+      <span className="text-xs font-semibold text-[#087BEE]">{String(services.indexOf(service) + 1).padStart(2, "0")}</span>
+      <div className="relative mt-3 h-40 overflow-hidden rounded-xl border border-[#D9E7F7] bg-[#F4F8FE] sm:h-44">
+        <Image alt={service.imageAlt} className="object-contain p-2" fill sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw" src={service.image} />
+      </div>
+      <div className="mt-auto">
+        <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-[#087BEE]">
+          <svg aria-hidden="true" className="h-4 w-4 shrink-0" fill="none" viewBox="0 0 48 48" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="3">
+            {serviceIcon}
+          </svg>
           {service.category}
         </p>
-        <div className="flex items-end justify-between gap-2">
-          <h3 className="m-0 max-w-[68%] text-xl font-semibold leading-tight tracking-[-0.03em] text-[#111827] sm:text-2xl">
-            {service.title}
-          </h3>
-          <Link
-            aria-label={`View ${service.title} services`}
-            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 pb-0.5 text-sm font-semibold text-[#1685E8] transition-colors hover:text-[#0564C7] lg:min-h-0"
-            href="/services"
-          >
-            View services
-            <svg
-              aria-hidden="true"
-              className="h-4 w-4 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.8]"
-              viewBox="0 0 16 16"
-            >
-              <path d="M3 8h9M8 4l4 4-4 4" />
-            </svg>
-          </Link>
-        </div>
-        <p className="m-0 max-h-0 translate-y-2 overflow-hidden text-sm leading-6 text-[#64748B] opacity-0 transition-all duration-300 ease-out group-hover:mt-3 group-hover:max-h-24 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:mt-3 group-focus-within:max-h-24 group-focus-within:translate-y-0 group-focus-within:opacity-100 sm:text-base sm:leading-7 motion-reduce:transition-none">
-          {service.description}
-        </p>
+        <h3 className="m-0 text-xl font-bold leading-tight tracking-[-0.03em] text-[#111827] sm:text-2xl">{service.title}</h3>
+        <p className="mb-0 mt-2 max-w-sm text-sm leading-6 text-[#52647D]">{service.description}</p>
+        <Link
+          aria-label={`View ${service.title} services`}
+          className="mt-3 inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[#087BEE] bg-white px-4 text-sm font-semibold text-[#087BEE] transition-[background-color,color,border-color,transform] hover:-translate-y-0.5 hover:bg-[#087BEE] hover:text-white active:translate-y-0 active:bg-[#0564C7] active:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087BEE]"
+          href="/services"
+        >
+          View service
+          <svg aria-hidden="true" className="h-4 w-4 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.8]" viewBox="0 0 16 16">
+            <path d="M3 8h9M8 4l4 4-4 4" />
+          </svg>
+        </Link>
       </div>
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-[22px] ring-1 ring-inset ring-white/70 transition-colors duration-300 group-hover:ring-[#1685E8]/35 group-focus-within:ring-[#1685E8]/35"
-      />
     </article>
   );
 }
@@ -184,11 +176,13 @@ export default function Home() {
                       <path d="M2.5 8h10M8 3.5 12.5 8 8 12.5" />
                     </svg>
                   </Link>
-                  <Link
+                  <a
                     className="inline-flex min-h-11 w-full min-w-0 max-w-full items-center justify-center gap-1.5 border-0 bg-transparent px-0 text-sm font-medium text-[#087BEE] transition focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#087BEE] lg:min-h-12 lg:w-fit lg:gap-2 lg:rounded-full lg:border lg:bg-white/55 lg:px-4 lg:font-semibold lg:hover:bg-white/90"
-                    href="/about"
+                    href="https://www.youtube.com/watch?v=gRF6DdP85IY"
+                    rel="noreferrer"
+                    target="_blank"
                   >
-                    Learn More
+                    Watch Video
                     <svg
                       aria-hidden="true"
                       className="h-3.5 w-3.5 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.7] lg:hidden"
@@ -204,7 +198,7 @@ export default function Home() {
                       <circle cx="14" cy="14" r="11" />
                       <path d="m12 9 7 5-7 5V9Z" />
                     </svg>
-                  </Link>
+                  </a>
                 </div>
               </div>
             </div>
@@ -245,7 +239,7 @@ export default function Home() {
             <div className="absolute -right-10 -top-24 h-[22rem] w-[22rem] rounded-full border border-[#1685E8]/10 sm:right-[12%] sm:top-[-14rem]" />
             <div className="absolute right-[15%] top-16 h-3 w-3 rounded-full bg-[#1685E8]/20 blur-[1px] sm:right-[24%] sm:top-20" />
           </div>
-          <div className="editorial-reveal relative mx-auto grid max-w-[1440px] gap-8 px-5 pt-8 pb-6 sm:px-8 sm:pt-10 sm:pb-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-end lg:gap-12 lg:pt-12 lg:pb-10 lg:px-10 xl:pt-14 xl:pb-12">
+          <div className="editorial-reveal relative mx-auto grid max-w-[1440px] gap-8 px-5 pt-8 pb-2 sm:px-8 sm:pt-10 sm:pb-3 lg:grid-cols-[1.05fr_0.95fr] lg:items-end lg:gap-12 lg:pt-12 lg:pb-4 lg:px-10 xl:pt-14 xl:pb-5">
             <h2
               className="m-0 max-w-[900px] text-[clamp(2.8rem,6.4vw,6rem)] font-bold leading-[0.94] tracking-[-0.065em] text-[#111827]"
               id="editorial-heading"
@@ -268,19 +262,6 @@ export default function Home() {
                   From everyday support to secure cloud systems and custom software,
                   GlobalTech gives your team the tools and guidance to work with confidence.
                 </p>
-                <Link
-                  className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#1685E8] transition-colors hover:text-[#0875D1] focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1685E8]"
-                  href="/services"
-                >
-                  Explore our services
-                  <svg
-                    aria-hidden="true"
-                    className="h-4 w-4 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.8]"
-                    viewBox="0 0 16 16"
-                  >
-                    <path d="M2.5 8h10M8 3.5 12.5 8 8 12.5" />
-                  </svg>
-                </Link>
               </div>
               <Image
                 alt="GlobalTech laptop connected to cloud, software and security services"
@@ -299,7 +280,7 @@ export default function Home() {
           className="w-full"
           id="services"
         >
-          <div className="mx-auto max-w-[1240px] px-5 pb-12 pt-6 sm:px-8 sm:pb-14 sm:pt-8 lg:px-10 lg:pb-16 lg:pt-10">
+          <div className="mx-auto max-w-[1240px] px-5 pb-12 pt-4 sm:px-8 sm:pb-14 sm:pt-5 lg:px-10 lg:pb-16 lg:pt-6">
             <div className="mx-auto mb-8 max-w-3xl text-center sm:mb-10">
               <div className="mb-3 sm:mb-4">
                 <h2
@@ -314,10 +295,27 @@ export default function Home() {
               </div>
             </div>
 
-            <div className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:p-0 lg:grid-cols-3 lg:gap-6">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-6 lg:gap-4">
               {services.map((service) => (
-                <ServiceShowcaseCard key={service.title} service={service} />
+                <div className={service.title === "Software development" || service.title === "Custom software" ? "lg:col-span-4" : "lg:col-span-2"} key={service.title}>
+                  <ServiceShowcaseCard service={service} />
+                </div>
               ))}
+            </div>
+            <div className="mt-5">
+              <Link
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#087BEE] px-5 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(8,123,238,0.2)] transition-[background-color,box-shadow,transform] hover:-translate-y-0.5 hover:bg-[#0564C7] hover:shadow-[0_12px_26px_rgba(8,123,238,0.26)] active:translate-y-0 active:bg-[#0457AD] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#087BEE]"
+                href="/services"
+              >
+                Explore all services
+                <svg
+                  aria-hidden="true"
+                  className="h-4 w-4 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.8]"
+                  viewBox="0 0 16 16"
+                >
+                  <path d="M2.5 8h10M8 3.5 12.5 8 8 12.5" />
+                </svg>
+              </Link>
             </div>
           </div>
         </section>

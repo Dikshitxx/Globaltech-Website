@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ProductSlug } from "@/data/products.data";
 
@@ -39,8 +40,10 @@ function ArrowIcon({ direction }: { direction: "left" | "right" }) {
 
 export default function HomeProductsCarousel({
   products,
+  headerAddon,
 }: {
   products: CarouselProduct[];
+  headerAddon?: ReactNode;
 }) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -87,7 +90,7 @@ export default function HomeProductsCarousel({
 
   return (
     <div>
-      <header className="mb-9 sm:mb-12 lg:mb-8 lg:flex lg:items-end lg:justify-between lg:gap-8">
+      <header className="mb-6 sm:mb-8 lg:mb-6 lg:flex lg:items-end lg:justify-between lg:gap-8">
         <div className="mx-auto max-w-3xl text-center lg:mx-0 lg:max-w-[620px] lg:text-left">
           <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-[#1685E8] sm:text-sm lg:mb-2 lg:text-[10px] lg:tracking-[0.22em]">
             Our Products
@@ -142,6 +145,8 @@ export default function HomeProductsCarousel({
           </Link>
         </div>
       </header>
+
+      {headerAddon}
 
       <div
         aria-label="GlobalTech products"

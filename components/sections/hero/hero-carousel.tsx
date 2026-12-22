@@ -5,27 +5,49 @@ import { useEffect, useState } from "react";
 
 const slides = [
   {
-    src: "/images/image.png",
+    src: "/images/newheroimage.png",
     alt: "GlobalTech office building beneath a blue sky",
     title: "GlobalTech office",
     description: "Technology and business support in one place.",
-    position: "object-[62%_45%]",
+    position: "object-center",
+    fit: "object-cover",
   },
   {
-    src: "/images/hero/hero-technology.jpg",
-    alt: "Connected technology infrastructure surrounding a digital globe",
-    title: "Business software",
+    src: "/images/insideoffice.png",
+    alt: "GlobalTech employees working inside the office",
+    title: "Inside GlobalTech",
     description: "Clear dashboards for everyday decisions.",
-    position: "object-[50%_48%]",
+    position: "object-center",
+    fit: "object-cover",
   },
   {
-    src: "/images/hero/herodata.jpg",
-    alt: "3D cloud infrastructure with white server racks",
-    title: "Cloud and IT infrastructure",
-    description: "The systems that keep teams connected.",
-    position: "object-[35%_50%]",
+    src: "/images/softwareSupport.png",
+    alt: "GlobalTech staff helping a customer with software support",
+    title: "Software support",
+    description: "Friendly support to keep your team moving.",
+    position: "object-center",
+    fit: "object-cover",
   },
 ];
+
+function SlideIcon({ title }: { title: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      className="h-4 w-4 shrink-0"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="1.8"
+      viewBox="0 0 24 24"
+    >
+      {title === "GlobalTech office" && <><path d="M4 20h16M6 20V7l6-3 6 3v13M9 10h.01M15 10h.01M9 13h.01M15 13h.01M10 20v-4h4v4" /><path d="M18 9h2v11" /></>}
+      {title === "Inside GlobalTech" && <><circle cx="9" cy="8" r="3" /><circle cx="17" cy="9" r="2.5" /><path d="M3.5 19a5.5 5.5 0 0 1 11 0M14 14a4.5 4.5 0 0 1 6.5 4" /></>}
+      {title === "Software support" && <><path d="M4 13v-2a8 8 0 0 1 16 0v2" /><path d="M4 13h3v6H5a2 2 0 0 1-2-2v-2a2 2 0 0 1 1-2ZM20 13h-3v6h2a2 2 0 0 0 2-2v-2a2 2 0 0 0-1-2ZM17 19a5 5 0 0 1-5 3h-1" /></>}
+    </svg>
+  );
+}
 
 export default function HeroCarousel() {
   const [activeSlide, setActiveSlide] = useState(0);
@@ -76,7 +98,7 @@ export default function HeroCarousel() {
             <Image
               alt=""
               aria-hidden="true"
-              className={`hero-carousel__image object-contain lg:object-fill ${slides[previousSlide].position}`}
+              className={`hero-carousel__image ${slides[previousSlide].fit} ${slides[previousSlide].position}`}
               fill
               sizes="(min-width: 1024px) 50vw, 100vw"
               src={slides[previousSlide].src}
@@ -85,7 +107,7 @@ export default function HeroCarousel() {
           <Image
             key={activeSlide}
             alt={slides[activeSlide].alt}
-            className={`hero-carousel__image object-contain lg:object-fill ${slides[activeSlide].position} ${isTransitioning ? "hero-carousel__image--revealing" : ""}`}
+            className={`hero-carousel__image ${slides[activeSlide].fit} ${slides[activeSlide].position} ${isTransitioning ? "hero-carousel__image--revealing" : ""}`}
             fill
             preload={activeSlide === 0}
             sizes="(min-width: 1024px) 50vw, 100vw"
@@ -98,7 +120,8 @@ export default function HeroCarousel() {
         </div>
 
         <figcaption className="relative z-20 w-full rounded-2xl border border-white/70 bg-white/85 px-4 py-3 shadow-[0_8px_30px_rgba(15,23,42,0.12)] backdrop-blur-md lg:absolute lg:right-4 lg:bottom-6 lg:top-auto lg:w-auto lg:max-w-[calc(100%-2rem)]">
-          <p className="m-0 text-xs font-semibold text-[#087BEE]">
+          <p className="m-0 flex items-center gap-1.5 text-xs font-semibold text-[#087BEE]">
+            <SlideIcon title={slides[activeSlide].title} />
             {slides[activeSlide].title}
           </p>
           <p className="m-0 mt-0.5 text-sm leading-5 text-[#314765] lg:text-xs">
