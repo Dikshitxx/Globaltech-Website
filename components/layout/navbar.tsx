@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { products } from "@/data/products";
+import { getAllProducts } from "@/data/products.data";
 
 type MenuKey = "about" | "services" | "products" | "resources";
 type MenuEntry = {
@@ -93,10 +93,11 @@ const menus: Record<MenuKey, { title: string; entries: MenuEntry[] }> = {
   },
   products: {
     title: "Products",
-    entries: products.map((product) => ({
+    entries: getAllProducts().map((product) => ({
       title: product.name,
-      description: product.description,
+      description: product.shortDescription,
       icon: "product" as const,
+      href: `/products/${product.slug}`,
     })),
   },
   resources: {
@@ -273,13 +274,13 @@ export default function Navbar() {
           <p className="m-0 text-[11px] font-bold uppercase tracking-[0.08em] text-[#64748B]">
             {title}
           </p>
-          {menu === "services" && (
+          {(menu === "services" || menu === "products") && (
             <Link
               className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-[#087BEE] no-underline hover:text-[#0564C7] lg:min-h-0"
-              href="/services"
+              href={menu === "services" ? "/services" : "/products"}
               onClick={closeNavigation}
             >
-              View all services
+              {menu === "services" ? "View all services" : "View all products"}
               <svg
                 aria-hidden="true"
                 className="h-3.5 w-3.5 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.5]"

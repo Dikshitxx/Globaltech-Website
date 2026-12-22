@@ -96,9 +96,16 @@ function validate(values: DemoFormValues) {
   return errors;
 }
 
-export default function RequestDemoForm() {
+export default function RequestDemoForm({
+  selectedProducts = [],
+}: {
+  selectedProducts?: ProductSlug[];
+}) {
   const [state, formAction, pending] = useActionState(sendDemoRequest, initialState);
-  const [draft, setDraft] = useState<DemoFormValues>(emptyDemoValues);
+  const [draft, setDraft] = useState<DemoFormValues>(() => ({
+    ...emptyDemoValues,
+    products: selectedProducts,
+  }));
   const [clientErrors, setClientErrors] = useState<Partial<Record<DemoFieldName, string>>>({});
   const [submitted, setSubmitted] = useState(false);
 
@@ -115,6 +122,15 @@ export default function RequestDemoForm() {
   };
 
   const fieldError = (name: DemoFieldName) => clientErrors[name] ?? state.fieldErrors[name];
+  const selectedProductNames = products
+    .filter((product) => draft.products.includes(product.slug))
+    .map((product) => product.name);
+  const productSelectionLabel =
+    selectedProductNames.length === 0
+      ? "Choose products"
+      : selectedProductNames.length === 1
+        ? selectedProductNames[0]
+        : `${selectedProductNames.length} products selected`;
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     setSubmitted(true);
     const errors = validate(draft);
@@ -137,41 +153,66 @@ export default function RequestDemoForm() {
           )}
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {products.map((product) => {
-            const selected = draft.products.includes(product.slug);
-            return (
-              <label
-                className={`group relative flex min-h-[112px] cursor-pointer gap-3 rounded-2xl border p-4 transition-[border-color,background-color,box-shadow] motion-reduce:transition-none ${
-                  selected
-                    ? "border-[#087BEE] bg-[#F3F8FE] shadow-[0_0_0_1px_#087BEE]"
-                    : "border-[#DCE7F3] bg-white hover:border-[#AFCBED] hover:bg-[#FBFDFF]"
-                }`}
-                key={product.slug}
-              >
-                <input
-                  checked={selected}
-                  className="peer sr-only"
-                  name="products"
-                  onChange={() => toggleProduct(product.slug)}
-                  type="checkbox"
-                  value={product.slug}
-                />
-                <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${selected ? "bg-[#E1F0FF] text-[#087BEE]" : "bg-[#F2F6FA] text-[#52647D]"}`}>
-                  <ProductIcon />
+        <details className="group relative">
+          <summary className="flex min-h-[68px] cursor-pointer list-none items-center justify-between gap-3 rounded-xl border border-[#D5E0EB] bg-white px-3.5 py-3 text-left transition-[border-color,box-shadow] hover:border-[#AFCBED] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087BEE] [&::-webkit-details-marker]:hidden">
+            <span className="flex min-w-0 items-center gap-3">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#EAF3FF] text-[#087BEE]">
+                <ProductIcon />
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate text-sm font-semibold text-[#172033]">{productSelectionLabel}</span>
+                <span className="block text-xs leading-5 text-[#64748B]">
+                  {selectedProductNames.length > 0
+                    ? "Click to update your selection"
+                    : "Select one or more products"}
                 </span>
-                <span className="min-w-0 flex-1 pr-6">
-                  <span className="block text-sm font-semibold leading-5 text-[#172033]">{product.name}</span>
-                  <span className="mt-1 block text-sm leading-5 text-[#64748B]">{product.description}</span>
-                </span>
-                <span aria-hidden="true" className={`absolute right-4 top-4 grid h-5 w-5 place-items-center rounded-full border text-xs font-bold ${selected ? "border-[#087BEE] bg-[#087BEE] text-white" : "border-[#CBD5E1] bg-white text-transparent"}`}>
-                  ✓
-                </span>
-                <span className="pointer-events-none absolute inset-0 rounded-2xl ring-[#087BEE] peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2" />
-              </label>
-            );
-          })}
-        </div>
+              </span>
+            </span>
+            <svg
+              aria-hidden="true"
+              className="h-4 w-4 shrink-0 fill-none stroke-[#52647D] transition-transform group-open:rotate-180"
+              viewBox="0 0 16 16"
+            >
+              <path d="m3.5 6 4.5 4 4.5-4" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.6" />
+            </svg>
+          </summary>
+
+          <div className="absolute left-0 right-0 top-full z-30 mt-2 max-h-80 space-y-1 overflow-y-auto rounded-xl border border-[#DCE7F3] bg-white p-2 shadow-[0_14px_36px_rgba(15,39,70,0.14)]">
+            {products.map((product) => {
+              const selected = draft.products.includes(product.slug);
+              return (
+                <label
+                  className={`group/item relative flex min-h-16 cursor-pointer items-center gap-3 rounded-lg border p-3 transition-colors motion-reduce:transition-none ${
+                    selected
+                      ? "border-[#B9D7F5] bg-[#F3F8FE]"
+                      : "border-transparent hover:bg-[#F8FAFC]"
+                  }`}
+                  key={product.slug}
+                >
+                  <input
+                    checked={selected}
+                    className="peer sr-only"
+                    name="products"
+                    onChange={() => toggleProduct(product.slug)}
+                    type="checkbox"
+                    value={product.slug}
+                  />
+                  <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${selected ? "bg-[#E1F0FF] text-[#087BEE]" : "bg-[#F2F6FA] text-[#52647D]"}`}>
+                    <ProductIcon />
+                  </span>
+                  <span className="min-w-0 flex-1 pr-8">
+                    <span className="block text-sm font-semibold leading-5 text-[#172033]">{product.name}</span>
+                    <span className="mt-0.5 block text-sm leading-5 text-[#64748B]">{product.description}</span>
+                  </span>
+                  <span aria-hidden="true" className={`absolute right-3 grid h-5 w-5 place-items-center rounded-full border text-xs font-bold ${selected ? "border-[#087BEE] bg-[#087BEE] text-white" : "border-[#CBD5E1] bg-white text-transparent"}`}>
+                    ✓
+                  </span>
+                  <span className="pointer-events-none absolute inset-0 rounded-lg ring-[#087BEE] peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2" />
+                </label>
+              );
+            })}
+          </div>
+        </details>
         <FieldError id="demo-products-error" message={fieldError("products")} />
       </section>
 

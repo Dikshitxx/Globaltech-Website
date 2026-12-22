@@ -9,6 +9,7 @@ import {
 } from "@/app/contact/actions";
 import RequestDemoForm from "@/components/request-demo/request-demo-form";
 import { contactTeams, type ContactTeamId } from "@/data/contact-teams";
+import type { ProductSlug } from "@/data/products";
 import { services } from "@/data/services";
 
 const initialValues: ContactFormState["values"] = {
@@ -172,9 +173,11 @@ function TextArea({
 export default function ContactForm({
   initialTeam,
   initialItem,
+  initialProducts = [],
 }: {
   initialTeam: ContactTeamId;
   initialItem: string;
+  initialProducts?: ProductSlug[];
 }) {
   const [state, formAction, pending] = useActionState(sendContactForm, initialState);
   const [intent, setIntent] = useState<ContactIntent | "demo">("message");
@@ -189,7 +192,10 @@ export default function ContactForm({
   useEffect(() => {
     const selectBookingTab = () => {
       if (window.location.hash === "#booking") setIntent("booking");
-      if (window.location.hash === "#demo") setIntent("demo");
+      if (window.location.hash === "#demo") {
+        setIntent("demo");
+        document.getElementById("demo")?.scrollIntoView({ block: "start" });
+      }
     };
     selectBookingTab();
     window.addEventListener("hashchange", selectBookingTab);
@@ -263,7 +269,7 @@ export default function ContactForm({
       <div aria-label="Choose how to contact us" className="mb-5 grid grid-cols-3 border-b border-[#E1E8EF]" role="group">
         <button
           aria-pressed={intent === "message"}
-          className={`relative min-h-12 px-2 text-center text-xs font-medium leading-tight transition-colors motion-reduce:transition-none sm:text-sm ${
+          className={`relative min-h-12 scroll-mt-24 px-2 text-center text-xs font-medium leading-tight transition-colors motion-reduce:transition-none sm:text-sm ${
             intent === "message"
               ? "text-[#087BEE] after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-[#087BEE]"
               : "text-[#64748B] hover:text-[#111827]"
@@ -311,7 +317,7 @@ export default function ContactForm({
       </div>
 
       <div hidden={intent !== "demo"}>
-        <RequestDemoForm />
+        <RequestDemoForm selectedProducts={initialProducts} />
       </div>
       <form action={formAction} hidden={intent === "demo"} onSubmit={handleSubmit} noValidate>
           <div

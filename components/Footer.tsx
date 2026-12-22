@@ -61,7 +61,7 @@ export default function Footer() {
     <footer className="relative isolate overflow-hidden bg-[#050C22] text-white">
       <div className="relative z-10 mx-auto max-w-[1510px] px-6 pb-6 pt-14 sm:px-8 sm:pt-16 xl:px-0">
         <div className="grid grid-cols-1 gap-y-9 sm:grid-cols-2 sm:gap-x-10 sm:gap-y-12 xl:grid-cols-[1.34fr_0.91fr_1fr_0.91fr_1.06fr] xl:gap-x-0">
-          <section className="min-w-0 xl:border-r xl:border-[#1B2947] xl:pr-9">
+          <section className="min-w-0 xl:border-r xl:border-[#1B2947] xl:pl-8 xl:pr-9">
             <Link
               aria-label="GlobalTech home"
               className="mb-5 inline-flex items-center text-white no-underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7FB0FF]"

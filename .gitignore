@@ -23,6 +23,7 @@
 # misc
 .DS_Store
 *.pem
+adnets.md
 
 # debug
 npm-debug.log*

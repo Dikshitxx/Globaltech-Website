@@ -11,6 +11,7 @@ import { HomepageTestimonials } from "@/components/sections/testimonials/testimo
 import HomeFaq from "@/components/sections/faq/home-faq";
 import LatestInsights from "@/components/blog/latest-insights";
 import CtaSection from "@/components/CtaSection";
+import HomeProductsShowcase from "@/components/products/home-products-showcase";
 
 const services: {
   category: string;
@@ -228,6 +229,8 @@ export default function Home() {
         <ClientLogoTicker />
         <AboutSection />
         <TeamIntro />
+
+        <HomeProductsShowcase />
 
         <section
           aria-labelledby="editorial-heading"
