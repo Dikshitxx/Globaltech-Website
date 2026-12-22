@@ -8,6 +8,19 @@ export type ClientReview = {
   companyLogo?: string;
 };
 
+export type HomeTestimonial = {
+  id: string;
+  clientType: string;
+  city: string;
+  lat: number;
+  lng: number;
+  quote: string;
+  shortQuote: string;
+  name: string;
+  role: string;
+  organisation: string;
+};
+
 // Temporary sample entries for the testimonials layout. Replace these with
 // approved client feedback before treating this content as real testimonials.
 export const areClientReviewsSample = true;
@@ -62,3 +75,29 @@ export const clientReviews: ClientReview[] = [
     company: "Sample Organisation 06",
   },
 ];
+
+const homeTestimonialLocations = [
+  { clientType: "Bank", city: "Kathmandu", lat: 27.7172, lng: 85.324 },
+  { clientType: "Healthcare", city: "Lalitpur", lat: 27.6588, lng: 85.3247 },
+  { clientType: "Finance", city: "Pokhara", lat: 28.2096, lng: 83.9856 },
+  { clientType: "Business", city: "Biratnagar", lat: 26.4525, lng: 87.2718 },
+  { clientType: "Retail", city: "Butwal", lat: 27.7006, lng: 83.4484 },
+  { clientType: "Technology", city: "Dharan", lat: 26.8125, lng: 87.2837 },
+];
+
+// Sample home slider entries retain the existing copy and authors while adding
+// Nepal locations for the canvas globe.
+export const homeTestimonials: HomeTestimonial[] = clientReviews.map((review, index) => {
+  const location = homeTestimonialLocations[index];
+  const name = review.clientName ?? `Demo Client ${String(index + 1).padStart(2, "0")}`;
+
+  return {
+    ...location,
+    id: review.id,
+    quote: review.quote,
+    shortQuote: review.quote.length > 96 ? `${review.quote.slice(0, 93).trimEnd()}…` : review.quote,
+    name,
+    role: review.position ?? "Client partner",
+    organisation: review.company ?? "Sample organisation",
+  };
+});

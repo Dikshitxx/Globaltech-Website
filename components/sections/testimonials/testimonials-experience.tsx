@@ -6,10 +6,11 @@ import {
   type ClientReview,
 } from "@/data/client-reviews";
 import { clientsPageClients, homepageTickerClients } from "@/data/clients";
+import { TestimonialCard } from "./testimonial-card";
 import TestimonialReveal from "./testimonial-reveal";
 import styles from "./testimonials.module.css";
 
-const defaultPortrait = "/noimageimage.svg";
+export { TestimonialCard };
 
 function Arrow({ className = "" }: { className?: string }) {
   return (
@@ -20,66 +21,6 @@ function Arrow({ className = "" }: { className?: string }) {
     >
       <path d="M2.5 8h10M8 3.5 12.5 8 8 12.5" />
     </svg>
-  );
-}
-
-export function TestimonialCard({
-  review,
-  featured = false,
-  index = 0,
-}: {
-  review: ClientReview;
-  featured?: boolean;
-  index?: number;
-}) {
-  const name = review.clientName?.trim() || "Client partner";
-  const details = [review.position?.trim(), review.company?.trim()].filter(Boolean);
-  const portrait = review.portrait || defaultPortrait;
-
-  return (
-    <article className={`${styles.card} ${featured ? styles.featuredCard : styles.standardCard}`}>
-      <div className={styles.cardTopline}>
-        <span className={styles.cardIndex}>{String(index + 1).padStart(2, "0")}</span>
-        <span className={styles.quoteIcon} aria-hidden="true">
-          “
-        </span>
-      </div>
-
-      <blockquote className={styles.quote}>
-        <p>{review.quote}</p>
-      </blockquote>
-
-      <footer className={styles.author}>
-        <span className={styles.avatar}>
-          <Image
-            alt=""
-            className={styles.avatarImage}
-            fill
-            sizes="48px"
-            src={portrait}
-          />
-        </span>
-
-        <span className={styles.authorText}>
-          <span className={styles.authorName}>{name}</span>
-          {details.length > 0 && (
-            <span className={styles.authorDetails}>{details.join(" · ")}</span>
-          )}
-        </span>
-
-        {review.companyLogo && (
-          <span className={styles.companyLogo}>
-            <Image
-              alt={review.company ? `${review.company} logo` : "Client logo"}
-              height={40}
-              sizes="96px"
-              src={review.companyLogo}
-              width={120}
-            />
-          </span>
-        )}
-      </footer>
-    </article>
   );
 }
 

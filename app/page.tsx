@@ -7,7 +7,8 @@ import AboutSection from "@/components/sections/about/about-section";
 import TeamIntro from "@/components/sections/team/team-intro";
 import { ServiceHeadingVisual } from "@/components/sections/services/service-letter";
 import serviceLetterStyles from "@/components/sections/services/service-letter.module.css";
-import { HomepageTestimonials } from "@/components/sections/testimonials/testimonials-experience";
+import TestimonialsShowcase from "@/components/testimonials/TestimonialsShowcase";
+import { homeTestimonials } from "@/data/client-reviews";
 import HomeFaq from "@/components/sections/faq/home-faq";
 import LatestInsights from "@/components/blog/latest-insights";
 import CtaSection from "@/components/CtaSection";
@@ -320,7 +321,7 @@ export default function Home() {
 
         <LatestInsights />
 
-        <HomepageTestimonials />
+        <TestimonialsShowcase items={homeTestimonials} />
 
         <HomeFaq />
 

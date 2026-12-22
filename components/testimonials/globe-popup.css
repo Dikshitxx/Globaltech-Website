@@ -1,0 +1,52 @@
+.globe-pop {
+  box-sizing: border-box;
+  max-width: calc(100% - 1rem);
+  border: 1px solid #b9d8fa;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 12px 34px rgba(22, 71, 116, 0.12);
+  color: #26364a;
+  font-family: inherit;
+  font-size: 0.78rem;
+  line-height: 1.48;
+  padding: 0.8rem 1rem;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.globe-pop b {
+  display: block;
+  margin-bottom: 0.38rem;
+  color: #176fbd;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.globe-pop span {
+  display: block;
+}
+
+.globe-pop::after {
+  position: absolute;
+  left: var(--tail, 50%);
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border: 1px solid #b9d8fa;
+  background: #fff;
+  content: "";
+  transform: rotate(45deg);
+}
+
+.globe-pop[data-flip="up"]::after {
+  bottom: -6px;
+  border-top: 0;
+  border-left: 0;
+}
+
+.globe-pop[data-flip="down"]::after {
+  top: -6px;
+  border-right: 0;
+  border-bottom: 0;
+}
