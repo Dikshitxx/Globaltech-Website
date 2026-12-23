@@ -11,8 +11,8 @@ const ABOUT = {
   highlight: "ready to grow.",
   description:
     "From cloud-based accounting and custom ERP to systems and networking, we bring practical technology together around the way your organisation works.",
-  image: "/images/about-section.png",
-  imageAlt: "GlobalTech team working together in the office",
+  image: "/about-section%20new.png",
+  imageAlt: "GlobalTech workspace with a laptop and cloud, software, support and security icons",
   location: "Teku, Kathmandu",
   hours: "Sun to Fri, 10 AM to 6 PM",
   mapsUrl:
@@ -118,8 +118,8 @@ function AboutBlock() {
               src={ABOUT.image}
               alt={ABOUT.imageAlt}
               fill
-              sizes="(min-width: 768px) 420px, 80vw"
-              className="scale-[1.35] object-cover transition-transform duration-700 group-hover:scale-[1.38]"
+              sizes="(min-width: 1024px) 620px, (min-width: 768px) 92vw, 90vw"
+              className="scale-100 object-cover transition-transform duration-700 group-hover:scale-[1.035]"
             />
           </div>
 

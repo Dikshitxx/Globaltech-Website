@@ -1,0 +1,132 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+model User {
+  id             Int            @id @default(autoincrement())
+  firstName      String
+  lastName       String
+  email          String         @unique @db.VarChar(254)
+  phone          String         @unique
+  countryCode    String
+  number         String
+  passwordHash   String
+  googleSub      String?        @unique @db.VarChar(255)
+  avatarUrl      String?        @db.VarChar(255)
+  role           Role           @default(CUSTOMER)
+  isSuperAdmin   Boolean        @default(false)
+  staffActive    Boolean        @default(true)
+  adminRoleId    Int?
+  adminRole      AdminRole?     @relation(fields: [adminRoleId], references: [id], onDelete: Restrict)
+  isVerified     Boolean        @default(false)
+  sessionVersion Int            @default(0)
+  deletedAt      DateTime?
+  tokens         RefreshToken[]
+  auditActions   AuditLog[]     @relation("AuditActor")
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@index([adminRoleId])
+}
+
+model OtpToken {
+  id         Int      @id @default(autoincrement())
+  email      String   @db.VarChar(254)
+  purpose    String
+  hash       String
+  attempts   Int      @default(0)
+  lastSentAt DateTime
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([email, purpose])
+  @@index([email, expiresAt])
+}
+
+model RefreshToken {
+  id        Int       @id @default(autoincrement())
+  hash      String    @unique
+  userId    Int
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  revokedAt DateTime?
+  family    String?   @db.Char(32)
+  rotatedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([userId])
+  @@index([family])
+}
+
+model AdminRole {
+  id          Int                   @id @default(autoincrement())
+  name        String                @unique @db.VarChar(64)
+  description String?               @db.VarChar(255)
+  active      Boolean               @default(true)
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @updatedAt
+  permissions AdminRolePermission[]
+  staff       User[]
+}
+
+model AdminPermission {
+  id          Int                   @id @default(autoincrement())
+  key         String                @unique @db.VarChar(64)
+  module      String                @db.VarChar(40)
+  action      String                @db.VarChar(40)
+  label       String                @db.VarChar(80)
+  description String?               @db.VarChar(191)
+  position    Int                   @default(0)
+  roles       AdminRolePermission[]
+
+  @@index([module, position])
+}
+
+model AdminRolePermission {
+  roleId       Int
+  permissionId Int
+  role         AdminRole       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   AdminPermission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@index([permissionId])
+}
+
+model AuditLog {
+  id         Int      @id @default(autoincrement())
+  actorId    Int?
+  actor      User?    @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  action     String   @db.VarChar(60)
+  targetType String   @db.VarChar(40)
+  targetId   Int?
+  summary    String   @db.VarChar(255)
+  detail     Json?
+  ip         String?  @db.VarChar(64)
+  createdAt  DateTime @default(now())
+
+  @@index([targetType, targetId, createdAt])
+  @@index([actorId, createdAt])
+  @@index([createdAt])
+}
+
+model RateLimit {
+  key       String   @id @db.VarChar(64)
+  count     Int      @default(0)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([expiresAt])
+}
