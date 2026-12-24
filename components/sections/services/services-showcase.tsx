@@ -3,15 +3,26 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { services } from "@/data/services";
 
-export default function ServicesShowcase() {
+type ShowcaseService = {
+  slug: string;
+  title: string;
+  category: string;
+  description: string;
+  chips: string[];
+  image: string;
+  imageAlt: string;
+  href: string;
+};
+
+export default function ServicesShowcase({ services }: { services: ShowcaseService[] }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [contentVisible, setContentVisible] = useState(true);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const previewRef = useRef<HTMLDivElement>(null);
-  const activeService = services[activeIndex];
-  const activeTabId = `service-tab-${activeService.slug}`;
+  const selectedIndex = services.length ? Math.min(activeIndex, services.length - 1) : 0;
+  const activeService = services[selectedIndex];
+  const activeTabId = activeService ? `service-tab-${activeService.slug}` : undefined;
 
   const selectService = (index: number) => {
     if (index === activeIndex) return;
@@ -67,6 +78,8 @@ export default function ServicesShowcase() {
     tabRefs.current[nextIndex]?.focus();
   };
 
+  if (!activeService) return null;
+
   return (
     <div className="grid min-w-0 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:gap-8">
       <div
@@ -75,7 +88,7 @@ export default function ServicesShowcase() {
         role="tablist"
       >
         {services.map((service, index) => {
-          const isActive = index === activeIndex;
+          const isActive = index === selectedIndex;
 
           return (
             <button
@@ -128,7 +141,7 @@ export default function ServicesShowcase() {
         role="tabpanel"
       >
         {services.map((service, index) => {
-          const isActive = index === activeIndex;
+          const isActive = index === selectedIndex;
 
           return (
             <div

@@ -3,12 +3,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import SocialIcon from "@/components/ui/social-icon";
 import { contactDetails } from "@/data/contact";
-import {
-  footerCompanyLinks,
-  footerContact,
-  footerResourceLinks,
-  footerServiceLinks,
-} from "@/data/footer";
+import { footerCompanyLinks, footerContact, footerResourceLinks } from "@/data/footer";
+import { getPublishedServiceLinks } from "@/lib/services";
 
 function ArrowIcon({ className = "" }: { className?: string }) {
   return (
@@ -58,7 +54,11 @@ function FooterLinks({ links }: { links: { label: string; href: string }[] }) {
   );
 }
 
-export default function Footer() {
+export default async function Footer() {
+  const footerServiceLinks = (await getPublishedServiceLinks()).map((service) => ({
+    label: service.title,
+    href: service.href,
+  }));
   return (
     <footer className="relative isolate overflow-hidden bg-[#050C22] text-white">
       <div className="relative z-10 mx-auto max-w-[1510px] px-6 pb-6 pt-14 sm:px-8 sm:pt-16 xl:px-0">

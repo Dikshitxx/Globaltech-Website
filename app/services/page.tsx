@@ -4,6 +4,7 @@ import Footer from "@/components/layout/footer";
 import ServicesShowcase from "@/components/sections/services/services-showcase";
 import { ServiceHeadingVisual } from "@/components/sections/services/service-letter";
 import serviceLetterStyles from "@/components/sections/services/service-letter.module.css";
+import { getPublishedServices } from "@/lib/services";
 
 export const metadata: Metadata = {
   title: "Services | GlobalTech",
@@ -11,7 +12,8 @@ export const metadata: Metadata = {
     "Explore GlobalTech's managed IT, software, cybersecurity, cloud, analytics and custom software services.",
 };
 
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  const services = await getPublishedServices();
   return (
     <>
       <main className="min-w-0 flex-1">
@@ -31,7 +33,7 @@ export default function ServicesPage() {
               </h1>
             </header>
 
-            <ServicesShowcase />
+            <ServicesShowcase services={services} />
           </div>
         </section>
 

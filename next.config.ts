@@ -9,6 +9,9 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async rewrites() {
+    return [{ source: "/media/:filename", destination: "/uploads/:filename" }];
+  },
 };
 
 export default nextConfig;

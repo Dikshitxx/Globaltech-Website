@@ -7,9 +7,9 @@ import SocialIcon from "@/components/ui/social-icon";
 import { contactDetails } from "@/data/contact";
 import { resolveContactTeam } from "@/data/contact-teams";
 import { faqItems } from "@/data/faqs";
-import { services } from "@/data/services";
 import { footerContact } from "@/data/footer";
 import { getProductBySlug } from "@/data/products.data";
+import { getPublishedServices } from "@/lib/services";
 
 export const metadata: Metadata = {
   title: "Contact GlobalTech | Let's talk about your business",
@@ -89,9 +89,10 @@ type ContactSearchParams = Promise<{
 
 async function ContactFormForTeam({ searchParams }: { searchParams: ContactSearchParams }) {
   const { team, item, product } = await searchParams;
+  const serviceOptions = (await getPublishedServices()).map(({ slug, title }) => ({ slug, title }));
   const initialTeam = resolveContactTeam(team);
   const requestedItem = Array.isArray(item) ? item[0] : item;
-  const initialItem = services.some((service) => service.slug === requestedItem)
+  const initialItem = serviceOptions.some((service) => service.slug === requestedItem)
     ? requestedItem ?? ""
     : "";
   const requestedProduct = Array.isArray(product) ? product[0] : product;
@@ -105,6 +106,7 @@ async function ContactFormForTeam({ searchParams }: { searchParams: ContactSearc
       initialItem={initialItem}
       initialProducts={initialProducts}
       initialTeam={initialTeam}
+      serviceOptions={serviceOptions}
       key={`${initialTeam}:${initialItem}:${initialProducts.join(",")}`}
     />
   );

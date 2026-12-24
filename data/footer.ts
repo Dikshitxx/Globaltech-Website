@@ -1,5 +1,3 @@
-import { services } from "@/data/services";
-
 export const ctaActions = {
   contact: {
     label: "Contact Us",
@@ -17,11 +15,6 @@ export const footerCompanyLinks = [
   { label: "Clients", href: "/clients" },
   { label: "Testimonials", href: "/testimonials" },
 ];
-
-export const footerServiceLinks = services.map((service) => ({
-  label: service.title,
-  href: service.href,
-}));
 
 export const footerResourceLinks = [
   { label: "Blogs", href: "/blogs" },
