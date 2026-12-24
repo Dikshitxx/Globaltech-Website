@@ -6,6 +6,7 @@ import { listAdminServices } from "@/lib/admin/service-content";
 import AccessDenied from "@/components/admin/AccessDenied";
 import { RowActions } from "@/components/admin/ContentAdmin";
 import { Badge, Heading } from "@/components/admin/Panel";
+import styles from "./ServicesAdmin.module.css";
 
 export const metadata = { title: "Services" };
 export const dynamic = "force-dynamic";
@@ -23,7 +24,7 @@ export default async function ServicesAdmin({ searchParams }) {
   const canDelete = can(access, "services.delete");
 
   return (
-    <>
+    <div className={styles.servicesTheme}>
       <Heading eyebrow="Website management / services" title="Services" description="Manage service content shown across the homepage, navigation, contact form and Services page.">
         <span className="ops-actions">
           {can(access, "services.taxonomy") && <Link className="ops-btn" href="/admin/services/categories">Manage categories</Link>}
@@ -65,6 +66,6 @@ export default async function ServicesAdmin({ searchParams }) {
           </table>
         </div>
       ) : <p className="ops-empty">No services match this filter.</p>}
-    </>
+    </div>
   );
 }
