@@ -9,6 +9,7 @@
     "lint": "eslint",
     "prisma:generate": "prisma generate --schema app/admin/schema.prisma",
     "db:migrate": "prisma migrate dev --schema app/admin/schema.prisma",
+    "services:migrate": "npm run prisma:generate && tsx scripts/migrate-services.ts",
     "admin:create": "tsx scripts/create-admin.ts"
   },
   "dependencies": {
@@ -16,12 +17,14 @@
     "@prisma/client": "^7.10.1",
     "bcryptjs": "^3.0.3",
     "d3-geo": "^3.1.2",
+    "jquery": "^3.8.0",
     "libphonenumber-js": "^1.13.19",
     "lucide-react": "^1.96.0",
     "next": "16.5.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "sharp": "^0.35.6",
+    "summernote": "^0.9.1",
     "topojson-client": "^3.1.0",
     "world-atlas": "^2.0.2",
     "zod": "^4.6.7"

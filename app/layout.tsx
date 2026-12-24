@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { Suspense } from "react";
 import Navbar from "@/components/layout/navbar";
 import BlobBackdrop from "@/components/ui/blob-backdrop";
+import { getPublishedServiceMenu } from "@/lib/services";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -24,7 +25,8 @@ export const metadata: Metadata = {
     "Friendly IT consulting, cloud solutions, and managed support for growing businesses.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const serviceEntries = await getPublishedServiceMenu();
   return (
     <html
       lang="en"
@@ -34,7 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="relative isolate min-h-full flex flex-col overflow-x-clip" id="top">
         <BlobBackdrop />
         <Suspense fallback={<div aria-hidden="true" className="min-h-16 lg:min-h-[88px]" />}>
-          <Navbar />
+          <Navbar serviceEntries={serviceEntries} />
         </Suspense>
         {children}
       </body>

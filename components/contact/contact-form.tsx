@@ -10,7 +10,8 @@ import {
 import RequestDemoForm from "@/components/request-demo/request-demo-form";
 import { contactTeams, type ContactTeamId } from "@/data/contact-teams";
 import type { ProductSlug } from "@/data/products";
-import { services } from "@/data/services";
+
+type ServiceOption = { slug: string; title: string };
 
 const initialValues: ContactFormState["values"] = {
   intent: "message",
@@ -174,10 +175,12 @@ export default function ContactForm({
   initialTeam,
   initialItem,
   initialProducts = [],
+  serviceOptions,
 }: {
   initialTeam: ContactTeamId;
   initialItem: string;
   initialProducts?: ProductSlug[];
+  serviceOptions: ServiceOption[];
 }) {
   const [state, formAction, pending] = useActionState(sendContactForm, initialState);
   const [intent, setIntent] = useState<ContactIntent | "demo">("message");
@@ -237,7 +240,7 @@ export default function ContactForm({
     if (intent !== "booking") return;
 
     const topicExists = draft.consultationTopic === "other" ||
-      services.some((service) => service.slug === draft.consultationTopic);
+      serviceOptions.some((service) => service.slug === draft.consultationTopic);
     const errors: Partial<Record<ContactFieldName, string>> = {};
     if (!topicExists) errors.consultationTopic = "Select a topic.";
     if (draft.consultationTopic === "other" && !draft.consultationDescription.trim()) {
@@ -359,7 +362,7 @@ export default function ContactForm({
               id="consultation-topic"
             >
               <option value="">Select a topic</option>
-              {services.map((service) => (
+              {serviceOptions.map((service) => (
                 <option key={service.slug} value={service.slug}>{service.title}</option>
               ))}
               <option value="other">Not sure / something else</option>
@@ -504,7 +507,7 @@ export default function ContactForm({
                   id="contact-service"
                 >
                   <option value="">Choose a service</option>
-                  {services.map((service) => <option key={service.slug} value={service.slug}>{service.title}</option>)}
+                  {serviceOptions.map((service) => <option key={service.slug} value={service.slug}>{service.title}</option>)}
                 </select>
                 <FieldError id="contact-service-error" message={fieldError("service")} />
               </div>

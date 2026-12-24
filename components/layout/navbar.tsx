@@ -40,56 +40,7 @@ const menus: Record<MenuKey, { title: string; entries: MenuEntry[] }> = {
   },
   services: {
     title: "Services",
-    entries: [
-      {
-        title: "Software Development",
-        description: "Software for your business workflows.",
-        icon: "service",
-        href: "/services",
-      },
-      {
-        title: "Web Development",
-        description: "Websites and applications for your business.",
-        icon: "service",
-        href: "/services",
-      },
-      {
-        title: "Mobile App Development",
-        description: "Mobile tools for customers and teams.",
-        icon: "service",
-        href: "/services",
-      },
-      {
-        title: "Cloud Computing",
-        description: "Cloud platforms and computing services.",
-        icon: "cloud",
-        href: "/services",
-      },
-      {
-        title: "Web Hosting & Domain",
-        description: "Hosting and domain services for your website.",
-        icon: "product",
-        href: "/services",
-      },
-      {
-        title: "IT Infrastructure",
-        description: "Infrastructure and technology support.",
-        icon: "product",
-        href: "/services",
-      },
-      {
-        title: "API Integration",
-        description: "Connect applications and business systems.",
-        icon: "service",
-        href: "/services",
-      },
-      {
-        title: "Accounting Consultancy",
-        description: "Guidance for accounting workflows.",
-        icon: "product",
-        href: "/services",
-      },
-    ],
+    entries: [],
   },
   products: {
     title: "Products",
@@ -171,7 +122,11 @@ function MenuIcon({ name }: { name: MenuEntry["icon"] }) {
   );
 }
 
-export default function Navbar() {
+export default function Navbar({ serviceEntries = [] }: { serviceEntries?: MenuEntry[] }) {
+  const navigationMenus = {
+    ...menus,
+    services: { ...menus.services, entries: serviceEntries },
+  };
   const pathname = usePathname();
   const isAboutRoute =
     pathname === "/about" ||
@@ -255,7 +210,7 @@ export default function Navbar() {
 
   const renderMenu = (menu: MenuKey) => {
     const isOpen = openDropdown === menu;
-    const { title, entries } = menus[menu];
+    const { title, entries } = navigationMenus[menu];
     const panelAlignment =
       menu === "resources"
         ? "lg:right-0 lg:left-auto"
@@ -402,7 +357,7 @@ export default function Navbar() {
         <button
           aria-controls={`${menu}-dropdown`}
           aria-expanded={openDropdown === menu}
-          className={`${navLinkStyles} ${openDropdown === menu || menus[menu].entries.some(isEntryActive) ? "text-[#087BEE] after:opacity-100" : ""} lg:gap-1`}
+          className={`${navLinkStyles} ${openDropdown === menu || navigationMenus[menu].entries.some(isEntryActive) ? "text-[#087BEE] after:opacity-100" : ""} lg:gap-1`}
           onClick={(event) => {
             if (mobileOpen || event.detail === 0) {
               toggleDropdown(menu);

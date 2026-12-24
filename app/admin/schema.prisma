@@ -130,3 +130,80 @@ model RateLimit {
 
   @@index([expiresAt])
 }
+
+model ServiceCategory {
+  id          Int       @id @default(autoincrement())
+  name        String    @db.VarChar(191)
+  slug        String    @unique @db.VarChar(191)
+  description String?   @db.Text
+  position    Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  services    Service[]
+
+  @@index([position, id])
+}
+
+model Service {
+  id               Int               @id @default(autoincrement())
+  title            String            @db.VarChar(191)
+  slug             String            @unique @db.VarChar(191)
+  categoryId       Int
+  category         ServiceCategory   @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  tagline          String?           @db.VarChar(255)
+  description      String            @db.Text
+  homeDescription  String?           @db.Text
+  homeImageAlt     String?           @db.VarChar(255)
+  fullDescription  String?           @db.Text
+  heroHeading      String?           @db.VarChar(191)
+  heroDescription  String?           @db.Text
+  image            String            @db.VarChar(512)
+  imageAlt         String            @default("") @db.VarChar(255)
+  href             String            @default("/services") @db.VarChar(512)
+  chips            String[]          @default([])
+  features         String[]          @default([])
+  benefits         String[]          @default([])
+  useCases         String[]          @default([])
+  idealFor         String[]          @default([])
+  highlights       String[]          @default([])
+  seoTitle         String?           @db.VarChar(191)
+  seoDescription   String?           @db.VarChar(320)
+  published        Boolean           @default(false)
+  featured         Boolean           @default(false)
+  position         Int               @default(0)
+  homeIcon         String            @default("default") @db.VarChar(32)
+  homeCardWide     Boolean           @default(false)
+  navIcon          String            @default("service") @db.VarChar(32)
+  images           ServiceImage[]
+  relatedServices  ServiceRelation[] @relation("ServiceRelations")
+  relatedFrom      ServiceRelation[] @relation("RelatedServices")
+  publishedAt      DateTime?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@index([published, featured, position, id])
+  @@index([categoryId, position, id])
+}
+
+model ServiceImage {
+  id        Int      @id @default(autoincrement())
+  serviceId Int
+  service   Service  @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  url       String   @db.VarChar(512)
+  alt       String   @default("") @db.VarChar(255)
+  position  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([serviceId, position, id])
+}
+
+model ServiceRelation {
+  serviceId        Int
+  relatedServiceId Int
+  service          Service @relation("ServiceRelations", fields: [serviceId], references: [id], onDelete: Cascade)
+  relatedService   Service @relation("RelatedServices", fields: [relatedServiceId], references: [id], onDelete: Cascade)
+
+  @@id([serviceId, relatedServiceId])
+  @@index([relatedServiceId])
+}

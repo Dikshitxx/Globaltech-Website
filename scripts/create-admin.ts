@@ -25,7 +25,7 @@ async function main() {
     throw new Error("Set ADMIN_BOOTSTRAP_PASSWORD to a unique password between 14 and 72 characters.");
   }
   const phone = phoneInput ? parsePhoneNumberFromString(phoneInput) : undefined;
-  if (!phone?.isValid() || /x{4,}/i.test(phoneInput)) {
+  if (!phoneInput || !phone?.isValid() || /x{4,}/i.test(phoneInput)) {
     throw new Error("Set ADMIN_BOOTSTRAP_PHONE to a valid international phone number.");
   }
   if (await prisma.user.count({ where: { isSuperAdmin: true, deletedAt: null } })) {

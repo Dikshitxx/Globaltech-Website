@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Archive,
+  BriefcaseBusiness,
   FilePen,
   HelpCircle,
   Inbox,
@@ -21,12 +22,13 @@ import {
 } from "lucide-react";
 import { directory } from "@/lib/admin/directory";
 import { resourcePermission } from "@/lib/admin/permissions";
-import { adminSections } from "@/lib/admin/navigation";
+import { adminSections, resourceNavigation } from "@/lib/admin/navigation";
 import { useCan } from "./AccessContext";
 import Image from "next/image";
 
 const icons = {
   products: Archive,
+  services: BriefcaseBusiness,
   categories: FolderTree,
   sections: Layers,
   banners: ImageIcon,
@@ -47,14 +49,44 @@ export default function Navigation({ collapsed, id }) {
   const path = usePathname(),
     section = path.split("/")[2] || "",
     can = useCan(),
-    // Built from live permissions: modules the account can't open are not shown.
-    keys = Object.keys(directory).filter((k) => !directory[k].parent && can(resourcePermission(k, "list"))),
     // A page that lives under another (Complete Looks under Products) highlights its parent.
     current = directory[section]?.parent || section,
+    // Keep the sidebar limited to the explicitly selected corporate CMS resources.
+    resources = resourceNavigation
+      .filter(({ key }) => directory[key] && !directory[key].parent && can(resourcePermission(key, "list")))
+      .map(({ key, name, purpose, icon }) => ({
+        href: `/admin/${key}`,
+        active: current === key,
+        icon,
+        name,
+        purpose,
+      })),
     allowedSections = adminSections.filter((s) => can(s.need)),
-    content = allowedSections.filter((s) => s.group === "Content"),
-    sales = allowedSections.filter((s) => s.group === "Sales"),
-    admin = allowedSections.filter((s) => s.group !== "Content" && s.group !== "Sales");
+    sectionItems = (group) =>
+      allowedSections
+        .filter((s) => s.group === group)
+        .map((s) => ({
+          href: s.href,
+          active: `/admin/${section}` === s.href,
+          icon: s.icon,
+          name: s.sidebarName || s.name,
+          purpose: s.sidebarPurpose,
+        })),
+    websiteSections = sectionItems("Website Management"),
+    groups = [
+      {
+        name: "WEBSITE MANAGEMENT",
+        items: [
+          ...resources.slice(0, 2),
+          ...websiteSections.filter((entry) => entry.href === "/admin/services"),
+          ...resources.slice(2),
+          ...websiteSections.filter((entry) => entry.href !== "/admin/services"),
+        ],
+      },
+      { name: "COMMUNICATION", items: sectionItems("Communication") },
+      { name: "CONFIGURATION", items: sectionItems("Configuration") },
+      { name: "ADMINISTRATION", items: sectionItems("Administration") },
+    ];
   const [tip, setTip] = useState(null);
   const tipProps = (label) => ({
     onMouseEnter: (e) => show(e, label),
@@ -68,8 +100,14 @@ export default function Navigation({ collapsed, id }) {
     const r = e.currentTarget.getBoundingClientRect();
     setTip({ label, top: r.top + r.height / 2, left: r.right + 10 });
   }
-  const item = (href, Icon, label, current) => (
-    <Link key={href} href={href} aria-current={current ? "page" : undefined} {...tipProps(label)}>
+  const item = (href, Icon, label, isCurrent, purpose) => (
+    <Link
+      key={href}
+      href={href}
+      aria-current={isCurrent ? "page" : undefined}
+      title={purpose}
+      {...tipProps(label)}
+    >
       <Icon aria-hidden />
       <span className="ops-nav-text">{label}</span>
     </Link>
@@ -86,41 +124,21 @@ export default function Navigation({ collapsed, id }) {
         </div>
       </div>
       <nav className="ops-desktop" aria-label="Admin directory" onScroll={() => setTip(null)}>
-        {item("/admin", Gauge, can("dashboard.view") ? "Overview" : "Home", section === "")}
-        {["Merchandising", "Fulfillment", "Publishing"].map((group) => {
-          const list = keys.filter((k) => directory[k].group === group);
-          return list.length ? (
-            <div key={group} role="group" aria-label={group}>
+        <div role="group" aria-label="OVERVIEW">
+          <p className="ops-label" aria-hidden>
+            <span className="ops-nav-text">OVERVIEW</span>
+          </p>
+          {item("/admin", Gauge, "Dashboard", section === "")}
+        </div>
+        {groups.map(({ name, items }) =>
+          items.length ? (
+            <div key={name} role="group" aria-label={name}>
               <p className="ops-label" aria-hidden>
-                <span className="ops-nav-text">{group}</span>
+                <span className="ops-nav-text">{name}</span>
               </p>
-              {list.map((k) => item(`/admin/${k}`, icons[k], directory[k].name, current === k))}
+              {items.map((entry) => item(entry.href, icons[entry.icon], entry.name, entry.active, entry.purpose))}
             </div>
-          ) : null;
-        })}
-        {sales.length > 0 && (
-          <div role="group" aria-label="Sales">
-            <p className="ops-label" aria-hidden>
-              <span className="ops-nav-text">Sales</span>
-            </p>
-            {sales.map((s) => item(s.href, icons[s.icon], s.name, `/admin/${section}` === s.href))}
-          </div>
-        )}
-        {content.length > 0 && (
-          <div role="group" aria-label="Content">
-            <p className="ops-label" aria-hidden>
-              <span className="ops-nav-text">Content</span>
-            </p>
-            {content.map((s) => item(s.href, icons[s.icon], s.name, `/admin/${section}` === s.href))}
-          </div>
-        )}
-        {admin.length > 0 && (
-          <div role="group" aria-label="Administration">
-            <p className="ops-label" aria-hidden>
-              <span className="ops-nav-text">Administration</span>
-            </p>
-            {admin.map((s) => item(s.href, icons[s.icon], s.name, `/admin/${section}` === s.href))}
-          </div>
+          ) : null,
         )}
         {item("/", Home, "View storefront", false)}
       </nav>

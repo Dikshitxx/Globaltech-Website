@@ -13,80 +13,28 @@ import HomeFaq from "@/components/sections/faq/home-faq";
 import LatestInsights from "@/components/blog/latest-insights";
 import CtaSection from "@/components/CtaSection";
 import HomeProductsShowcase from "@/components/products/home-products-showcase";
+import { getPublishedServices } from "@/lib/services";
 
-const services: {
-  category: string;
-  title: string;
-  description: string;
-  image: string;
-  imageAlt: string;
-}[] = [
-  {
-    category: "IT operations",
-    title: "Managed IT services",
-    description:
-      "Reliable day-to-day support to keep your business running smoothly.",
-    image: "/images/services/managed-it.webp",
-    imageAlt: "Isometric server room with connected blue-lit infrastructure",
-  },
-  {
-    category: "Digital products",
-    title: "Software development",
-    description:
-      "Thoughtful digital products built around the way your team works.",
-    image: "/images/services/software-development.webp",
-    imageAlt: "Glass-like technology cube with a connected digital network",
-  },
-  {
-    category: "Digital protection",
-    title: "Cybersecurity solutions",
-    description:
-      "Practical protection for your data, devices, and people.",
-    image: "/images/services/cybersecurity.webp",
-    imageAlt: "Blue security shield surrounded by connected network elements",
-  },
-  {
-    category: "Cloud services",
-    title: "Cloud integration",
-    description:
-      "Connect your tools and teams with secure, flexible cloud services.",
-    image: "/images/services/cloud-integration.webp",
-    imageAlt: "Cloud computing infrastructure with illuminated server racks",
-  },
-  {
-    category: "Business intelligence",
-    title: "Data analytics",
-    description:
-      "Turn business information into clearer, more confident decisions.",
-    image: "/images/services/data-analytics.webp",
-    imageAlt: "Glowing blue glass bars visualizing data and business growth",
-  },
-  {
-    category: "Enterprise systems",
-    title: "Custom software",
-    description:
-      "Purpose-built applications designed around your business needs.",
-    image: "/images/services/custom-software.webp",
-    imageAlt: "Connected global technology infrastructure centered around a digital globe",
-  },
-];
+type HomeService = Awaited<ReturnType<typeof getPublishedServices>>[number];
 
 function ServiceShowcaseCard({
   service,
+  index,
 }: {
-  service: (typeof services)[number];
+  service: HomeService;
+  index: number;
 }) {
   const serviceIcon = (() => {
-    switch (service.title) {
-      case "Managed IT services":
+    switch (service.homeIcon) {
+      case "managed-it":
         return <><rect x="9" y="8" width="30" height="12" rx="2" /><rect x="9" y="27" width="30" height="12" rx="2" /><path d="M14 14h.1M19 14h12M14 33h.1M19 33h12" /></>;
-      case "Software development":
+      case "software-development":
         return <><path d="m17 14-10 10 10 10M31 14l10 10-10 10M28 10l-8 28" /></>;
-      case "Cybersecurity solutions":
+      case "cybersecurity":
         return <><path d="M24 5 38 10v11c0 10-6 17-14 22C16 38 10 31 10 21V10l14-5Z" /><path d="m17 24 5 5 10-11" /></>;
-      case "Cloud integration":
+      case "cloud":
         return <><path d="M14 34h22a8 8 0 0 0 1-16 13 13 0 0 0-25-2 9 9 0 0 0 2 18Z" /><path d="M24 32V20m-5 5 5-5 5 5" /></>;
-      case "Data analytics":
+      case "data-analytics":
         return <><path d="M8 39V9M8 39h33" /><rect x="14" y="25" width="6" height="14" rx="1" /><rect x="25" y="18" width="6" height="21" rx="1" /><rect x="36" y="11" width="5" height="28" rx="1" /></>;
       default:
         return <><rect x="6" y="8" width="15" height="15" rx="3" /><rect x="27" y="25" width="15" height="15" rx="3" /><path d="M21 15h6a5 5 0 0 1 5 5v5M15 23v5a5 5 0 0 0 5 5h7" /><circle cx="13.5" cy="15.5" r="1" /><circle cx="34.5" cy="32.5" r="1" /></>;
@@ -95,9 +43,9 @@ function ServiceShowcaseCard({
 
   return (
     <article className="group flex min-h-[330px] flex-col rounded-2xl border border-[#C9DDF5] bg-white p-5 shadow-[0_10px_28px_rgba(15,50,90,0.05)] transition duration-300 hover:-translate-y-1 hover:border-[#8FC0F5] hover:shadow-[0_18px_40px_rgba(22,133,232,0.12)] focus-within:ring-2 focus-within:ring-[#087BEE] focus-within:ring-offset-2 motion-reduce:transition-none sm:min-h-[350px] sm:p-6">
-      <span className="text-xs font-semibold text-[#087BEE]">{String(services.indexOf(service) + 1).padStart(2, "0")}</span>
+      <span className="text-xs font-semibold text-[#087BEE]">{String(index + 1).padStart(2, "0")}</span>
       <div className="relative mt-3 h-40 overflow-hidden rounded-xl border border-[#D9E7F7] bg-[#F4F8FE] sm:h-44">
-        <Image alt={service.imageAlt} className="object-contain p-2" fill sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw" src={service.image} />
+        <Image alt={service.homeImageAlt || service.imageAlt} className="object-contain p-2" fill sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw" src={service.image} />
       </div>
       <div className="mt-auto">
         <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-[#087BEE]">
@@ -107,11 +55,11 @@ function ServiceShowcaseCard({
           {service.category}
         </p>
         <h3 className="m-0 text-xl font-bold leading-tight tracking-[-0.03em] text-[#111827] sm:text-2xl">{service.title}</h3>
-        <p className="mb-0 mt-2 max-w-sm text-sm leading-6 text-[#52647D]">{service.description}</p>
+        <p className="mb-0 mt-2 max-w-sm text-sm leading-6 text-[#52647D]">{service.homeDescription || service.description}</p>
         <Link
           aria-label={`View ${service.title} services`}
           className="mt-3 inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[#087BEE] bg-white px-4 text-sm font-semibold text-[#087BEE] transition-[background-color,color,border-color,transform] hover:-translate-y-0.5 hover:bg-[#087BEE] hover:text-white active:translate-y-0 active:bg-[#0564C7] active:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087BEE]"
-          href="/services"
+          href={`/services/${service.slug}`}
         >
           View service
           <svg aria-hidden="true" className="h-4 w-4 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.8]" viewBox="0 0 16 16">
@@ -123,7 +71,8 @@ function ServiceShowcaseCard({
   );
 }
 
-export default function Home() {
+export default async function Home() {
+  const services = await getPublishedServices({ featuredOnly: true });
   return (
     <>
       <main className="w-full min-w-0 flex-1">
@@ -296,9 +245,9 @@ export default function Home() {
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-6 lg:gap-4">
-              {services.map((service) => (
-                <div className={service.title === "Software development" || service.title === "Custom software" ? "lg:col-span-4" : "lg:col-span-2"} key={service.title}>
-                  <ServiceShowcaseCard service={service} />
+              {services.map((service, index) => (
+                <div className={service.homeCardWide ? "lg:col-span-4" : "lg:col-span-2"} key={service.slug}>
+                  <ServiceShowcaseCard service={service} index={index} />
                 </div>
               ))}
             </div>

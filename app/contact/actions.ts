@@ -2,7 +2,7 @@
 
 import { contactTeams, isContactTeamId, type ContactTeamId } from "@/data/contact-teams";
 import { footerContact } from "@/data/footer";
-import { services } from "@/data/services";
+import { getPublishedServiceOptions } from "@/lib/services";
 import { sendResendEmail } from "@/lib/send-resend-email";
 
 export type ContactIntent = "message" | "booking";
@@ -150,6 +150,8 @@ export async function sendContactForm(
   if (getText(formData, "website")) {
     return errorState("We couldn't send that request. Please try again.", values);
   }
+
+  const services = await getPublishedServiceOptions();
 
   const fieldErrors: ContactFormState["fieldErrors"] = {};
   if (!values.name || values.name.length < 2) fieldErrors.name = "Enter your name.";
