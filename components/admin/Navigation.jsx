@@ -49,7 +49,7 @@ const icons = {
 
 /** Admin sidebar. Collapsed it shows icons only; labels stay in the accessibility tree and a
  * tooltip names each icon on hover or keyboard focus. */
-export default function Navigation({ collapsed, drawer, id }) {
+export default function Navigation({ collapsed, drawer, id, onNavigate }) {
   const path = usePathname(),
     section = path.split("/")[2] || "",
     can = useCan(),
@@ -129,7 +129,12 @@ export default function Navigation({ collapsed, drawer, id }) {
         <Image className="ops-brand-symbol" src="/images/globaltech-symbol.png" alt="" width={32} height={32} />
         <small className="ops-nav-text">ADMIN PANEL</small>
       </div>
-      <nav className="ops-desktop" aria-label="Admin directory" onScroll={() => setTip(null)}>
+      <nav
+        className="ops-desktop"
+        aria-label="Admin directory"
+        onClick={onNavigate}
+        onScroll={() => setTip(null)}
+      >
         <div role="group" aria-label="OVERVIEW">
           <p className="ops-label" aria-hidden>
             <span className="ops-nav-text">OVERVIEW</span>

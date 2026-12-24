@@ -19,9 +19,12 @@ export default function RichTextEditor({ label, value, onChange, error, hint, di
   const host = useRef(null);
   const editor = useRef(null);
   const latest = useRef(onChange);
-  latest.current = onChange;
   const labelId = useId();
   const errorId = useId();
+
+  useEffect(() => {
+    latest.current = onChange;
+  }, [onChange]);
 
   useEffect(() => {
     let alive = true;

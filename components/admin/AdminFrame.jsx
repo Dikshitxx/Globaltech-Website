@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Menu, Moon, Sun, X } from "lucide-react";
 import { NAV_COOKIE, THEME_COOKIE, remember } from "@/lib/admin/preferences";
@@ -25,16 +25,14 @@ export default function AdminFrame({
   const [collapsed, setCollapsed] = useState(initialCollapsed);
   const [drawer, setDrawer] = useState(false);
   const [mobile, setMobile] = useState(false);
-  const path = usePathname();
   const router = useRouter();
-  const seen = useRef(JSON.stringify(access));
   const burgerRef = useRef(null);
   const drawerWasOpen = useRef(false);
-  seen.current = JSON.stringify(access);
 
   // Role and permission changes made elsewhere (another admin, another tab) show up when this tab
   // regains focus or within a minute: the server is authoritative, this only refreshes the UI.
   useEffect(() => {
+    const expectedAccess = JSON.stringify(access);
     let busy = false;
     async function check() {
       if (busy || document.visibilityState !== "visible") return;
@@ -42,7 +40,7 @@ export default function AdminFrame({
       try {
         const res = await fetch("/api/v1/admin/access", { cache: "no-store", credentials: "same-origin" });
         if (res.status === 401 || res.status === 403) return router.refresh();
-        if (res.ok && JSON.stringify((await res.json()).access) !== seen.current) router.refresh();
+        if (res.ok && JSON.stringify((await res.json()).access) !== expectedAccess) router.refresh();
       } catch {
         /* offline: try again later */
       } finally {
@@ -57,7 +55,7 @@ export default function AdminFrame({
       window.removeEventListener("focus", check);
       document.removeEventListener("visibilitychange", check);
     };
-  }, [router]);
+  }, [access, router]);
 
   useEffect(() => {
     const media = window.matchMedia(MOBILE);
@@ -70,7 +68,6 @@ export default function AdminFrame({
     return () => media.removeEventListener("change", sync);
   }, []);
 
-  useEffect(() => setDrawer(false), [path]);
   useEffect(() => {
     if (!drawer) {
       if (drawerWasOpen.current) burgerRef.current?.focus();
@@ -133,7 +130,7 @@ export default function AdminFrame({
       data-drawer={drawer || undefined}
     >
       <div className="ops-frame">
-        <Navigation collapsed={collapsed} drawer={drawer} id="ops-sidebar" />
+        <Navigation collapsed={collapsed} drawer={drawer} id="ops-sidebar" onNavigate={() => setDrawer(false)} />
         <button
           type="button"
           className="ops-backdrop"
