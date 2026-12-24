@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useRef, useState, type PointerEvent, type TransitionEvent } from "react";
 import { TestimonialCard } from "@/components/sections/testimonials/testimonial-card";
-import { areClientReviewsSample, type ClientReview, type HomeTestimonial } from "@/data/client-reviews";
+import type { ClientReview, HomeTestimonial } from "@/data/client-reviews";
 import { useGlobeSync } from "./useGlobeSync";
 import "./globe-popup.css";
 import pageStyles from "@/components/sections/testimonials/testimonials.module.css";
@@ -164,6 +164,8 @@ export default function TestimonialsShowcase({ items }: { items: HomeTestimonial
     moveOne(direction < 0 ? 1 : -1);
   };
 
+  if (!items.length) return null;
+
   const trackItems = [...items.slice(-2), ...items, ...items.slice(0, 2)];
 
   return (
@@ -196,7 +198,7 @@ export default function TestimonialsShowcase({ items }: { items: HomeTestimonial
             <p className={`${pageStyles.homeDescription} ${styles.desktopIntroCopy} ${styles.desktopDescription}`}>
               Real stories from the people we build with. Clear thinking, reliable delivery and technology that fits.
             </p>
-            {areClientReviewsSample && (
+            {items.some((item) => item.sample) && (
               <p className={pageStyles.sampleNotice}>
                 <span aria-hidden="true" className={pageStyles.sampleDot} />
                 Sample content for layout preview

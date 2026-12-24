@@ -15,6 +15,7 @@ const refreshServices = () => {
   revalidatePath("/", "layout");
   revalidatePath("/services", "page");
   revalidatePath("/services/[slug]", "page");
+  revalidatePath("/clients", "page");
   revalidatePath("/contact", "page");
 };
 

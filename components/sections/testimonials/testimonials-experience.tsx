@@ -1,11 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import {
-  areClientReviewsSample,
-  clientReviews,
-  type ClientReview,
-} from "@/data/client-reviews";
-import { clientsPageClients, homepageTickerClients } from "@/data/clients";
+import type { ClientReview } from "@/data/client-reviews";
+import type { PublicClient, PublicTestimonial } from "@/lib/clients";
 import { TestimonialCard } from "./testimonial-card";
 import TestimonialReveal from "./testimonial-reveal";
 import styles from "./testimonials.module.css";
@@ -24,8 +20,8 @@ function Arrow({ className = "" }: { className?: string }) {
   );
 }
 
-function SampleNotice() {
-  if (!areClientReviewsSample) return null;
+function SampleNotice({ sample }: { sample: boolean }) {
+  if (!sample) return null;
 
   return (
     <p className={styles.sampleNotice}>
@@ -84,9 +80,8 @@ export function TestimonialBento({
   );
 }
 
-export function HomepageTestimonials() {
-  const previewReviews = clientReviews.slice(0, 3);
-
+export function HomepageTestimonials({ reviews, sample }: { reviews: ClientReview[]; sample: boolean }) {
+  const previewReviews = reviews.slice(0, 3);
   return (
     <section
       aria-labelledby="home-testimonials-heading"
@@ -104,7 +99,7 @@ export function HomepageTestimonials() {
               Thoughtful technology starts with listening. Here&apos;s what our
               client partners have to say about working with GlobalTech.
             </p>
-            <SampleNotice />
+            <SampleNotice sample={sample} />
           </div>
         </div>
 
@@ -121,9 +116,7 @@ export function HomepageTestimonials() {
   );
 }
 
-function ClientTrustBar() {
-  const clients = [...homepageTickerClients, ...clientsPageClients];
-
+function ClientTrustBar({ clients }: { clients: PublicClient[] }) {
   return (
     <section aria-label="Selected GlobalTech clients" className={styles.trustSection}>
       <div className={`${styles.container} ${styles.trustContainer}`}>
@@ -132,7 +125,7 @@ function ClientTrustBar() {
           {clients.map((client) => (
             <li className={styles.trustLogo} key={client.id}>
               <Image
-                alt={`${client.name} logo`}
+                alt={client.logoAlt}
                 className={styles.trustImage}
                 height={80}
                 sizes="(min-width: 1024px) 130px, (min-width: 640px) 120px, 28vw"
@@ -147,8 +140,16 @@ function ClientTrustBar() {
   );
 }
 
-export function TestimonialsPageExperience() {
-  const [featuredReview, ...collection] = clientReviews;
+export function TestimonialsPageExperience({
+  reviews,
+  sample,
+  trustClients,
+}: {
+  reviews: ClientReview[];
+  sample: boolean;
+  trustClients: PublicClient[];
+}) {
+  const [featuredReview, ...collection] = reviews;
 
   return (
     <main className={styles.pageMain}>
@@ -162,11 +163,11 @@ export function TestimonialsPageExperience() {
             A closer look at the people and organisations we work alongside,
             and the care behind every technology partnership.
           </p>
-          <SampleNotice />
+          <SampleNotice sample={sample} />
         </div>
       </section>
 
-      <ClientTrustBar />
+      <ClientTrustBar clients={trustClients} />
 
       {featuredReview && (
         <section aria-labelledby="featured-review-heading" className={styles.featuredSection}>
@@ -225,5 +226,32 @@ export function TestimonialsPageExperience() {
         </div>
       </section>
     </main>
+  );
+}
+
+export function ClientTestimonialsPreview({ reviews }: { reviews: PublicTestimonial[] }) {
+  if (!reviews.length) return null;
+  const preview = reviews.slice(0, 3);
+  return (
+    <section aria-labelledby="clients-testimonials-heading" className={styles.homeSection}>
+      <div className={styles.container}>
+        <div className={styles.homeIntro}>
+          <div>
+            <p className={styles.eyebrow}>Client stories</p>
+            <h2 className={styles.homeHeading} id="clients-testimonials-heading">
+              What our clients say
+            </h2>
+            <SampleNotice sample={preview.some((review) => review.sample)} />
+          </div>
+        </div>
+        <TestimonialBento featuredFirst reviews={preview} />
+        <div className={styles.homeAction}>
+          <Link className={styles.textLink} href="/testimonials">
+            View all testimonials
+            <Arrow className={styles.actionArrow} />
+          </Link>
+        </div>
+      </div>
+    </section>
   );
 }

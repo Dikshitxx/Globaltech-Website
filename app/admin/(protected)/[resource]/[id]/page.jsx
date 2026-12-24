@@ -33,7 +33,7 @@ export default async function RecordPage({ params }) {
     ]);
     const title = fresh ? "New product" : product.name;
     return (
-      <div className="ops-product-page">
+      <>
         <Back href="/admin/products">Back to products</Back>
         <Heading
           eyebrow="Website management / products"
@@ -50,7 +50,7 @@ export default async function RecordPage({ params }) {
           canDelete={!fresh && can(access, "products.delete")}
           canViewCategories={can(access, "categories.view")}
         />
-      </div>
+      </>
     );
   }
   const { access, allowed } = await pageGate(resourcePermission(resource, fresh ? "create" : "read"));

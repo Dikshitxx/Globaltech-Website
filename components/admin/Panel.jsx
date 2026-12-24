@@ -5,12 +5,9 @@ export function Heading({ eyebrow, title, description, children }) {
     <header className="ops-heading">
       <div>
         <p className="ops-eyebrow">
-          <span /> {eyebrow}
+          {eyebrow}
         </p>
-        <h1>
-          {title}
-          <i>.</i>
-        </h1>
+        <h1>{title}</h1>
         <p>{description}</p>
       </div>
       {children}

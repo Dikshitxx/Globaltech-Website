@@ -397,6 +397,8 @@ export default function Navbar({
       ? "border-white/85 bg-white/60 shadow-[0_8px_26px_rgba(8,123,238,0.08)]"
       : "border-white/85 bg-white/82 shadow-[0_8px_26px_rgba(8,123,238,0.08)]";
 
+  if (pathname.startsWith("/admin")) return null;
+
   return (
     <header
       className={`sticky top-0 z-50 flex min-h-16 items-center bg-transparent px-4 py-2 transition-transform duration-300 ease-out motion-reduce:transition-none lg:min-h-[88px] lg:px-[clamp(20px,3vw,40px)] lg:py-3 ${isNavigationHidden ? "-translate-y-[calc(100%+20px)]" : "translate-y-0"} ${pathname === "/" ? "-mb-16 lg:-mb-[88px]" : ""}`}

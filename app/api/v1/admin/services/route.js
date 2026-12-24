@@ -17,6 +17,7 @@ export const POST = adminRoute("services.create", async (request, _context, user
   revalidatePath("/", "layout");
   revalidatePath("/services", "page");
   revalidatePath("/services/[slug]", "page");
+  revalidatePath("/clients", "page");
   revalidatePath("/contact", "page");
   return service;
 });

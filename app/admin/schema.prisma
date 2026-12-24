@@ -17,6 +17,46 @@ enum ProductImageRole {
   CARD
 }
 
+model Client {
+  id             Int      @id @default(autoincrement())
+  name           String   @db.VarChar(191)
+  logo           String   @db.VarChar(512)
+  logoAlt        String   @default("") @db.VarChar(255)
+  position       Int      @default(0)
+  active         Boolean  @default(false)
+  featured       Boolean  @default(false)
+  onClientsPage  Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([active, featured, position, id])
+  @@index([active, onClientsPage, position, id])
+  @@index([position, id])
+}
+
+model Testimonial {
+  id          Int      @id @default(autoincrement())
+  quote       String   @db.Text
+  clientName  String   @db.VarChar(191)
+  position    String?  @db.VarChar(191)
+  company     String?  @db.VarChar(191)
+  companyLogo String?  @db.VarChar(512)
+  clientType  String   @db.VarChar(80)
+  city        String   @db.VarChar(120)
+  latitude    Float
+  longitude   Float
+  active      Boolean  @default(false)
+  featured    Boolean  @default(false)
+  sample      Boolean  @default(false)
+  displayOrder Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([active, displayOrder, id])
+  @@index([active, featured, displayOrder, id])
+  @@index([active, sample, displayOrder, id])
+}
+
 model User {
   id             Int            @id @default(autoincrement())
   firstName      String

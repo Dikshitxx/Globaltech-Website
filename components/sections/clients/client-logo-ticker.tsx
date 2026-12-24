@@ -1,7 +1,9 @@
 import Image from "next/image";
-import { homepageTickerClients } from "@/data/clients";
+import { getActiveClients } from "@/lib/clients";
 
-export default function ClientLogoTicker() {
+export default async function ClientLogoTicker() {
+  const homepageTickerClients = await getActiveClients({ featuredOnly: true });
+  if (!homepageTickerClients.length) return null;
   return (
     <section
       aria-labelledby="client-ticker-heading"
@@ -40,7 +42,7 @@ export default function ClientLogoTicker() {
                   key={client.id}
                 >
                   <Image
-                    alt={copy === 1 ? "" : `${client.name} logo`}
+                    alt={copy === 1 ? "" : client.logoAlt}
                     className="h-14 w-full object-contain"
                     height={100}
                     sizes="160px"

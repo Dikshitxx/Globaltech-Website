@@ -19,6 +19,7 @@ export type HomeTestimonial = {
   name: string;
   role: string;
   organisation: string;
+  sample: boolean;
 };
 
 // Temporary sample entries for the testimonials layout. Replace these with
@@ -99,5 +100,6 @@ export const homeTestimonials: HomeTestimonial[] = clientReviews.map((review, in
     name,
     role: review.position ?? "Client partner",
     organisation: review.company ?? "Sample organisation",
+    sample: true,
   };
 });

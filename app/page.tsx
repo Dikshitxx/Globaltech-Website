@@ -8,12 +8,13 @@ import TeamIntro from "@/components/sections/team/team-intro";
 import { ServiceHeadingVisual } from "@/components/sections/services/service-letter";
 import serviceLetterStyles from "@/components/sections/services/service-letter.module.css";
 import TestimonialsShowcase from "@/components/testimonials/TestimonialsShowcase";
-import { homeTestimonials } from "@/data/client-reviews";
+import type { HomeTestimonial } from "@/data/client-reviews";
 import HomeFaq from "@/components/sections/faq/home-faq";
 import LatestInsights from "@/components/blog/latest-insights";
 import CtaSection from "@/components/CtaSection";
 import HomeProductsShowcase from "@/components/products/home-products-showcase";
 import { getPublishedServices } from "@/lib/services";
+import { getActiveTestimonials } from "@/lib/clients";
 
 type HomeService = Awaited<ReturnType<typeof getPublishedServices>>[number];
 
@@ -72,7 +73,23 @@ function ServiceShowcaseCard({
 }
 
 export default async function Home() {
-  const services = await getPublishedServices({ featuredOnly: true });
+  const [services, testimonialRecords] = await Promise.all([
+    getPublishedServices({ featuredOnly: true }),
+    getActiveTestimonials({ featuredOnly: true }),
+  ]);
+  const homeTestimonials: HomeTestimonial[] = testimonialRecords.map((review) => ({
+    id: review.id,
+    clientType: review.clientType,
+    city: review.city,
+    lat: review.lat,
+    lng: review.lng,
+    quote: review.quote,
+    shortQuote: review.quote.length > 96 ? `${review.quote.slice(0, 93).trimEnd()}…` : review.quote,
+    name: review.clientName,
+    role: review.position || "Client partner",
+    organisation: review.company || "Client organisation",
+    sample: review.sample,
+  }));
   return (
     <>
       <main className="w-full min-w-0 flex-1">

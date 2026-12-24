@@ -10,7 +10,7 @@ import TableLabels from "./TableLabels";
 import AdminToaster from "./AdminToaster";
 import { AccessProvider } from "./AccessContext";
 
-const MOBILE = "(max-width: 1199px)";
+const MOBILE = "(max-width: 1023px)";
 
 /** Admin chrome: sidebar (collapsible on wide screens, a drawer on phones), header bar and theme.
  * Initial theme and sidebar state come from cookies read on the server, so the first paint is final. */
@@ -28,6 +28,8 @@ export default function AdminFrame({
   const path = usePathname();
   const router = useRouter();
   const seen = useRef(JSON.stringify(access));
+  const burgerRef = useRef(null);
+  const drawerWasOpen = useRef(false);
   seen.current = JSON.stringify(access);
 
   // Role and permission changes made elsewhere (another admin, another tab) show up when this tab
@@ -70,13 +72,39 @@ export default function AdminFrame({
 
   useEffect(() => setDrawer(false), [path]);
   useEffect(() => {
-    if (!drawer) return undefined;
-    const key = (e) => e.key === "Escape" && setDrawer(false);
+    if (!drawer) {
+      if (drawerWasOpen.current) burgerRef.current?.focus();
+      drawerWasOpen.current = false;
+      return undefined;
+    }
+    drawerWasOpen.current = true;
+    const sidebar = document.getElementById("ops-sidebar");
+    const focusable = Array.from(
+      sidebar?.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])') ?? [],
+    );
+    focusable[0]?.focus();
+    const key = (event) => {
+      if (event.key === "Escape") {
+        setDrawer(false);
+        return;
+      }
+      if (event.key !== "Tab" || focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    const previousOverflow = document.documentElement.style.overflow;
     document.addEventListener("keydown", key);
     document.documentElement.style.overflow = "hidden";
     return () => {
       document.removeEventListener("keydown", key);
-      document.documentElement.style.overflow = "";
+      document.documentElement.style.overflow = previousOverflow;
     };
   }, [drawer]);
   // Pages outside .ops (toasts, the document background) follow the admin theme while it is mounted.
@@ -105,7 +133,7 @@ export default function AdminFrame({
       data-drawer={drawer || undefined}
     >
       <div className="ops-frame">
-        <Navigation collapsed={collapsed} id="ops-sidebar" />
+        <Navigation collapsed={collapsed} drawer={drawer} id="ops-sidebar" />
         <button
           type="button"
           className="ops-backdrop"
@@ -117,6 +145,7 @@ export default function AdminFrame({
           <header className="ops-top">
             <button
               type="button"
+              ref={burgerRef}
               className="ops-iconbtn ops-burger"
               onClick={toggleNav}
               aria-controls="ops-sidebar"
@@ -134,8 +163,7 @@ export default function AdminFrame({
               {drawer ? <X size={20} aria-hidden /> : <Menu size={20} aria-hidden />}
             </button>
             <span className="ops-top-brand" aria-hidden>
-              <Image src="/images/globaltech-logo.png" alt="" width={24} height={24} />
-              <b>GLOBALTECH / ADMIN</b>
+              <Image src="/images/globaltech-logo.png" alt="" width={132} height={24} />
             </span>
             <div className="ops-top-tools">
               <button

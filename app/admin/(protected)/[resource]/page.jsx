@@ -32,7 +32,7 @@ export default async function ResourcePage({ params, searchParams }) {
     const canPublish = can(access, "product.publish");
     const canDelete = can(access, "products.delete");
     return (
-      <div className="ops-product-page">
+      <>
         <Heading eyebrow="Website management / products" title="Products" description="Manage the software products shown across the GlobalTech website.">
           <span className="ops-actions">
             {can(access, "categories.view") && <Link className="ops-btn" href="/admin/categories">Manage categories</Link>}
@@ -86,7 +86,7 @@ export default async function ResourcePage({ params, searchParams }) {
             </table>
           </div>
         ) : <p className="ops-empty">No products match this filter.</p>}
-      </div>
+      </>
     );
   }
 
