@@ -26,6 +26,7 @@ export default function ProductCard({
           alt={product.images.card.alt}
           className="object-contain transition-transform duration-500 group-hover:scale-[1.035] motion-reduce:transition-none"
           fill
+          unoptimized={/^https:\/\//i.test(product.images.card.src)}
           sizes={
             compact
               ? "(min-width: 640px) 144px, 100vw"

@@ -1,7 +1,8 @@
 "use server";
 
 import { footerContact } from "@/data/footer";
-import { products, type ProductSlug } from "@/data/products";
+import { compatibilityProducts, type ProductSlug } from "@/data/products";
+import { getPublishedProducts } from "@/lib/products";
 import { sendResendEmail } from "@/lib/send-resend-email";
 
 export type DemoFieldName = "products" | "name" | "email" | "phone";
@@ -40,10 +41,22 @@ export async function sendDemoRequest(
   _previousState: DemoFormState,
   formData: FormData,
 ): Promise<DemoFormState> {
+  const publishedProducts = await getPublishedProducts();
+  const availableProducts = [
+    ...publishedProducts.map((product) => ({
+      slug: product.slug,
+      name: product.name,
+      description: product.shortDescription,
+    })),
+    ...compatibilityProducts.filter(
+      (compatibilityProduct) =>
+        !publishedProducts.some((product) => product.slug === compatibilityProduct.slug),
+    ),
+  ];
   const submittedProducts = formData.getAll("products").filter((value): value is string => typeof value === "string");
   const values: DemoFormValues = {
     products: [...new Set(submittedProducts)].filter((slug): slug is ProductSlug =>
-      products.some((product) => product.slug === slug),
+      availableProducts.some((product) => product.slug === slug),
     ),
     name: getText(formData, "name").slice(0, 120),
     email: getText(formData, "email").slice(0, 254),
@@ -77,7 +90,7 @@ export async function sendDemoRequest(
   }
 
   const productLines = values.products.map((slug) => {
-    const product = products.find((item) => item.slug === slug);
+    const product = availableProducts.find((item) => item.slug === slug);
     return `- ${product?.name}: ${product?.description}`;
   });
   const result = await sendResendEmail({

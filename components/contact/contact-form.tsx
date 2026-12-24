@@ -9,7 +9,7 @@ import {
 } from "@/app/contact/actions";
 import RequestDemoForm from "@/components/request-demo/request-demo-form";
 import { contactTeams, type ContactTeamId } from "@/data/contact-teams";
-import type { ProductSlug } from "@/data/products";
+import type { DemoProduct, ProductSlug } from "@/data/products";
 
 type ServiceOption = { slug: string; title: string };
 
@@ -176,11 +176,13 @@ export default function ContactForm({
   initialItem,
   initialProducts = [],
   serviceOptions,
+  productOptions,
 }: {
   initialTeam: ContactTeamId;
   initialItem: string;
   initialProducts?: ProductSlug[];
   serviceOptions: ServiceOption[];
+  productOptions: DemoProduct[];
 }) {
   const [state, formAction, pending] = useActionState(sendContactForm, initialState);
   const [intent, setIntent] = useState<ContactIntent | "demo">("message");
@@ -320,7 +322,7 @@ export default function ContactForm({
       </div>
 
       <div hidden={intent !== "demo"}>
-        <RequestDemoForm selectedProducts={initialProducts} />
+        <RequestDemoForm products={productOptions} selectedProducts={initialProducts} />
       </div>
       <form action={formAction} hidden={intent === "demo"} onSubmit={handleSubmit} noValidate>
           <div

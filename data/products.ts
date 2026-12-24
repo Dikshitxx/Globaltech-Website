@@ -1,24 +1,14 @@
-import { getAllProducts, type ProductSlug as CatalogProductSlug } from "@/data/products.data";
+import { getAllProducts } from "@/data/products.data";
 
-export type ProductSlug =
-  | CatalogProductSlug
-  | "oms-crm"
-  | "oms-fb"
-  | "oms-fixed-assets"
-  | "smart-salesman";
+export type ProductSlug = string;
 
-type DemoProduct = {
+export type DemoProduct = {
   slug: ProductSlug;
   name: string;
   description: string;
 };
 
-export const products: DemoProduct[] = [
-  ...getAllProducts().map((product) => ({
-    slug: product.slug,
-    name: product.name,
-    description: product.shortDescription,
-  })),
+export const compatibilityProducts: DemoProduct[] = [
   {
     slug: "oms-crm",
     name: "OMS CRM",
@@ -39,6 +29,15 @@ export const products: DemoProduct[] = [
     name: "Smart Salesman",
     description: "Sales tools for teams.",
   },
+];
+
+export const products: DemoProduct[] = [
+  ...getAllProducts().map((product) => ({
+    slug: product.slug,
+    name: product.name,
+    description: product.shortDescription,
+  })),
+  ...compatibilityProducts,
 ];
 
 export function isProductSlug(value: string): value is ProductSlug {

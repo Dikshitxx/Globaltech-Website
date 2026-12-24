@@ -166,6 +166,7 @@ export default function HomeProductsCarousel({
                   alt={product.image.alt}
                   className="object-contain p-5 transition-transform duration-500 group-hover:scale-[1.035] motion-reduce:transition-none motion-reduce:group-hover:scale-100 sm:p-6 lg:p-4"
                   fill
+                  unoptimized={/^https:\/\//i.test(product.image.src)}
                   sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
                   src={product.image.src}
                 />

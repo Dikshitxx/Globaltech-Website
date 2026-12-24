@@ -1,9 +1,9 @@
-import { getAllProducts } from "@/data/products.data";
 import HomeProductsCarousel from "@/components/products/home-products-carousel";
 import IrdBillingCallout from "@/components/products/ird-billing-callout";
+import { getPublishedProducts } from "@/lib/products";
 
-export default function HomeProductsShowcase() {
-  const products = getAllProducts().map((product) => ({
+export default async function HomeProductsShowcase() {
+  const products = (await getPublishedProducts({ featuredOnly: true })).map((product) => ({
     id: product.id,
     slug: product.slug,
     name: product.name,

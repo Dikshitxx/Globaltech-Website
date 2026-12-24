@@ -4,13 +4,7 @@ export type ProductFeature = {
   details: string[];
 };
 
-export type ProductSlug =
-  | "oms-accounting"
-  | "oms-payroll"
-  | "hospital-manager"
-  | "oms-pos"
-  | "oms-lab"
-  | "e-commerce-solution";
+export type ProductSlug = string;
 
 export type Product = {
   id: string;

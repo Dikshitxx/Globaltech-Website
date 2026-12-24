@@ -5,10 +5,7 @@ import ProductCard from "@/components/products/product-card";
 import ProductDemoLink, {
   getProductDemoHref,
 } from "@/components/products/product-demo-link";
-import {
-  getRelatedProducts,
-  type Product,
-} from "@/data/products.data";
+import type { Product } from "@/data/products.data";
 
 function ArrowIcon() {
   return (
@@ -27,8 +24,13 @@ function ArrowIcon() {
   );
 }
 
-function ProductLandingPage({ product }: { product: Product }) {
-  const relatedProducts = getRelatedProducts(product);
+function ProductLandingPage({
+  product,
+  relatedProducts,
+}: {
+  product: Product;
+  relatedProducts: Product[];
+}) {
 
   return (
     <>
@@ -106,8 +108,8 @@ function ProductLandingPage({ product }: { product: Product }) {
                   </Link>
                 </div>
                 <ul className="mt-8 flex flex-wrap gap-x-5 gap-y-2 p-0 text-xs font-medium text-[#52647D] sm:text-sm">
-                  {product.highlights.map((highlight) => (
-                    <li className="inline-flex list-none items-center gap-2" key={highlight}>
+                  {product.highlights.map((highlight, index) => (
+                    <li className="inline-flex list-none items-center gap-2" key={`highlight-${index}`}>
                       <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#1685E8]" />
                       {highlight}
                     </li>
@@ -124,6 +126,7 @@ function ProductLandingPage({ product }: { product: Product }) {
                       className="object-contain"
                       fill
                       priority
+                      unoptimized={/^https:\/\//i.test(product.images.hero.src)}
                       sizes="(min-width: 1024px) 42vw, 100vw"
                       src={product.images.hero.src}
                     />
@@ -161,10 +164,10 @@ function ProductLandingPage({ product }: { product: Product }) {
               </h2>
             </div>
             <div className="space-y-4">
-              {product.description.split("\n\n").map((paragraph) => (
+              {product.description.split("\n\n").map((paragraph, index) => (
                 <p
                   className="m-0 text-sm leading-7 text-[#52647D] sm:text-base sm:leading-8"
-                  key={paragraph}
+                  key={`paragraph-${index}`}
                 >
                   {paragraph}
                 </p>
@@ -200,7 +203,7 @@ function ProductLandingPage({ product }: { product: Product }) {
                     ? "md:col-span-2 lg:grid lg:grid-cols-[0.8fr_1.2fr] lg:items-start lg:gap-8"
                     : ""
                 }`}
-                key={feature.title}
+                key={`feature-${index}`}
               >
                 <div>
                   <span className="mb-4 inline-grid h-9 w-9 place-items-center rounded-xl bg-[#EAF3FF] text-xs font-bold text-[#087BEE]">
@@ -214,10 +217,10 @@ function ProductLandingPage({ product }: { product: Product }) {
                   </p>
                 </div>
                 <ul className="mb-0 mt-5 grid gap-2.5 p-0 sm:mt-6">
-                  {feature.details.map((detail) => (
+                  {feature.details.map((detail, detailIndex) => (
                     <li
                       className="flex list-none gap-2.5 text-sm leading-6 text-[#35516E]"
-                      key={detail}
+                      key={`feature-${index}-detail-${detailIndex}`}
                     >
                       <svg
                         aria-hidden="true"
@@ -264,7 +267,7 @@ function ProductLandingPage({ product }: { product: Product }) {
               {product.benefits.map((benefit, index) => (
                 <li
                   className="flex list-none gap-3 rounded-2xl border border-white bg-white/85 p-5 text-sm leading-6 text-[#35516E] shadow-[0_4px_18px_rgba(15,39,70,0.035)] sm:text-base sm:leading-7"
-                  key={benefit}
+                  key={`benefit-${index}`}
                 >
                   <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#EAF3FF] text-xs font-bold text-[#087BEE]">
                     {index + 1}
@@ -291,10 +294,10 @@ function ProductLandingPage({ product }: { product: Product }) {
               Use cases and industries
             </h2>
             <ul className="m-0 grid gap-2.5 p-0">
-              {product.useCases.map((useCase) => (
+              {product.useCases.map((useCase, index) => (
                 <li
                   className="flex list-none items-start gap-3 text-sm leading-6 text-[#52647D] sm:text-base"
-                  key={useCase}
+                  key={`use-case-${index}`}
                 >
                   <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#1685E8]" />
                   {useCase}
@@ -307,10 +310,10 @@ function ProductLandingPage({ product }: { product: Product }) {
               Ideal for
             </p>
             <ul className="m-0 grid gap-3 p-0">
-              {product.idealFor.map((audience) => (
+              {product.idealFor.map((audience, index) => (
                 <li
                   className="flex list-none items-start gap-3 text-sm leading-6 text-[#35516E] sm:text-base"
-                  key={audience}
+                  key={`audience-${index}`}
                 >
                   <svg
                     aria-hidden="true"
@@ -334,10 +337,10 @@ function ProductLandingPage({ product }: { product: Product }) {
                   Documented connection
                 </p>
                 <ul className="m-0 grid gap-2 p-0">
-                  {product.integrations.map((integration) => (
+                  {product.integrations.map((integration, index) => (
                     <li
                       className="list-none text-sm leading-6 text-[#52647D]"
-                      key={integration}
+                      key={`integration-${index}`}
                     >
                       {integration}
                     </li>

@@ -7,7 +7,7 @@ import IrdBillingCallout from "@/components/products/ird-billing-callout";
 import ProductDemoLink, {
   getProductDemoHref,
 } from "@/components/products/product-demo-link";
-import { getAllProducts } from "@/data/products.data";
+import { getPublishedProducts } from "@/lib/products";
 
 export const metadata: Metadata = {
   title: "Business Software Products | GlobalTech",
@@ -105,8 +105,8 @@ function ArrowIcon() {
   );
 }
 
-export default function ProductsPage() {
-  const products = getAllProducts();
+export default async function ProductsPage() {
+  const products = await getPublishedProducts();
 
   return (
     <>

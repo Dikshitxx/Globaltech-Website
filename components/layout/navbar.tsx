@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { getAllProducts } from "@/data/products.data";
 
 type MenuKey = "about" | "services" | "products" | "resources";
 type MenuEntry = {
@@ -44,12 +43,7 @@ const menus: Record<MenuKey, { title: string; entries: MenuEntry[] }> = {
   },
   products: {
     title: "Products",
-    entries: getAllProducts().map((product) => ({
-      title: product.name,
-      description: product.shortDescription,
-      icon: "product" as const,
-      href: `/products/${product.slug}`,
-    })),
+    entries: [],
   },
   resources: {
     title: "Resources",
@@ -122,10 +116,17 @@ function MenuIcon({ name }: { name: MenuEntry["icon"] }) {
   );
 }
 
-export default function Navbar({ serviceEntries = [] }: { serviceEntries?: MenuEntry[] }) {
+export default function Navbar({
+  serviceEntries = [],
+  productEntries = [],
+}: {
+  serviceEntries?: MenuEntry[];
+  productEntries?: MenuEntry[];
+}) {
   const navigationMenus = {
     ...menus,
     services: { ...menus.services, entries: serviceEntries },
+    products: { ...menus.products, entries: productEntries },
   };
   const pathname = usePathname();
   const isAboutRoute =

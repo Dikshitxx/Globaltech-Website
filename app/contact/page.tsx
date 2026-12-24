@@ -8,7 +8,8 @@ import { contactDetails } from "@/data/contact";
 import { resolveContactTeam } from "@/data/contact-teams";
 import { faqItems } from "@/data/faqs";
 import { footerContact } from "@/data/footer";
-import { getProductBySlug } from "@/data/products.data";
+import { compatibilityProducts, type ProductSlug } from "@/data/products";
+import { getPublishedProductBySlug, getPublishedProducts } from "@/lib/products";
 import { getPublishedServices } from "@/lib/services";
 
 export const metadata: Metadata = {
@@ -89,23 +90,28 @@ type ContactSearchParams = Promise<{
 
 async function ContactFormForTeam({ searchParams }: { searchParams: ContactSearchParams }) {
   const { team, item, product } = await searchParams;
-  const serviceOptions = (await getPublishedServices()).map(({ slug, title }) => ({ slug, title }));
+  const [services, publishedProducts] = await Promise.all([getPublishedServices(), getPublishedProducts()]);
+  const serviceOptions = services.map(({ slug, title }) => ({ slug, title }));
+  const publishedSlugs = new Set(publishedProducts.map((entry) => entry.slug));
+  const productOptions = [
+    ...publishedProducts.map((entry) => ({ slug: entry.slug, name: entry.name, description: entry.shortDescription })),
+    ...compatibilityProducts.filter((entry) => !publishedSlugs.has(entry.slug)),
+  ];
   const initialTeam = resolveContactTeam(team);
   const requestedItem = Array.isArray(item) ? item[0] : item;
   const initialItem = serviceOptions.some((service) => service.slug === requestedItem)
     ? requestedItem ?? ""
     : "";
   const requestedProduct = Array.isArray(product) ? product[0] : product;
-  const initialProduct = requestedProduct
-    ? getProductBySlug(requestedProduct)
-    : undefined;
-  const initialProducts = initialProduct ? [initialProduct.slug] : [];
+  const initialProduct = requestedProduct ? await getPublishedProductBySlug(requestedProduct) : null;
+  const initialProducts: ProductSlug[] = initialProduct ? [initialProduct.product.slug] : [];
 
   return (
     <ContactForm
       initialItem={initialItem}
       initialProducts={initialProducts}
       initialTeam={initialTeam}
+      productOptions={productOptions}
       serviceOptions={serviceOptions}
       key={`${initialTeam}:${initialItem}:${initialProducts.join(",")}`}
     />

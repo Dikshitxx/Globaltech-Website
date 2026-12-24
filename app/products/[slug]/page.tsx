@@ -2,24 +2,21 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Footer from "@/components/layout/footer";
 import ProductLandingPage from "@/components/products/product-landing-page";
-import {
-  getAllProducts,
-  getProductBySlug,
-} from "@/data/products.data";
+import { getPublishedProductBySlug, getPublishedProducts } from "@/lib/products";
 
-export function generateStaticParams() {
-  return getAllProducts().map((product) => ({ slug: product.slug }));
+export async function generateStaticParams() {
+  const products = await getPublishedProducts();
+  return products.map((product) => ({ slug: product.slug }));
 }
-
-export const dynamicParams = false;
 
 export async function generateMetadata({
   params,
 }: PageProps<"/products/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const product = getProductBySlug(slug);
+  const result = await getPublishedProductBySlug(slug);
 
-  if (!product) notFound();
+  if (!result) notFound();
+  const { product } = result;
 
   return {
     title: product.seoTitle,
@@ -45,13 +42,13 @@ export default async function ProductPage({
   params,
 }: PageProps<"/products/[slug]">) {
   const { slug } = await params;
-  const product = getProductBySlug(slug);
+  const result = await getPublishedProductBySlug(slug);
 
-  if (!product) notFound();
+  if (!result) notFound();
 
   return (
     <>
-      <ProductLandingPage product={product} />
+      <ProductLandingPage product={result.product} relatedProducts={result.relatedProducts} />
       <Footer />
     </>
   );

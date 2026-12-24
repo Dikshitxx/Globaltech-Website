@@ -191,6 +191,89 @@
   color-scheme: light;
 }
 
+/* Product management follows the public GlobalTech blue palette in either admin theme. */
+.ops-product-page {
+  --op-green: #087bee;
+  --op-bg: #f4f8fd;
+  --op-card: #ffffff;
+  --op-line: #dce7f3;
+  --op-weak: #52647d;
+  --op-warn: #9a5700;
+  --op-text: #0f2746;
+  --op-glow: #eaf3ff;
+  --op-heading: #111827;
+  --op-card-top: #ffffff;
+  --op-btn-line: #c9dcf2;
+  --op-btn-text: #244264;
+  --op-btn-bg: #ffffff;
+  --op-on-accent: #ffffff;
+  --op-accent-hover: #0564c7;
+  --op-danger: #b23b22;
+  --op-danger-line: #e7b4a6;
+  --op-link: #35516e;
+  --op-accent-fade: #087bee55;
+  --op-accent-text: #087bee;
+  --op-sunken: #f2f7fd;
+  --op-seg-on-text: #075caf;
+  --op-seg-on-bg: #e4f0ff;
+  --op-panel: #f8fbff;
+  --op-label-text: #334155;
+  --op-input-text: #0f2746;
+  --op-input-line: #cbd9e8;
+  --op-input-bg: #ffffff;
+  --op-placeholder: #788ba1;
+  --op-invalid: #c95a26;
+  --op-invalid-alt: #c95a26;
+  --op-icon: #6b829d;
+  --op-th-text: #4a617a;
+  --op-th-line: #d5e1ee;
+  --op-th-bg: #f2f7fd;
+  --op-row-hover: #f3f8fe;
+  --op-strong: #0f2746;
+  --op-badge-bg: #eef4fb;
+  --op-badge-line: #d5e1ee;
+  --op-badge-text: #415872;
+  --op-ok-bg: #e6f5ec;
+  --op-ok-text: #16703f;
+  --op-ok-line: #a8d8bb;
+  --op-warn-bg: #fff3e2;
+  --op-warn-line: #efcf9f;
+  --op-dashed: #c9d9ea;
+  --op-notice-bg: #fff5ea;
+  --op-notice-line: #efc9a2;
+  --op-notice-text: #7a3e0f;
+  --op-error: #b23b22;
+  --op-repeat-line: #dce7f3;
+  --op-repeat-bg: #f8fbff;
+  --op-intake-bg: #f5f9fe;
+  --op-file-line: #cbd9e8;
+  --op-file-bg: #eaf3ff;
+  --op-file-text: #0f2746;
+  --op-tree-line: #d3dfeb;
+  --op-tree-toggle: #f8fbff;
+  --op-tree-leaf: #71859b;
+  --op-control-line: #cbd9e8;
+  --op-control-bg: #ffffff;
+  --op-pop-bg: #ffffff;
+  --op-shadow: #0f27461a;
+  --op-pop-active: #eaf3ff;
+  --op-chip-bg: #f8fbff;
+  --op-chip-on: #eaf3ff;
+  --op-attr-line: #dce7f3;
+  --op-attr-bg: #ffffff;
+  --op-open-bg: #f4f8fd;
+  --op-media-line: #dce7f3;
+  --op-pop-hover: #f3f8fe;
+  --op-guide-text: #52647d;
+  --op-guide-warn: #8a5a00;
+  --op-pending-bg: #e6f1fa;
+  --op-pending-line: #b3d3ea;
+  --op-pending-text: #1c5f8f;
+  color: var(--op-text);
+  color-scheme: light;
+  background: var(--op-bg);
+}
+
 .ops * {
   box-sizing: border-box;
 }

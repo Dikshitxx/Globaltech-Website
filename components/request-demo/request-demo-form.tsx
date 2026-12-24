@@ -2,7 +2,7 @@
 
 import { useActionState, useState, type FormEvent } from "react";
 import { sendDemoRequest, type DemoFieldName, type DemoFormState, type DemoFormValues } from "@/app/request-demo/actions";
-import { products, type ProductSlug } from "@/data/products";
+import type { DemoProduct, ProductSlug } from "@/data/products";
 
 const initialState: DemoFormState = {
   status: "idle",
@@ -98,8 +98,10 @@ function validate(values: DemoFormValues) {
 
 export default function RequestDemoForm({
   selectedProducts = [],
+  products,
 }: {
   selectedProducts?: ProductSlug[];
+  products: DemoProduct[];
 }) {
   const [state, formAction, pending] = useActionState(sendDemoRequest, initialState);
   const [draft, setDraft] = useState<DemoFormValues>(() => ({
