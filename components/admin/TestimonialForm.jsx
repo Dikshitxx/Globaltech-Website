@@ -6,6 +6,7 @@ import { Save, Trash2 } from "lucide-react";
 import { testimonialBody } from "@/lib/admin/client-policies";
 import { request } from "./client";
 import { ImageField } from "./ContentAdmin";
+import { uploadTestimonialImage } from "./binary";
 import { Field } from "./StaffForms";
 import { toast } from "./toast";
 
@@ -15,6 +16,7 @@ const blank = {
   position: "",
   company: "",
   companyLogo: "",
+  avatarUrl: "",
   clientType: "",
   city: "",
   latitude: "",
@@ -42,6 +44,7 @@ export default function TestimonialForm({ initial, canSave, canPublish, canDelet
     position: initial?.position ?? "",
     company: initial?.company ?? "",
     companyLogo: initial?.companyLogo ?? "",
+    avatarUrl: initial?.avatarUrl ?? "",
     clientType: initial?.clientType ?? "",
     city: initial?.city ?? "",
     latitude: initial?.latitude ?? "",
@@ -54,6 +57,7 @@ export default function TestimonialForm({ initial, canSave, canPublish, canDelet
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState({ avatarUrl: false, companyLogo: false });
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   function set(key, value) {
@@ -141,12 +145,25 @@ export default function TestimonialForm({ initial, canSave, canPublish, canDelet
               <textarea value={form.quote} rows={6} maxLength={5000} required onChange={(event) => set("quote", event.target.value)} />
             </Field>
             <ImageField
+              label="Your photo (optional)"
+              name="avatarUrl"
+              value={form.avatarUrl}
+              onChange={(value) => set("avatarUrl", value)}
+              disabled={!canSave || busy}
+              accept="image/jpeg,image/png,image/webp"
+              uploader={(file) => uploadTestimonialImage(file, "avatar", !initial?.id)}
+              onBusyChange={(value) => setUploading((current) => ({ ...current, avatarUrl: value }))}
+            />
+            <ImageField
               label="Company logo (optional)"
               name="companyLogo"
               value={form.companyLogo}
               onChange={(value) => set("companyLogo", value)}
               error={errors.companyLogo}
               disabled={!canSave || busy}
+              accept="image/jpeg,image/png,image/webp"
+              uploader={(file) => uploadTestimonialImage(file, "companyLogo", !initial?.id)}
+              onBusyChange={(value) => setUploading((current) => ({ ...current, companyLogo: value }))}
             />
           </div>
         </section>
@@ -194,8 +211,8 @@ export default function TestimonialForm({ initial, canSave, canPublish, canDelet
         </section>
       </fieldset>
       <div className="ops-save">
-        <button className="ops-btn ops-primary" type="submit" disabled={!canSave || busy}>
-          <Save size={15} aria-hidden /> {busy ? "Saving…" : initial?.id ? "Save changes" : "Create testimonial"}
+        <button className="ops-btn ops-primary" type="submit" disabled={!canSave || busy || uploading.avatarUrl || uploading.companyLogo}>
+          <Save size={15} aria-hidden /> {busy ? "Saving…" : uploading.avatarUrl || uploading.companyLogo ? "Uploading image…" : initial?.id ? "Save changes" : "Create testimonial"}
         </button>
         {canDelete && initial?.id && !confirmDelete && (
           <button type="button" className="ops-btn ops-danger" onClick={() => setConfirmDelete(true)}>

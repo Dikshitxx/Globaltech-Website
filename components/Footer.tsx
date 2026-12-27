@@ -2,9 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import SocialIcon from "@/components/ui/social-icon";
+import NewsletterForm from "@/components/newsletter/NewsletterForm";
 import { contactDetails } from "@/data/contact";
-import { footerCompanyLinks, footerContact, footerResourceLinks } from "@/data/footer";
-import { getPublishedServiceLinks } from "@/lib/services";
+import { footerCompanyLinks, footerContact, footerServiceLinks, footerTrainingLinks } from "@/data/footer";
 
 function ArrowIcon({ className = "" }: { className?: string }) {
   return (
@@ -54,16 +54,25 @@ function FooterLinks({ links }: { links: { label: string; href: string }[] }) {
   );
 }
 
-export default async function Footer() {
-  const footerServiceLinks = (await getPublishedServiceLinks()).map((service) => ({
-    label: service.title,
-    href: service.href,
-  }));
+export default function Footer() {
   return (
     <footer className="relative isolate overflow-hidden bg-[#050C22] text-white">
       <div className="relative z-10 mx-auto max-w-[1510px] px-6 pb-6 pt-14 sm:px-8 sm:pt-16 xl:px-0">
-        <div className="grid grid-cols-1 gap-y-9 sm:grid-cols-2 sm:gap-x-10 sm:gap-y-12 xl:grid-cols-[1.34fr_0.91fr_1fr_0.91fr_1.06fr] xl:gap-x-0">
-          <section className="min-w-0 xl:border-r xl:border-[#1B2947] xl:pl-8 xl:pr-9">
+        <div aria-label="Stay connected" className="mb-12 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <section className="min-w-0 rounded-2xl border border-[#1B2947] bg-[#0A1530] p-5 sm:p-6">
+            <h2 className="mb-2 mt-0 text-xl font-bold tracking-[-0.025em] text-white">Worked with us?</h2>
+            <p className="mb-4 mt-0 text-sm leading-6 text-[#D2D9E8]">Share your experience working with GlobalTech.</p>
+            <Link className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#087BEE] px-5 text-sm font-semibold text-white no-underline transition-colors hover:bg-[#0564C7] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#7FB0FF]" href="/testimonials/submit?origin=footer">
+              Share your experience <span aria-hidden="true">→</span>
+            </Link>
+          </section>
+          <section className="min-w-0 rounded-2xl border border-[#1B2947] bg-[#0A1530] p-5 sm:p-6">
+            <h2 className="mb-3 mt-0 text-xl font-bold tracking-[-0.025em] text-white">Subscribe to our newsletter</h2>
+            <NewsletterForm />
+          </section>
+        </div>
+        <div className="grid grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-5">
+          <section className="min-w-0">
             <Link
               aria-label="GlobalTech home"
               className="mb-5 inline-flex items-center text-white no-underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7FB0FF]"
@@ -110,28 +119,25 @@ export default async function Footer() {
             </ul>
           </section>
 
-          <nav aria-label="Company" className="min-w-0 xl:pl-16 xl:pr-5">
+          <nav aria-label="Company" className="min-w-0">
             <ColumnTitle>Company</ColumnTitle>
             <FooterLinks links={footerCompanyLinks} />
           </nav>
 
           <nav
             aria-label="Services"
-            className="min-w-0 xl:border-r xl:border-[#1B2947] xl:pl-7 xl:pr-8"
+            className="min-w-0"
           >
             <ColumnTitle>Services</ColumnTitle>
             <FooterLinks links={footerServiceLinks} />
           </nav>
 
-          <nav
-            aria-label="Resources"
-            className="min-w-0 xl:border-r xl:border-[#1B2947] xl:px-10"
-          >
-            <ColumnTitle>Resources</ColumnTitle>
-            <FooterLinks links={footerResourceLinks} />
+          <nav aria-label="Training and careers" className="min-w-0">
+            <ColumnTitle>Training &amp; Careers</ColumnTitle>
+            <FooterLinks links={footerTrainingLinks} />
           </nav>
 
-          <section className="min-w-0 xl:pl-16">
+          <section className="min-w-0">
             <ColumnTitle>Contact</ColumnTitle>
 
             <ul className="m-0 flex list-none flex-col gap-3 p-0 text-[15px] leading-6 text-[#D2D9E8]">
@@ -222,7 +228,7 @@ export default async function Footer() {
                   <circle cx="12" cy="12" r="9" />
                   <path d="M12 7v5l3 2" />
                 </svg>
-                <span>{footerContact.hours}</span>
+                <span className="grid">{footerContact.hours.map((line) => <span key={line}>{line}</span>)}</span>
               </li>
             </ul>
 
@@ -233,29 +239,19 @@ export default async function Footer() {
               Contact Us
               <ArrowIcon className="h-[17px] w-[17px] transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none" />
             </Link>
-            <Link className="mt-3 inline-flex min-h-10 items-center text-sm font-medium text-[#D2D9E8] no-underline hover:text-white" href="/testimonials/submit">Share a testimonial</Link>
           </section>
         </div>
 
-        <div className="mt-12 flex flex-col gap-5 border-t border-[#1B2947] pt-5 text-sm text-[#D2D9E8] sm:flex-row sm:items-center sm:justify-between">
-          <p className="m-0">© 2026 GlobalTech. All rights reserved.</p>
-          <a
-            aria-label="Back to top"
-            className="inline-grid h-12 w-12 place-items-center self-start rounded-full bg-[#14254A] text-white no-underline transition-[background-color,transform] duration-150 hover:-translate-y-0.5 hover:bg-[#1C3464] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#7FB0FF] motion-reduce:transition-none sm:self-auto"
-            href="#top"
-          >
-            <svg
-              aria-hidden="true"
-              className="h-5 w-5"
-              fill="none"
-              stroke="currentColor"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2"
-              viewBox="0 0 24 24"
-            >
-              <path d="M12 19V5m-7 7 7-7 7 7" />
-            </svg>
+        <div className="mt-12 flex flex-col gap-4 border-t border-[#1B2947] pt-5 text-sm text-[#D2D9E8] sm:flex-row sm:items-center sm:justify-between">
+          <p className="m-0">&copy; {new Date().getFullYear()} GlobalTech. All rights reserved.</p>
+          <nav aria-label="Legal" className="flex flex-wrap gap-x-5 gap-y-2">
+            <Link className="text-inherit no-underline hover:text-white focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#7FB0FF]" href="/privacy-policy">Privacy Policy</Link>
+            <Link className="text-inherit no-underline hover:text-white focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#7FB0FF]" href="/terms-of-service">Terms of Service</Link>
+          </nav>
+        </div>
+        <div className="mt-3 flex justify-end">
+          <a aria-label="Back to top" className="inline-grid h-11 w-11 place-items-center rounded-full bg-[#14254A] text-white no-underline transition-[background-color,transform] duration-150 hover:-translate-y-0.5 hover:bg-[#1C3464] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#7FB0FF] motion-reduce:transition-none" href="#top">
+            <svg aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24"><path d="M12 19V5m-7 7 7-7 7 7" /></svg>
           </a>
         </div>
       </div>

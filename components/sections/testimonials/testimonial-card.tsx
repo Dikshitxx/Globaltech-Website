@@ -1,9 +1,9 @@
-import Image from "next/image";
+"use client";
+
 import type { KeyboardEvent } from "react";
+import { useState } from "react";
 import type { ClientReview } from "@/data/client-reviews";
 import styles from "./testimonials.module.css";
-
-const defaultPortrait = "/noimageimage.svg";
 
 export function TestimonialCard({
   review,
@@ -26,7 +26,9 @@ export function TestimonialCard({
 }) {
   const name = review.clientName?.trim() || "Client partner";
   const details = [review.position?.trim(), review.company?.trim()].filter(Boolean);
-  const portrait = defaultPortrait;
+  const [portraitFailed, setPortraitFailed] = useState(false);
+  const [logoFailed, setLogoFailed] = useState(false);
+  const initials = name.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
 
   const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (!onSelect || (event.key !== "Enter" && event.key !== " ")) return;
@@ -56,7 +58,12 @@ export function TestimonialCard({
 
       <footer className={styles.author}>
         <span className={styles.avatar}>
-          <Image alt="" className={styles.avatarImage} fill sizes="48px" src={portrait} />
+          {review.avatarUrl && !portraitFailed ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img alt="" className={styles.avatarImage} onError={() => setPortraitFailed(true)} src={review.avatarUrl} />
+          ) : (
+            <span aria-hidden="true" className={styles.avatarFallback}>{initials}</span>
+          )}
         </span>
 
         <span className={styles.authorText}>
@@ -64,14 +71,13 @@ export function TestimonialCard({
           {details.length > 0 && <span className={styles.authorDetails}>{details.join(" · ")}</span>}
         </span>
 
-        {review.companyLogo && (
+        {review.companyLogo && !logoFailed && (
           <span className={styles.companyLogo}>
-            <Image
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
               alt={review.company ? `${review.company} logo` : "Client logo"}
-              height={40}
-              sizes="96px"
+              onError={() => setLogoFailed(true)}
               src={review.companyLogo}
-              width={120}
             />
           </span>
         )}

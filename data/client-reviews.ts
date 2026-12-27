@@ -4,6 +4,7 @@ export type ClientReview = {
   clientName?: string;
   position?: string;
   company?: string;
+  avatarUrl?: string;
   portrait?: string;
   companyLogo?: string;
 };
@@ -19,6 +20,7 @@ export type HomeTestimonial = {
   name: string;
   role: string;
   organisation: string;
+  avatarUrl?: string;
   sample: boolean;
 };
 

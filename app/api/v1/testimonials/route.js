@@ -37,6 +37,7 @@ export const POST = route(async (request) => {
       company: { equals: input.company, mode: "insensitive" },
       quote: input.quote,
       avatarUrl: input.avatarUrl || null,
+      companyLogo: input.companyLogo || null,
       originTag: input.originTag || null,
       createdAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) },
     },

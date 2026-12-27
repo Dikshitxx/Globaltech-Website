@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { request } from "./client";
 import { toast } from "./toast";
+import { ImageField } from "./ContentAdmin";
+import { uploadTestimonialImage } from "./binary";
 import { Field } from "./StaffForms";
 
 export default function TestimonialContentEditForm({ testimonial }) {
@@ -17,6 +19,7 @@ export default function TestimonialContentEditForm({ testimonial }) {
     avatarUrl: testimonial.avatarUrl || "",
   });
   const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState({ avatarUrl: false, companyLogo: false });
 
   function set(key, value) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -47,12 +50,30 @@ export default function TestimonialContentEditForm({ testimonial }) {
           <Field label="Role or position" name="position"><input value={form.position} maxLength={191} onChange={(event) => set("position", event.target.value)} /></Field>
           <Field label="Company" name="company"><input value={form.company} maxLength={191} onChange={(event) => set("company", event.target.value)} /></Field>
           <Field label="Testimonial" name="quote" wide><textarea value={form.quote} rows={6} maxLength={5000} required onChange={(event) => set("quote", event.target.value)} /></Field>
-          <Field label="Company logo URL" name="companyLogo"><input type="url" value={form.companyLogo} maxLength={512} onChange={(event) => set("companyLogo", event.target.value)} /></Field>
-          <Field label="Avatar image URL" name="avatarUrl"><input type="url" value={form.avatarUrl} maxLength={512} onChange={(event) => set("avatarUrl", event.target.value)} /></Field>
+          <ImageField
+            label="Your photo (optional)"
+            name="avatarUrl"
+            value={form.avatarUrl}
+            onChange={(value) => set("avatarUrl", value)}
+            disabled={busy}
+            accept="image/jpeg,image/png,image/webp"
+            uploader={(file) => uploadTestimonialImage(file, "avatar")}
+            onBusyChange={(value) => setUploading((current) => ({ ...current, avatarUrl: value }))}
+          />
+          <ImageField
+            label="Company logo (optional)"
+            name="companyLogo"
+            value={form.companyLogo}
+            onChange={(value) => set("companyLogo", value)}
+            disabled={busy}
+            accept="image/jpeg,image/png,image/webp"
+            uploader={(file) => uploadTestimonialImage(file, "companyLogo")}
+            onBusyChange={(value) => setUploading((current) => ({ ...current, companyLogo: value }))}
+          />
         </div>
       </section>
       <p className="ops-weak">Saving content does not change approval, active, or featured state.</p>
-      <div className="ops-save"><button className="ops-btn ops-primary" type="submit" disabled={busy}>{busy ? "Saving…" : "Save content"}</button></div>
+      <div className="ops-save"><button className="ops-btn ops-primary" type="submit" disabled={busy || uploading.avatarUrl || uploading.companyLogo}>{busy ? "Saving…" : uploading.avatarUrl || uploading.companyLogo ? "Uploading image…" : "Save content"}</button></div>
     </form>
   );
 }

@@ -38,3 +38,18 @@ export async function uploadImage(file) {
   });
   return (await res.json()).url;
 }
+
+/** Upload a testimonial photo or company logo with its stricter public submission limits. */
+export async function uploadTestimonialImage(file, field, creating = false) {
+  if (!["avatar", "companyLogo"].includes(field)) throw new Error("Choose a personal photo or company logo.");
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type))
+    throw new Error("Use a JPEG, PNG or WebP image.");
+  if (file.size > 2 * 1024 * 1024) throw new Error("Choose an image no larger than 2 MB.");
+  const query = new URLSearchParams({ field, mode: creating ? "create" : "edit" });
+  const res = await binaryRequest(`/api/v1/admin/testimonials/images?${query}`, {
+    method: "POST",
+    body: file,
+    headers: { "Content-Type": file.type },
+  });
+  return (await res.json()).url;
+}

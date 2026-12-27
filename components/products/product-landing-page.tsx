@@ -399,7 +399,7 @@ function ProductLandingPage({
             label: "Request a demo",
             href: getProductDemoHref(product),
           }}
-          secondaryAction={{ label: "Share a testimonial", href: `/testimonials/submit?originTag=${product.slug}` }}
+          secondaryAction={{ label: "Share a testimonial", href: `/testimonials/submit?origin=${product.slug}` }}
           sectionId={`${product.slug}-demo`}
         />
       </main>

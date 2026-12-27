@@ -259,7 +259,7 @@ export default async function ServiceDetailPage({ params }: PageProps) {
                 <Link className="group inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-white px-5 text-sm font-bold text-[#0D2748] no-underline transition-[background-color,transform] hover:-translate-y-0.5 hover:bg-[#EAF3FF] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white" href={contactHref}>
                   Get in touch <ArrowUpRight size={17} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
                 </Link>
-                <Link className="text-sm font-semibold text-white underline underline-offset-4" href={`/testimonials/submit?originTag=${service.slug}`}>Share a testimonial</Link>
+                <Link className="text-sm font-semibold text-white underline underline-offset-4" href={`/testimonials/submit?origin=${service.slug}`}>Share a testimonial</Link>
               </div>
             </div>
           </div>

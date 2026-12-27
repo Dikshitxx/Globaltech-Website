@@ -257,6 +257,7 @@ export default function TestimonialsShowcase({ items }: { items: HomeTestimonial
                     clientName: review.name,
                     position: review.role,
                     company: review.organisation,
+                    avatarUrl: review.avatarUrl,
                   };
                   const isInViewport = trackIndex >= trackPosition && trackIndex < trackPosition + rows;
                   return (

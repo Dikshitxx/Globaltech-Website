@@ -11,7 +11,11 @@ export const metadata: Metadata = {
 
 export default async function TestimonialSubmissionPage({ searchParams }: PageProps<"/testimonials/submit">) {
   const [params, setting] = await Promise.all([searchParams, getTestimonialSecuritySetting()]);
-  const requestedOrigin = typeof params.originTag === "string" ? params.originTag : "";
+  const requestedOrigin = typeof params.origin === "string"
+    ? params.origin
+    : typeof params.originTag === "string"
+      ? params.originTag
+      : "";
   const originTag = /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(requestedOrigin) ? requestedOrigin : "";
   return (
     <>

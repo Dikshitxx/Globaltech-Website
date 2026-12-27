@@ -91,6 +91,7 @@ export default async function Home() {
     name: review.clientName,
     role: review.position || "Client partner",
     organisation: review.company || "Client organisation",
+    avatarUrl: review.avatarUrl,
     sample: review.sample,
   }));
   return (
@@ -293,6 +294,18 @@ export default async function Home() {
         <LatestInsights />
 
         <TestimonialsShowcase items={homeTestimonials} />
+
+        <section aria-labelledby="home-testimonial-invitation" className="border-t border-[#E1E8EF] bg-[#F8FBFF] px-5 py-7 sm:px-8 lg:px-10">
+          <div className="mx-auto flex max-w-[1240px] flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="m-0 text-lg font-bold tracking-[-0.025em] text-[#111827]" id="home-testimonial-invitation">Worked with GlobalTech?</h2>
+              <p className="m-0 mt-1 text-sm leading-6 text-[#52647D]">We&apos;d love to hear about your experience. Share your feedback with us.</p>
+            </div>
+            <Link className="inline-flex min-h-10 w-fit items-center gap-2 text-sm font-semibold text-[#087BEE] no-underline hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#087BEE]" href="/testimonials/submit?origin=homepage">
+              Share Your Experience <span aria-hidden="true">&rarr;</span>
+            </Link>
+          </div>
+        </section>
 
         <HomeFaq />
 

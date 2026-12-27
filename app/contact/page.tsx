@@ -204,7 +204,7 @@ export default function ContactPage({ searchParams }: { searchParams: ContactSea
               </a>
               <Link
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[#C7DDF8] bg-white px-6 text-base font-semibold text-[#087BEE] no-underline transition-colors hover:bg-[#F3F8FE] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#087BEE] motion-reduce:transition-none"
-                href="/testimonials/submit"
+                href="/testimonials/submit?origin=contact"
               >
                 Share a testimonial
               </Link>

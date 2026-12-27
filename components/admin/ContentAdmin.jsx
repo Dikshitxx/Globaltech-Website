@@ -141,20 +141,22 @@ export function RowActions({ endpoint, name, published, canPublish, editHref, ca
 }
 
 /* ---------- image picker ---------- */
-export function ImageField({ label, name, value, onChange, error, hint, disabled }) {
+export function ImageField({ label, name, value, onChange, error, hint, disabled, onBusyChange, uploader = uploadImage, accept = "image/jpeg,image/png,image/webp,image/avif" }) {
   const [busy, setBusy] = useState(false);
   async function choose(e) {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
     setBusy(true);
+    onBusyChange?.(true);
     try {
-      onChange(await uploadImage(file));
+      onChange(await uploader(file));
       toast.info("Image uploaded. Save to keep it.");
     } catch (err) {
       toast.error(err.message);
     } finally {
       setBusy(false);
+      onBusyChange?.(false);
     }
   }
   return (
@@ -168,7 +170,7 @@ export function ImageField({ label, name, value, onChange, error, hint, disabled
         <div className="ops-actions">
           <label className="ops-btn" aria-disabled={disabled || busy}>
             <Upload size={15} aria-hidden /> {busy ? "Uploading…" : value ? "Change image" : "Upload image"}
-            <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden disabled={disabled || busy} onChange={choose} />
+            <input type="file" accept={accept} hidden disabled={disabled || busy} onChange={choose} />
           </label>
           {value && (
             <button type="button" className="ops-btn ops-danger" disabled={disabled || busy} onClick={() => onChange("")}>

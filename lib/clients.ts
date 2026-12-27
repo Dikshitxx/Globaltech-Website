@@ -17,6 +17,7 @@ export type PublicTestimonial = {
   clientName: string;
   position?: string;
   company?: string;
+  avatarUrl?: string;
   companyLogo?: string;
   clientType?: string;
   city?: string;
@@ -61,6 +62,7 @@ export async function getActiveTestimonials(options: {
       clientName: true,
       position: true,
       company: true,
+      avatarUrl: true,
       companyLogo: true,
       clientType: true,
       city: true,
@@ -76,6 +78,7 @@ export async function getActiveTestimonials(options: {
     clientName: testimonial.clientName,
     position: testimonial.position || undefined,
     company: testimonial.company || undefined,
+    avatarUrl: testimonial.avatarUrl || undefined,
     companyLogo: testimonial.companyLogo || undefined,
     clientType: testimonial.clientType || undefined,
     city: testimonial.city || undefined,
@@ -96,6 +99,7 @@ export async function getTestimonialsByOriginTag(originTag: string): Promise<Pub
       clientName: true,
       position: true,
       company: true,
+      avatarUrl: true,
       companyLogo: true,
       clientType: true,
       city: true,
@@ -111,6 +115,7 @@ export async function getTestimonialsByOriginTag(originTag: string): Promise<Pub
     clientName: testimonial.clientName,
     position: testimonial.position || undefined,
     company: testimonial.company || undefined,
+    avatarUrl: testimonial.avatarUrl || undefined,
     companyLogo: testimonial.companyLogo || undefined,
     clientType: testimonial.clientType || undefined,
     city: testimonial.city || undefined,

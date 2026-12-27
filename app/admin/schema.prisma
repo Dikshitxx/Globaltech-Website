@@ -98,6 +98,22 @@ model TestimonialSecuritySetting {
   updatedAt                 DateTime @updatedAt
 }
 
+model NewsletterSubscriber {
+  id                      Int       @id @default(autoincrement())
+  email                   String    @unique @db.VarChar(254)
+  confirmationTokenHash   String?   @unique @db.Char(64)
+  confirmationExpiresAt   DateTime?
+  confirmationSentAt      DateTime?
+  unsubscribeTokenHash    String    @unique @db.Char(64)
+  confirmedAt             DateTime?
+  unsubscribedAt          DateTime?
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
+
+  @@index([confirmedAt, unsubscribedAt])
+  @@index([confirmationExpiresAt])
+}
+
 model User {
   id             Int              @id @default(autoincrement())
   firstName      String
