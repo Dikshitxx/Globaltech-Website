@@ -18,10 +18,10 @@ export type PublicTestimonial = {
   position?: string;
   company?: string;
   companyLogo?: string;
-  clientType: string;
-  city: string;
-  lat: number;
-  lng: number;
+  clientType?: string;
+  city?: string;
+  lat?: number;
+  lng?: number;
   featured: boolean;
   sample: boolean;
 };
@@ -50,6 +50,7 @@ export async function getActiveTestimonials(options: {
 } = {}): Promise<PublicTestimonial[]> {
   const rows = await db.testimonial.findMany({
     where: {
+      status: "APPROVED",
       active: true,
       ...(options.featuredOnly ? { featured: true } : {}),
     },
@@ -76,10 +77,45 @@ export async function getActiveTestimonials(options: {
     position: testimonial.position || undefined,
     company: testimonial.company || undefined,
     companyLogo: testimonial.companyLogo || undefined,
-    clientType: testimonial.clientType,
-    city: testimonial.city,
-    lat: testimonial.latitude,
-    lng: testimonial.longitude,
+    clientType: testimonial.clientType || undefined,
+    city: testimonial.city || undefined,
+    lat: testimonial.latitude ?? undefined,
+    lng: testimonial.longitude ?? undefined,
+    featured: testimonial.featured,
+    sample: testimonial.sample,
+  }));
+}
+
+export async function getTestimonialsByOriginTag(originTag: string): Promise<PublicTestimonial[]> {
+  const rows = await db.testimonial.findMany({
+    where: { originTag, status: "APPROVED", active: true },
+    orderBy: [{ displayOrder: "asc" }, { id: "asc" }],
+    select: {
+      id: true,
+      quote: true,
+      clientName: true,
+      position: true,
+      company: true,
+      companyLogo: true,
+      clientType: true,
+      city: true,
+      latitude: true,
+      longitude: true,
+      featured: true,
+      sample: true,
+    },
+  });
+  return rows.map((testimonial) => ({
+    id: String(testimonial.id),
+    quote: testimonial.quote,
+    clientName: testimonial.clientName,
+    position: testimonial.position || undefined,
+    company: testimonial.company || undefined,
+    companyLogo: testimonial.companyLogo || undefined,
+    clientType: testimonial.clientType || undefined,
+    city: testimonial.city || undefined,
+    lat: testimonial.latitude ?? undefined,
+    lng: testimonial.longitude ?? undefined,
     featured: testimonial.featured,
     sample: testimonial.sample,
   }));

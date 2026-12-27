@@ -3,10 +3,10 @@ import { useEffect, useRef } from "react";
 
 export type GlobeClient = {
   id: string | number;
-  clientType: string;
-  city: string;
-  lat: number;
-  lng: number;
+  clientType?: string;
+  city?: string;
+  lat?: number;
+  lng?: number;
   shortQuote: string;
 };
 
@@ -86,7 +86,7 @@ export default function TestimonialGlobe(props: Props) {
       else if (!userMode) {
         if (autoMotion === "swing") { tLon = NEPAL.lon + 75 * Math.sin(t * 0.35); v.lon = lerp(v.lon, tLon, ease); }
         else v.lon = wrap(v.lon + AUTO.degPerSec * dt);
-      } else if (c) {
+      } else if (userMode && c?.lat != null && c.lng != null) {
         const inNepal = c.lng > NEPAL_BOX.w && c.lng < NEPAL_BOX.e && c.lat > NEPAL_BOX.s && c.lat < NEPAL_BOX.n;
         const focusClient = previousUserMode && previousActiveIndex !== ai;
         tLon = inNepal && !focusClient ? NEPAL.lon : c.lng;
@@ -95,10 +95,10 @@ export default function TestimonialGlobe(props: Props) {
         v.lon = wrap(v.lon + wrap(tLon - v.lon) * ease);
       }
       v.lat = lerp(v.lat, tLat, ease); v.R = lerp(v.R, tR, ease);
-      if (userMode && !reduced && c) {
+      if (userMode && !reduced && c?.lat != null && c.lng != null) {
         settledRef = Math.abs(wrap(tLon - v.lon)) < 0.8 && Math.abs(tLat - v.lat) < 0.8 && Math.abs(v.R / tR - 1) < 0.04;
       }
-      if (userMode && reduced) settledRef = true;
+      if (userMode && reduced && c?.lat != null && c.lng != null) settledRef = true;
       previousUserMode = userMode;
       previousActiveIndex = ai;
 
@@ -156,7 +156,7 @@ export default function TestimonialGlobe(props: Props) {
 
       // active pin + popup (popup follows the pin every frame)
       let show = false;
-      if (c) {
+      if (c?.lat != null && c.lng != null) {
         const [x, y, d] = proj(c.lng, c.lat);
         show = userMode && settledRef && d > 0.25 && Math.hypot(x - cx, y - cy) < clipR * 0.97;
         if (show) {
@@ -230,7 +230,7 @@ export default function TestimonialGlobe(props: Props) {
       <div ref={popRef} className="globe-pop" role="status" aria-live="polite"
         aria-hidden="true"
         style={{ position: "absolute", left: 0, top: 0, width: 230, opacity: 0, visibility: "hidden", transition: "opacity .3s", pointerEvents: "none" }}>
-        <b>{c?.clientType} · {c?.city}</b>
+        <b>{c?.clientType || "Client"}{c?.city ? ` · ${c.city}` : ""}</b>
         <span>“{c?.shortQuote}”</span>
       </div>
     </div>

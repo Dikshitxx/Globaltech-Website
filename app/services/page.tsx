@@ -60,6 +60,7 @@ export default async function ServicesPage() {
                 <path d="M2.5 8h10M8 3.5 12.5 8 8 12.5" />
               </svg>
             </Link>
+            <Link className="text-sm font-semibold text-[#087BEE] no-underline hover:underline sm:ml-4" href="/testimonials/submit">Share a testimonial</Link>
           </div>
         </section>
       </main>

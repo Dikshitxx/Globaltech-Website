@@ -73,8 +73,12 @@ export default function TestimonialForm({ initial, canSave, canPublish, canDelet
       latitude: form.latitude === "" ? Number.NaN : Number(form.latitude),
       longitude: form.longitude === "" ? Number.NaN : Number(form.longitude),
       displayOrder: Number(form.displayOrder),
+      ...(initial?.id ? { expectedVersion: initial.version } : {}),
     };
-    if (!canPublish) delete payload.active;
+    if (!canPublish) {
+      delete payload.active;
+      delete payload.featured;
+    }
     const parsed = testimonialBody.safeParse(payload);
     if (!parsed.success) {
       setErrors(validationErrors(parsed.error));
@@ -164,16 +168,21 @@ export default function TestimonialForm({ initial, canSave, canPublish, canDelet
             </Field>
             {canPublish ? (
               <label className="ops-check">
-                <input type="checkbox" checked={Boolean(form.active)} onChange={(event) => set("active", event.target.checked)} />
+              <input type="checkbox" checked={Boolean(form.active)} onChange={(event) => {
+                set("active", event.target.checked);
+                if (!event.target.checked) set("featured", false);
+              }} />
                 <span>Published<small>Published testimonials appear on the homepage and Testimonials page.</small></span>
               </label>
             ) : (
               <p className="ops-weak">Status: {form.active ? "Published" : "Draft"}. The testimonials.publish permission is required to change it.</p>
             )}
-            <label className="ops-check">
-              <input type="checkbox" checked={Boolean(form.featured)} onChange={(event) => set("featured", event.target.checked)} />
-              <span>Featured on homepage<small>Only active featured testimonials appear in the homepage carousel. Active testimonials remain on the Testimonials page.</small></span>
-            </label>
+            {canPublish && (
+              <label className="ops-check">
+                <input type="checkbox" checked={Boolean(form.featured)} disabled={!form.active || (initial?.status && initial.status !== "APPROVED")} onChange={(event) => set("featured", event.target.checked)} />
+                <span>Featured on homepage<small>Only approved, active featured testimonials appear in the homepage carousel.</small></span>
+              </label>
+            )}
             <label className="ops-check">
               <input type="checkbox" checked={Boolean(form.sample)} onChange={(event) => set("sample", event.target.checked)} />
               <span>Sample content<small>Shows the existing sample-content notice on public testimonial sections.</small></span>

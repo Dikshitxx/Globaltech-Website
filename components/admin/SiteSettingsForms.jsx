@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import { Save, Send } from "lucide-react";
 import { request } from "./client";
 import {
-  RECAPTCHA_FORMS,
   SMTP_ENCRYPTIONS,
   contactSettingsSchema,
   mapEmbedSrc,
@@ -307,7 +306,7 @@ export function RecaptchaSettingsForm({ initial, canEdit }) {
     if (saved) {
       setForm({ ...saved.settings, secretKey: "" });
       setStored({ hasSecret: saved.settings.hasSecret, secretUnreadable: saved.settings.secretUnreadable });
-      toast.success(saved.settings.enabled ? "reCAPTCHA is on for the selected forms." : "reCAPTCHA settings saved (off).");
+      toast.success(saved.settings.captchaEnabled ? "reCAPTCHA is on for testimonial submissions." : "Security settings saved.");
       router.refresh();
     }
   }
@@ -321,7 +320,7 @@ export function RecaptchaSettingsForm({ initial, canEdit }) {
             stored encrypted and never shown again.
           </p>
           <div className="ops-grid">
-            <Check label="Enable reCAPTCHA" checked={form.enabled} onChange={(v) => set("enabled", v)} />
+            <Check label="Enable reCAPTCHA" checked={form.captchaEnabled} onChange={(v) => set("captchaEnabled", v)} />
             <Field label="Version" name="version" error={err("version")}>
               <select {...bind("version")}>
                 <option value="v2">v2 – “I&apos;m not a robot” checkbox</option>
@@ -353,11 +352,11 @@ export function RecaptchaSettingsForm({ initial, canEdit }) {
           </div>
         </section>
         <section className="ops-card">
-          <p className="ops-label">Protect these forms</p>
+          <p className="ops-label">Testimonial submission protection</p>
           <div className="ops-grid">
-            {RECAPTCHA_FORMS.map(([key, label]) => (
-              <Check key={key} label={label} checked={Boolean(form.forms?.[key])} onChange={(v) => set("forms", { ...form.forms, [key]: v })} />
-            ))}
+            <Check label="Honeypot" checked={form.honeypotEnabled} onChange={(v) => set("honeypotEnabled", v)} hint="Reject submissions that fill the hidden website field." />
+            <Check label="Rate limiting" checked={form.rateLimitEnabled} onChange={(v) => set("rateLimitEnabled", v)} hint="Limit each address to five submissions per fifteen minutes." />
+            <Check label="Admin email notifications" checked={form.emailNotificationsEnabled} onChange={(v) => set("emailNotificationsEnabled", v)} hint="Email the configured contact notification address when a review is submitted." />
           </div>
         </section>
       </fieldset>

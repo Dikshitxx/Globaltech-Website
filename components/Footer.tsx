@@ -233,6 +233,7 @@ export default async function Footer() {
               Contact Us
               <ArrowIcon className="h-[17px] w-[17px] transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none" />
             </Link>
+            <Link className="mt-3 inline-flex min-h-10 items-center text-sm font-medium text-[#D2D9E8] no-underline hover:text-white" href="/testimonials/submit">Share a testimonial</Link>
           </section>
         </div>
 

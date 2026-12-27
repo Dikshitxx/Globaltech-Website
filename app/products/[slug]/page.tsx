@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Footer from "@/components/layout/footer";
 import ProductLandingPage from "@/components/products/product-landing-page";
+import { ClientTestimonialsPreview } from "@/components/sections/testimonials/testimonials-experience";
+import { getTestimonialsByOriginTag } from "@/lib/clients";
 import { getPublishedProductBySlug, getPublishedProducts } from "@/lib/products";
 
 export async function generateStaticParams() {
@@ -45,10 +47,12 @@ export default async function ProductPage({
   const result = await getPublishedProductBySlug(slug);
 
   if (!result) notFound();
+  const testimonials = await getTestimonialsByOriginTag(slug);
 
   return (
     <>
       <ProductLandingPage product={result.product} relatedProducts={result.relatedProducts} />
+      <ClientTestimonialsPreview reviews={testimonials} />
       <Footer />
     </>
   );

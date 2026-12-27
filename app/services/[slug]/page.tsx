@@ -4,6 +4,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, ArrowUpRight, Check, ChevronRight, Monitor, Sparkles } from "lucide-react";
 import Footer from "@/components/layout/footer";
+import { ClientTestimonialsPreview } from "@/components/sections/testimonials/testimonials-experience";
+import { getTestimonialsByOriginTag } from "@/lib/clients";
 import { getPublishedServiceBySlug } from "@/lib/services";
 
 type PageProps = { params: Promise<{ slug: string }> };
@@ -47,6 +49,7 @@ export default async function ServiceDetailPage({ params }: PageProps) {
   const { slug } = await params;
   const service = await getPublishedServiceBySlug(slug);
   if (!service) notFound();
+  const testimonials = await getTestimonialsByOriginTag(slug);
 
   const gallery = service.images.filter((image) => image.url !== service.image);
   const featureItems = service.features.length ? service.features : service.chips;
@@ -252,13 +255,17 @@ export default async function ServiceDetailPage({ params }: PageProps) {
                 <h2 className="mb-2 mt-0 text-[clamp(1.8rem,3.5vw,2.7rem)] font-bold leading-tight tracking-[-0.05em] text-white">Ready to talk about {service.title.toLowerCase()}?</h2>
                 <p className="m-0 text-sm leading-6 text-[#CAD8EB] sm:text-base">Tell us what your team needs and we’ll help you plan a next step.</p>
               </div>
-              <Link className="group inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-white px-5 text-sm font-bold text-[#0D2748] no-underline transition-[background-color,transform] hover:-translate-y-0.5 hover:bg-[#EAF3FF] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white" href={contactHref}>
-                Get in touch <ArrowUpRight size={17} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
-              </Link>
+              <div className="flex flex-wrap items-center gap-4">
+                <Link className="group inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-white px-5 text-sm font-bold text-[#0D2748] no-underline transition-[background-color,transform] hover:-translate-y-0.5 hover:bg-[#EAF3FF] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white" href={contactHref}>
+                  Get in touch <ArrowUpRight size={17} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                </Link>
+                <Link className="text-sm font-semibold text-white underline underline-offset-4" href={`/testimonials/submit?originTag=${service.slug}`}>Share a testimonial</Link>
+              </div>
             </div>
           </div>
         </section>
       </main>
+      <ClientTestimonialsPreview reviews={testimonials} />
       <Footer />
     </>
   );

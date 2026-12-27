@@ -10,10 +10,10 @@ export type ClientReview = {
 
 export type HomeTestimonial = {
   id: string;
-  clientType: string;
-  city: string;
-  lat: number;
-  lng: number;
+  clientType?: string;
+  city?: string;
+  lat?: number;
+  lng?: number;
   quote: string;
   shortQuote: string;
   name: string;

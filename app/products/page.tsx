@@ -251,7 +251,7 @@ export default async function ProductsPage() {
             label: "Request a demo",
             href: getProductDemoHref(),
           }}
-          secondaryAction={null}
+          secondaryAction={{ label: "Share a testimonial", href: "/testimonials/submit" }}
           sectionId="products-demo"
         />
       </main>

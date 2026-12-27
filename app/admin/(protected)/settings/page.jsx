@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 const TABS = [
   ["contact", "Contact details", "settings.contact"],
   ["email", "Email (SMTP)", "settings.smtp"],
-  ["recaptcha", "reCAPTCHA", "settings.recaptcha"],
+  ["recaptcha", "Security & Spam Protection", "settings.recaptcha"],
 ];
 
 export default async function SiteSettingsPage({ searchParams }) {

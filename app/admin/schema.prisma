@@ -17,6 +17,12 @@ enum ProductImageRole {
   CARD
 }
 
+enum TestimonialStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 model Client {
   id            Int      @id @default(autoincrement())
   name          String   @db.VarChar(191)
@@ -54,13 +60,19 @@ model Testimonial {
   position     String?  @db.VarChar(191)
   company      String?  @db.VarChar(191)
   companyLogo  String?  @db.VarChar(512)
-  clientType   String   @db.VarChar(80)
-  city         String   @db.VarChar(120)
-  latitude     Float
-  longitude    Float
+  avatarUrl    String?  @db.VarChar(512)
+  clientType   String?  @db.VarChar(80)
+  city         String?  @db.VarChar(120)
+  latitude     Float?
+  longitude    Float?
   active       Boolean  @default(false)
   featured     Boolean  @default(false)
   sample       Boolean  @default(false)
+  status       TestimonialStatus @default(APPROVED)
+  source       String   @default("LEGACY") @db.VarChar(32)
+  originTag    String?  @db.VarChar(191)
+  reviewedAt   DateTime?
+  version      Int      @default(0)
   displayOrder Int      @default(0)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
@@ -68,6 +80,22 @@ model Testimonial {
   @@index([active, displayOrder, id])
   @@index([active, featured, displayOrder, id])
   @@index([active, sample, displayOrder, id])
+  @@index([status, active, featured, displayOrder, id])
+  @@index([originTag, status, active])
+}
+
+model TestimonialSecuritySetting {
+  id                        Int      @id @default(1)
+  captchaEnabled            Boolean  @default(false)
+  honeypotEnabled           Boolean  @default(true)
+  rateLimitEnabled          Boolean  @default(true)
+  emailNotificationsEnabled Boolean  @default(false)
+  recaptchaVersion          String   @default("v2") @db.VarChar(2)
+  recaptchaSiteKey          String   @default("") @db.VarChar(120)
+  recaptchaSecretEncrypted  String?  @db.Text
+  recaptchaMinScore         Float    @default(0.5)
+  createdAt                 DateTime @default(now())
+  updatedAt                 DateTime @updatedAt
 }
 
 model User {
