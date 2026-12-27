@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { randomUUID } from "node:crypto";
 import { Suspense } from "react";
 import ContactFaq from "@/components/contact/contact-faq";
 import ContactForm from "@/components/contact/contact-form";
@@ -108,8 +109,10 @@ async function ContactFormForTeam({ searchParams }: { searchParams: ContactSearc
 
   return (
     <ContactForm
+      initialDemoToken={randomUUID()}
       initialItem={initialItem}
       initialProducts={initialProducts}
+      initialMessageToken={randomUUID()}
       initialTeam={initialTeam}
       productOptions={productOptions}
       serviceOptions={serviceOptions}

@@ -18,16 +18,16 @@ enum ProductImageRole {
 }
 
 model Client {
-  id             Int      @id @default(autoincrement())
-  name           String   @db.VarChar(191)
-  logo           String   @db.VarChar(512)
-  logoAlt        String   @default("") @db.VarChar(255)
-  position       Int      @default(0)
-  active         Boolean  @default(false)
-  featured       Boolean  @default(false)
-  onClientsPage  Boolean  @default(true)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  id            Int      @id @default(autoincrement())
+  name          String   @db.VarChar(191)
+  logo          String   @db.VarChar(512)
+  logoAlt       String   @default("") @db.VarChar(255)
+  position      Int      @default(0)
+  active        Boolean  @default(false)
+  featured      Boolean  @default(false)
+  onClientsPage Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
   @@index([active, featured, position, id])
   @@index([active, onClientsPage, position, id])
@@ -35,22 +35,22 @@ model Client {
 }
 
 model Testimonial {
-  id          Int      @id @default(autoincrement())
-  quote       String   @db.Text
-  clientName  String   @db.VarChar(191)
-  position    String?  @db.VarChar(191)
-  company     String?  @db.VarChar(191)
-  companyLogo String?  @db.VarChar(512)
-  clientType  String   @db.VarChar(80)
-  city        String   @db.VarChar(120)
-  latitude    Float
-  longitude   Float
-  active      Boolean  @default(false)
-  featured    Boolean  @default(false)
-  sample      Boolean  @default(false)
+  id           Int      @id @default(autoincrement())
+  quote        String   @db.Text
+  clientName   String   @db.VarChar(191)
+  position     String?  @db.VarChar(191)
+  company      String?  @db.VarChar(191)
+  companyLogo  String?  @db.VarChar(512)
+  clientType   String   @db.VarChar(80)
+  city         String   @db.VarChar(120)
+  latitude     Float
+  longitude    Float
+  active       Boolean  @default(false)
+  featured     Boolean  @default(false)
+  sample       Boolean  @default(false)
   displayOrder Int      @default(0)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
   @@index([active, displayOrder, id])
   @@index([active, featured, displayOrder, id])
@@ -58,28 +58,29 @@ model Testimonial {
 }
 
 model User {
-  id             Int            @id @default(autoincrement())
+  id             Int              @id @default(autoincrement())
   firstName      String
   lastName       String
-  email          String         @unique @db.VarChar(254)
-  phone          String         @unique
+  email          String           @unique @db.VarChar(254)
+  phone          String           @unique
   countryCode    String
   number         String
   passwordHash   String
-  googleSub      String?        @unique @db.VarChar(255)
-  avatarUrl      String?        @db.VarChar(255)
-  role           Role           @default(CUSTOMER)
-  isSuperAdmin   Boolean        @default(false)
-  staffActive    Boolean        @default(true)
+  googleSub      String?          @unique @db.VarChar(255)
+  avatarUrl      String?          @db.VarChar(255)
+  role           Role             @default(CUSTOMER)
+  isSuperAdmin   Boolean          @default(false)
+  staffActive    Boolean          @default(true)
   adminRoleId    Int?
-  adminRole      AdminRole?     @relation(fields: [adminRoleId], references: [id], onDelete: Restrict)
-  isVerified     Boolean        @default(false)
-  sessionVersion Int            @default(0)
+  adminRole      AdminRole?       @relation(fields: [adminRoleId], references: [id], onDelete: Restrict)
+  isVerified     Boolean          @default(false)
+  sessionVersion Int              @default(0)
   deletedAt      DateTime?
   tokens         RefreshToken[]
-  auditActions   AuditLog[]     @relation("AuditActor")
-  createdAt      DateTime       @default(now())
-  updatedAt      DateTime       @updatedAt
+  auditActions   AuditLog[]       @relation("AuditActor")
+  contactReplies ContactMessage[] @relation("ContactMessageReplier")
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
 
   @@index([adminRoleId])
 }
@@ -176,6 +177,38 @@ model RateLimit {
   @@index([expiresAt])
 }
 
+model ContactMessage {
+  id              Int       @id @default(autoincrement())
+  name            String    @db.VarChar(120)
+  email           String    @db.VarChar(254)
+  phone           String?   @db.VarChar(40)
+  subject         String    @db.VarChar(191)
+  message         String    @db.Text
+  source          String    @default("contact") @db.VarChar(24)
+  read            Boolean   @default(false)
+  readAt          DateTime?
+  reply           String?   @db.Text
+  repliedAt       DateTime?
+  repliedById     Int?
+  repliedBy       User?     @relation("ContactMessageReplier", fields: [repliedById], references: [id], onDelete: SetNull)
+  productId       Int?
+  product         Product?  @relation(fields: [productId], references: [id], onDelete: SetNull)
+  serviceId       Int?
+  service         Service?  @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  submissionToken String    @unique @db.VarChar(36)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([read, createdAt])
+  @@index([createdAt])
+  @@index([name])
+  @@index([email])
+  @@index([subject])
+  @@index([repliedById])
+  @@index([productId])
+  @@index([serviceId])
+}
+
 model Category {
   id          Int        @id @default(autoincrement())
   name        String     @db.VarChar(191)
@@ -216,6 +249,7 @@ model Product {
   integrations     String[]          @default([])
   keywords         String[]          @default([])
   images           ProductImage[]
+  contactMessages  ContactMessage[]
   relatedProducts  ProductRelation[] @relation("ProductRelated")
   relatedFrom      ProductRelation[] @relation("ProductRelatedFrom")
   featured         Boolean           @default(false)
@@ -272,41 +306,42 @@ model ServiceCategory {
 }
 
 model Service {
-  id               Int               @id @default(autoincrement())
-  title            String            @db.VarChar(191)
-  slug             String            @unique @db.VarChar(191)
-  categoryId       Int
-  category         ServiceCategory   @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  tagline          String?           @db.VarChar(255)
-  description      String            @db.Text
-  homeDescription  String?           @db.Text
-  homeImageAlt     String?           @db.VarChar(255)
-  fullDescription  String?           @db.Text
-  heroHeading      String?           @db.VarChar(191)
-  heroDescription  String?           @db.Text
-  image            String            @db.VarChar(512)
-  imageAlt         String            @default("") @db.VarChar(255)
-  href             String            @default("/services") @db.VarChar(512)
-  chips            String[]          @default([])
-  features         String[]          @default([])
-  benefits         String[]          @default([])
-  useCases         String[]          @default([])
-  idealFor         String[]          @default([])
-  highlights       String[]          @default([])
-  seoTitle         String?           @db.VarChar(191)
-  seoDescription   String?           @db.VarChar(320)
-  published        Boolean           @default(false)
-  featured         Boolean           @default(false)
-  position         Int               @default(0)
-  homeIcon         String            @default("default") @db.VarChar(32)
-  homeCardWide     Boolean           @default(false)
-  navIcon          String            @default("service") @db.VarChar(32)
-  images           ServiceImage[]
-  relatedServices  ServiceRelation[] @relation("ServiceRelations")
-  relatedFrom      ServiceRelation[] @relation("RelatedServices")
-  publishedAt      DateTime?
-  createdAt        DateTime          @default(now())
-  updatedAt        DateTime          @updatedAt
+  id              Int               @id @default(autoincrement())
+  title           String            @db.VarChar(191)
+  slug            String            @unique @db.VarChar(191)
+  categoryId      Int
+  category        ServiceCategory   @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  tagline         String?           @db.VarChar(255)
+  description     String            @db.Text
+  homeDescription String?           @db.Text
+  homeImageAlt    String?           @db.VarChar(255)
+  fullDescription String?           @db.Text
+  heroHeading     String?           @db.VarChar(191)
+  heroDescription String?           @db.Text
+  image           String            @db.VarChar(512)
+  imageAlt        String            @default("") @db.VarChar(255)
+  href            String            @default("/services") @db.VarChar(512)
+  chips           String[]          @default([])
+  features        String[]          @default([])
+  benefits        String[]          @default([])
+  useCases        String[]          @default([])
+  idealFor        String[]          @default([])
+  highlights      String[]          @default([])
+  seoTitle        String?           @db.VarChar(191)
+  seoDescription  String?           @db.VarChar(320)
+  published       Boolean           @default(false)
+  featured        Boolean           @default(false)
+  position        Int               @default(0)
+  homeIcon        String            @default("default") @db.VarChar(32)
+  homeCardWide    Boolean           @default(false)
+  navIcon         String            @default("service") @db.VarChar(32)
+  images          ServiceImage[]
+  contactMessages ContactMessage[]
+  relatedServices ServiceRelation[] @relation("ServiceRelations")
+  relatedFrom     ServiceRelation[] @relation("RelatedServices")
+  publishedAt     DateTime?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
 
   @@index([published, featured, position, id])
   @@index([categoryId, position, id])

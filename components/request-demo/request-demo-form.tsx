@@ -8,7 +8,7 @@ const initialState: DemoFormState = {
   status: "idle",
   message: "",
   fieldErrors: {},
-  values: { products: [], name: "", email: "", phone: "", company: "", preferredTime: "", note: "" },
+  values: { products: [], name: "", email: "", phone: "", company: "", preferredTime: "", note: "", submissionToken: "" },
 };
 
 const emptyDemoValues: DemoFormValues = {
@@ -19,6 +19,7 @@ const emptyDemoValues: DemoFormValues = {
   company: "",
   preferredTime: "",
   note: "",
+  submissionToken: "",
 };
 
 const inputClassName =
@@ -98,15 +99,21 @@ function validate(values: DemoFormValues) {
 
 export default function RequestDemoForm({
   selectedProducts = [],
+  initialSubmissionToken,
   products,
 }: {
   selectedProducts?: ProductSlug[];
+  initialSubmissionToken: string;
   products: DemoProduct[];
 }) {
-  const [state, formAction, pending] = useActionState(sendDemoRequest, initialState);
+  const [state, formAction, pending] = useActionState(sendDemoRequest, {
+    ...initialState,
+    values: { ...initialState.values, submissionToken: initialSubmissionToken },
+  });
   const [draft, setDraft] = useState<DemoFormValues>(() => ({
     ...emptyDemoValues,
     products: selectedProducts,
+    submissionToken: initialSubmissionToken,
   }));
   const [clientErrors, setClientErrors] = useState<Partial<Record<DemoFieldName, string>>>({});
   const [submitted, setSubmitted] = useState(false);
@@ -142,6 +149,7 @@ export default function RequestDemoForm({
 
   return (
     <form action={formAction} className="space-y-10" noValidate onSubmit={handleSubmit}>
+      <input name="submissionToken" type="hidden" value={state.values.submissionToken || initialSubmissionToken} />
       <section aria-labelledby="choose-products-heading">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
           <div>

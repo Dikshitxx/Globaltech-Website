@@ -12,6 +12,7 @@ const PAGE = 30;
 const FILTERS = [
   ["all", "All"],
   ["unread", "Unread"],
+  ["read", "Read"],
   ["replied", "Replied"],
 ];
 
@@ -20,23 +21,31 @@ export default async function MessagesAdmin({ searchParams }) {
   if (!allowed) return <AccessDenied inactive={!access.active} what="contact messages" />;
   const sp = await searchParams;
   const filter = FILTERS.some(([k]) => k === sp?.filter) ? sp.filter : "all";
+  const sort = sp?.sort === "oldest" ? "oldest" : "newest";
   const q = String(sp?.q || "").trim().slice(0, 100);
   const where = {
-    ...(filter === "unread" ? { read: false } : filter === "replied" ? { repliedAt: { not: null } } : {}),
-    ...(q ? { OR: [{ name: { contains: q } }, { email: { contains: q } }, { subject: { contains: q } }] } : {}),
+    ...(filter === "unread" ? { read: false } : filter === "read" ? { read: true } : filter === "replied" ? { repliedAt: { not: null } } : {}),
+    ...(q ? { OR: [
+      { name: { contains: q, mode: "insensitive" } },
+      { email: { contains: q, mode: "insensitive" } },
+      { subject: { contains: q, mode: "insensitive" } },
+    ] } : {}),
   };
-  const [total, unread] = await Promise.all([prisma.contactMessage.count({ where }), prisma.contactMessage.count({ where: { read: false } })]);
+  const [total, unread] = await Promise.all([
+    prisma.contactMessage.count({ where }),
+    prisma.contactMessage.count({ where: { read: false } }),
+  ]);
   const pages = Math.max(1, Math.ceil(total / PAGE));
   const page = Math.min(Math.max(1, Number.parseInt(sp?.page, 10) || 1), pages);
   const rows = await prisma.contactMessage.findMany({
     where,
-    orderBy: { createdAt: "desc" },
+    orderBy: [{ createdAt: sort === "oldest" ? "asc" : "desc" }, { id: sort === "oldest" ? "asc" : "desc" }],
     skip: (page - 1) * PAGE,
     take: PAGE,
-    select: { id: true, name: true, email: true, subject: true, read: true, repliedAt: true, createdAt: true },
+    select: { id: true, name: true, email: true, subject: true, source: true, read: true, repliedAt: true, createdAt: true },
   });
   const href = (part) => {
-    const p = new URLSearchParams(Object.entries({ filter: filter === "all" ? "" : filter, q, ...part }).filter(([, v]) => v));
+    const p = new URLSearchParams(Object.entries({ filter: filter === "all" ? "" : filter, q, sort, ...part }).filter(([, v]) => v));
     return `/admin/messages${p.size ? `?${p}` : ""}`;
   };
   return (
@@ -44,7 +53,7 @@ export default async function MessagesAdmin({ searchParams }) {
       <Heading
         eyebrow="Content / messages"
         title="Messages"
-        description={`Messages sent through the Contact Us form. ${unread ? `${unread} unread.` : "All caught up."} Contact details and notifications are under Site settings.`}
+        description={`Contact messages, consultation requests and product demos. ${unread ? `${unread} unread.` : "All caught up."}`}
       />
       <form className="ops-filters" action="/admin/messages">
         <nav className="ops-segment" aria-label="Message filter">
@@ -60,6 +69,13 @@ export default async function MessagesAdmin({ searchParams }) {
           <span className="ops-sr">Search messages</span>
           <input name="q" defaultValue={q} placeholder="Name, email or subject" maxLength={100} />
         </label>
+        <label>
+          Sort by
+          <select name="sort" defaultValue={sort}>
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+          </select>
+        </label>
         <button className="ops-btn ops-primary">Search</button>
       </form>
       {rows.length ? (
@@ -69,6 +85,7 @@ export default async function MessagesAdmin({ searchParams }) {
               <tr>
                 <th>From</th>
                 <th>Subject</th>
+                <th>Type</th>
                 <th>Status</th>
                 <th>Received</th>
                 <th>Action</th>
@@ -84,6 +101,7 @@ export default async function MessagesAdmin({ searchParams }) {
                     </span>
                   </td>
                   <td data-label="Subject">{m.subject}</td>
+                  <td data-label="Type">{m.source === "consultation" ? "Consultation" : m.source === "demo" ? "Product demo" : "Contact"}</td>
                   <td data-label="Status">
                     <Badge value={m.repliedAt ? "DELIVERED" : m.read ? "VIEWED" : "PENDING"} label={m.repliedAt ? "Replied" : m.read ? "Read" : "Unread"} />
                   </td>

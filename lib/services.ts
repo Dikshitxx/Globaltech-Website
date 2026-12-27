@@ -104,6 +104,6 @@ export async function getPublishedServiceOptions() {
   return db.service.findMany({
     where: { published: true },
     orderBy: [{ position: "asc" }, { id: "asc" }],
-    select: { slug: true, title: true },
+    select: { id: true, slug: true, title: true },
   });
 }

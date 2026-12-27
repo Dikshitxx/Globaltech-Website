@@ -1,9 +1,11 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
+import { headers } from "next/headers";
 import { contactTeams, isContactTeamId, type ContactTeamId } from "@/data/contact-teams";
-import { footerContact } from "@/data/footer";
+import { savePublicInquiry } from "@/lib/contact-messages";
+import { clientIp, enforceRateLimit, rateLimitKey } from "@/lib/rateLimit";
 import { getPublishedServiceOptions } from "@/lib/services";
-import { sendResendEmail } from "@/lib/send-resend-email";
 
 export type ContactIntent = "message" | "booking";
 
@@ -41,6 +43,7 @@ export type ContactFormValues = {
   preferredDate: string;
   preferredTime: string;
   message: string;
+  submissionToken: string;
 };
 
 export type ContactFormState = {
@@ -67,6 +70,7 @@ const emptyValues: ContactFormValues = {
   preferredDate: "",
   preferredTime: "",
   message: "",
+  submissionToken: "",
 };
 
 const meetingLengths = ["15", "30", "60"];
@@ -82,7 +86,6 @@ const meetingTimes = [
 ];
 
 const teamInboxEnvironment: Record<ContactTeamId, string> = {
-  // Set these server-only inbox addresses, along with RESEND_API_KEY and RESEND_FROM_EMAIL, in .env.local.
   sales: "CONTACT_EMAIL_SALES",
   support: "CONTACT_EMAIL_SUPPORT",
   hr: "CONTACT_EMAIL_HR",
@@ -145,13 +148,22 @@ export async function sendContactForm(
     preferredDate: getText(formData, "preferredDate"),
     preferredTime: getText(formData, "preferredTime"),
     message: getText(formData, "message").slice(0, 5000),
+    submissionToken: getText(formData, "submissionToken"),
   };
 
   if (getText(formData, "website")) {
     return errorState("We couldn't send that request. Please try again.", values);
   }
 
-  const services = await getPublishedServiceOptions();
+  let services;
+  try {
+    services = await getPublishedServiceOptions();
+  } catch (error) {
+    console.error("Contact form options could not be loaded.", {
+      code: error && typeof error === "object" && "code" in error && typeof error.code === "string" ? error.code.slice(0, 20) : "unknown",
+    });
+    return errorState("We couldn't process your request. Please try again shortly.", values);
+  }
 
   const fieldErrors: ContactFormState["fieldErrors"] = {};
   if (!values.name || values.name.length < 2) fieldErrors.name = "Enter your name.";
@@ -202,71 +214,72 @@ export async function sendContactForm(
   if (Object.keys(fieldErrors).length > 0) {
     return errorState("Please check the highlighted fields.", values, fieldErrors);
   }
-
-  const routingTeam = intent === "booking" ? "sales" : team;
-  const recipient = process.env[teamInboxEnvironment[routingTeam]]?.trim();
-  const routingLabel = contactTeams.find((contactTeam) => contactTeam.id === routingTeam)?.label ?? "selected team";
-  if (!recipient || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient) || /[\r\n]/.test(recipient)) {
-    return errorState(
-      `The ${routingLabel} inbox isn't configured, so this request wasn't sent.`,
-      values,
-    );
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(values.submissionToken)) {
+    return errorState("Refresh the page and try sending your request again.", values);
   }
 
-  const teamDetail = team === "sales"
-    ? [`Company: ${values.company || "Not provided"}`, `Service: ${services.find((service) => service.slug === values.service)?.title}`]
-    : team === "support"
-      ? [`Product or service: ${values.productOrService}`]
-      : team === "hr"
-        ? [`Role of interest: ${values.role}`]
-        : [`Subject: ${values.subject}`];
-
-  const emailText = intent === "booking"
+  const service = intent === "booking"
+    ? services.find((option) => option.slug === values.consultationTopic)
+    : team === "sales"
+      ? services.find((option) => option.slug === values.service)
+      : undefined;
+  const teamLabel = contactTeams.find((contactTeam) => contactTeam.id === team)?.label ?? "General";
+  const topic = values.consultationTopic === "other"
+    ? "Not sure / something else"
+    : service?.title ?? "General consultation";
+  const subject = intent === "booking"
+    ? `Consultation request: ${topic}`
+    : team === "sales"
+      ? `Sales inquiry: ${service?.title ?? "Service"}`
+      : team === "support"
+        ? `Support request: ${values.productOrService}`
+        : team === "hr"
+          ? `Career inquiry: ${values.role}`
+          : values.subject;
+  const message = intent === "booking"
     ? [
-        "Consultation request",
-        `Topic: ${values.consultationTopic === "other" ? "Not sure / something else" : services.find((service) => service.slug === values.consultationTopic)?.title ?? "Not selected"}`,
-        `Brief description: ${values.consultationDescription || "Not provided"}`,
+        `Consultation topic: ${topic}`,
+        `Description: ${values.consultationDescription || "Not provided"}`,
         `Duration: ${values.meetingLength} minutes`,
         `Preferred date: ${values.preferredDate}`,
         `Preferred time (Nepal): ${values.preferredTime}`,
-        `Name: ${values.name}`,
-        `Email: ${values.email}`,
-        `Phone: ${values.phone || "Not provided"}`,
       ].join("\n")
     : [
-        `Team: ${routingLabel}`,
-        `Name: ${values.name}`,
-        `Email: ${values.email}`,
-        `Phone: ${values.phone || "Not provided"}`,
-        ...teamDetail,
+        `Team: ${teamLabel}`,
+        ...(team === "sales" ? [`Company: ${values.company || "Not provided"}`, `Service: ${service?.title ?? "Not selected"}`] : []),
+        ...(team === "support" ? [`Product or service: ${values.productOrService}`] : []),
+        ...(team === "hr" ? [`Role of interest: ${values.role}`] : []),
         "",
-        "Message:",
         values.message,
       ].join("\n");
 
-  const emailResult = await sendResendEmail({
-    to: recipient,
-    replyTo: values.email,
-    subject: intent === "booking" ? "New consultation booking request" : `New ${routingLabel} contact request`,
-    text: emailText,
-  });
-  if (emailResult === "sender-not-configured") {
-    return errorState(
-      `The email sender isn't configured, so this request wasn't sent. You can email ${footerContact.email} instead.`,
-      values,
-    );
-  }
-  if (emailResult === "failed") {
-    return errorState(
-      `We couldn't send your ${intent === "booking" ? "booking request" : "message"}. Please try again or email ${footerContact.email}.`,
-      values,
-    );
+  try {
+    const requestHeaders = await headers();
+    await enforceRateLimit(rateLimitKey(`public-contact:${clientIp({ headers: requestHeaders })}`), 5, 15 * 60 * 1000);
+    await savePublicInquiry({
+      submissionToken: values.submissionToken,
+      source: intent === "booking" ? "consultation" : "contact",
+      name: values.name,
+      email: values.email,
+      phone: values.phone || null,
+      subject: subject.slice(0, 191),
+      message,
+      serviceId: service?.id ?? null,
+      additionalNotificationEmail: process.env[teamInboxEnvironment[intent === "booking" ? "sales" : team]]?.trim() || null,
+    });
+  } catch (error) {
+    const rateLimited = error && typeof error === "object" && "status" in error && error.status === 429;
+    if (rateLimited) return errorState("Too many requests. Please wait a few minutes and try again.", values);
+    console.error("Contact form submission could not be saved.", {
+      code: error && typeof error === "object" && "code" in error && typeof error.code === "string" ? error.code.slice(0, 20) : "unknown",
+    });
+    return errorState("We couldn't save your request. Please try again shortly.", values);
   }
 
   return {
     status: "success",
-    message: intent === "booking" ? "Your booking request was sent." : "Your message was sent.",
+    message: intent === "booking" ? "Your consultation request was received." : "Your message was received.",
     fieldErrors: {},
-    values: { ...emptyValues, intent, team },
+    values: { ...emptyValues, submissionToken: randomUUID(), intent, team },
   };
 }

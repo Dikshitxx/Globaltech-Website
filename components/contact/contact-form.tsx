@@ -30,6 +30,7 @@ const initialValues: ContactFormState["values"] = {
   preferredDate: "",
   preferredTime: "",
   message: "",
+  submissionToken: "",
 };
 
 const initialState: ContactFormState = {
@@ -174,17 +175,24 @@ function TextArea({
 export default function ContactForm({
   initialTeam,
   initialItem,
+  initialMessageToken,
+  initialDemoToken,
   initialProducts = [],
   serviceOptions,
   productOptions,
 }: {
   initialTeam: ContactTeamId;
   initialItem: string;
+  initialMessageToken: string;
+  initialDemoToken: string;
   initialProducts?: ProductSlug[];
   serviceOptions: ServiceOption[];
   productOptions: DemoProduct[];
 }) {
-  const [state, formAction, pending] = useActionState(sendContactForm, initialState);
+  const [state, formAction, pending] = useActionState(sendContactForm, {
+    ...initialState,
+    values: { ...initialValues, submissionToken: initialMessageToken },
+  });
   const [intent, setIntent] = useState<ContactIntent | "demo">("message");
   const [clearedErrors, setClearedErrors] = useState<Set<ContactFieldName>>(() => new Set());
   const [clientErrors, setClientErrors] = useState<Partial<Record<ContactFieldName, string>>>({});
@@ -322,7 +330,7 @@ export default function ContactForm({
       </div>
 
       <div hidden={intent !== "demo"}>
-        <RequestDemoForm products={productOptions} selectedProducts={initialProducts} />
+        <RequestDemoForm initialSubmissionToken={initialDemoToken} products={productOptions} selectedProducts={initialProducts} />
       </div>
       <form action={formAction} hidden={intent === "demo"} onSubmit={handleSubmit} noValidate>
           <div
@@ -334,6 +342,7 @@ export default function ContactForm({
           </div>
 
       <input name="intent" type="hidden" value={intent} />
+      <input name="submissionToken" type="hidden" value={state.values.submissionToken || initialMessageToken} />
       {intent === "booking" && <input name="team" type="hidden" value={draft.team} />}
 
       <div className="mb-5">

@@ -123,6 +123,12 @@
   gap: 14px;
 }
 
+.sideColumn {
+  display: grid;
+  min-width: 0;
+  gap: 14px;
+}
+
 .card {
   min-width: 0;
   margin: 0;
@@ -273,6 +279,74 @@
   padding-left: 1px;
 }
 
+.enquiryList {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.enquiryList li {
+  border-top: 1px solid var(--op-line);
+}
+
+.enquiryList li > a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 15px;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 11px 0;
+  color: var(--op-accent);
+  text-decoration: none;
+}
+
+.enquiryList li > a:hover .enquiryCopy strong {
+  color: var(--op-accent-hover);
+}
+
+.enquiryCopy {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.enquiryCopy strong,
+.enquiryCopy span {
+  overflow: hidden;
+  color: var(--op-text);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.enquiryCopy strong {
+  font-weight: 650;
+}
+
+.enquiryCopy span,
+.enquiryList time {
+  color: var(--op-weak);
+  font-size: 11px;
+}
+
+.enquiryList time {
+  white-space: nowrap;
+}
+
+.emptyCompact {
+  margin: 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--op-line);
+  color: var(--op-weak);
+  font-size: 12px;
+}
+
+.emptyCompact a {
+  color: var(--op-accent-text);
+  text-decoration: none;
+}
+
 .sectionHeading {
   display: flex;
   align-items: center;
@@ -389,6 +463,18 @@
 
   .card {
     padding: 14px 12px;
+  }
+
+  .enquiryList li > a {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .enquiryList li > a > svg {
+    display: none;
+  }
+
+  .enquiryList time {
+    grid-column: 1 / -1;
   }
 
   .activityList > li {

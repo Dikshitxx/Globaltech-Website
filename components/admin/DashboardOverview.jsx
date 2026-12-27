@@ -6,6 +6,7 @@ import {
   Building2,
   ClipboardList,
   FileText,
+  Mail,
   Newspaper,
   Package,
   Plus,
@@ -17,6 +18,7 @@ const icons = {
   services: Briefcase,
   clients: Building2,
   drafts: ClipboardList,
+  messages: Mail,
 };
 
 const dateTime = new Intl.DateTimeFormat("en-NP", {
@@ -45,6 +47,8 @@ export default function DashboardOverview({
   updatedContent,
   drafts,
   activity,
+  unreadEnquiryCount,
+  unreadEnquiries,
   canCreateBlog,
   canCreateProduct,
 }) {
@@ -127,22 +131,57 @@ export default function DashboardOverview({
           )}
         </section>
 
-        {drafts.length > 0 && (
-          <section aria-labelledby="dashboard-drafts" className={`ops-card ${styles.card}`}>
-            <CardHeading id="dashboard-drafts" icon={FileText} title="Drafts waiting to publish" detail="Products, services and testimonials" />
-            <ul className={styles.draftList}>
-              {drafts.map((draft) => (
-                <li key={`${draft.type}-${draft.id}`}>
-                  <Link href={draft.href}>
-                    <span className={styles.recordName}>{draft.name}</span>
-                    <span className={styles.recordType}>{draft.type}</span>
-                    <ArrowUpRight size={15} aria-hidden="true" />
-                  </Link>
-                  <time dateTime={draft.updatedAt.toISOString()}>{formatDate(draft.updatedAt)}</time>
-                </li>
-              ))}
-            </ul>
-          </section>
+        {(unreadEnquiryCount !== null || drafts.length > 0) && (
+          <div className={styles.sideColumn}>
+            {unreadEnquiryCount !== null && (
+              <section aria-labelledby="dashboard-enquiries" className={`ops-card ${styles.card}`}>
+                <CardHeading
+                  id="dashboard-enquiries"
+                  icon={Mail}
+                  title="Unread enquiries"
+                  detail={unreadEnquiryCount ? `${unreadEnquiryCount} waiting for review` : "Inbox is clear"}
+                />
+                {unreadEnquiries.length ? (
+                  <ul className={styles.enquiryList}>
+                    {unreadEnquiries.map((enquiry) => (
+                      <li key={enquiry.id}>
+                        <Link href={`/admin/messages/${enquiry.id}`}>
+                          <span className={styles.enquiryCopy}>
+                            <strong>{enquiry.name}</strong>
+                            <span>{enquiry.subject}</span>
+                          </span>
+                          <time dateTime={enquiry.createdAt.toISOString()}>{formatDate(enquiry.createdAt)}</time>
+                          <ArrowUpRight size={15} aria-hidden="true" />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className={styles.emptyCompact}>
+                    No unread messages. <Link href="/admin/messages">View inbox</Link>
+                  </p>
+                )}
+              </section>
+            )}
+
+            {drafts.length > 0 && (
+              <section aria-labelledby="dashboard-drafts" className={`ops-card ${styles.card}`}>
+                <CardHeading id="dashboard-drafts" icon={FileText} title="Drafts waiting to publish" detail="Products, services and testimonials" />
+                <ul className={styles.draftList}>
+                  {drafts.map((draft) => (
+                    <li key={`${draft.type}-${draft.id}`}>
+                      <Link href={draft.href}>
+                        <span className={styles.recordName}>{draft.name}</span>
+                        <span className={styles.recordType}>{draft.type}</span>
+                        <ArrowUpRight size={15} aria-hidden="true" />
+                      </Link>
+                      <time dateTime={draft.updatedAt.toISOString()}>{formatDate(draft.updatedAt)}</time>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </div>
         )}
       </div>
 
