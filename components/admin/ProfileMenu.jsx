@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ChevronDown, KeyRound, LogOut, ShieldPlus, UserCheck, UserPlus, UserRound } from "lucide-react";
 import { request } from "./client";
 import { toast } from "./toast";
@@ -9,6 +10,7 @@ import { useAccess, useCan } from "./AccessContext";
 
 /** Avatar button with a Profile / Logout menu (WAI-ARIA menu button pattern). */
 export default function ProfileMenu({ user }) {
+  const router = useRouter();
   const can = useCan(),
     access = useAccess();
   const [open, setOpen] = useState(false);
@@ -50,7 +52,7 @@ export default function ProfileMenu({ user }) {
     setBusy(true);
     try {
       await request("auth/logout", "POST", {});
-      window.location.assign("/admin/login");
+      router.replace("/admin/login");
     } catch (e) {
       toast.error(e.message);
       setBusy(false);

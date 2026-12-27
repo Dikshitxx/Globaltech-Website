@@ -186,7 +186,11 @@ export default function HomeLayoutManager({ initial, canEdit }) {
                         aria-describedby={err ? `layout-err-${n}` : undefined}
                         onChange={(e) => {
                           update(item.key, { title: e.target.value });
-                          if (err) setErrors(({ [`items.${n}.title`]: _gone, ...rest }) => rest);
+                          if (err) setErrors((current) => {
+                            const next = { ...current };
+                            delete next[`items.${n}.title`];
+                            return next;
+                          });
                         }}
                       />
                       {err && (

@@ -74,7 +74,8 @@ export default function CategorySelect({
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-labelledby={`${id}-label ${id}-value`}
-        aria-invalid={!!error}
+        aria-describedby={error?.length ? `${id}-error` : undefined}
+        data-invalid={error?.length ? "true" : undefined}
         onClick={() => {
           setActive(0);
           setOpen((o) => !o);
@@ -133,7 +134,7 @@ export default function CategorySelect({
           </ul>
         </div>
       )}
-      {error && <small className="ops-error">{error.join(" · ")}</small>}
+      {error && <small className="ops-error" id={`${id}-error`}>{error.join(" · ")}</small>}
     </div>
   );
 }

@@ -53,10 +53,10 @@
 .metricStatic {
   display: flex;
   min-width: 0;
-  min-height: 100px;
+  min-height: 76px;
   align-items: center;
-  gap: 14px;
-  padding: 18px;
+  gap: 11px;
+  padding: 12px;
   border: 1px solid var(--op-line);
   border-radius: 8px;
   background: var(--op-card);
@@ -67,8 +67,8 @@
 
 .metric:hover {
   transform: translateY(-1px);
-  border-color: #a9c9ef;
-  box-shadow: 0 8px 22px rgba(15, 39, 70, 0.06);
+  border-color: var(--op-active-line);
+  box-shadow: 0 8px 22px var(--op-shadow);
 }
 
 .metricIcon,
@@ -80,8 +80,8 @@
 }
 
 .metricIcon {
-  width: 44px;
-  height: 44px;
+  width: 36px;
+  height: 36px;
   border: 1px solid var(--op-active-line);
   border-radius: 10px;
   background: var(--op-active-bg);
@@ -104,7 +104,7 @@
 
 .metricCopy strong {
   color: var(--op-heading);
-  font-size: 25px;
+  font-size: 20px;
   font-weight: 720;
   letter-spacing: -0.04em;
   line-height: 1.15;
@@ -167,13 +167,19 @@
   list-style: none;
 }
 
-.activityList li {
+.activityList > li {
   display: grid;
   grid-template-columns: 9px minmax(0, 1fr) auto;
   align-items: start;
   gap: 10px;
   padding: 11px 0;
   border-top: 1px solid var(--op-line);
+}
+
+.activityBody {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
 }
 
 .activityMark {
@@ -193,6 +199,41 @@
   font-size: 12px;
   font-weight: 600;
   line-height: 1.5;
+}
+
+.activityActor {
+  color: var(--op-weak);
+  font-size: 11px;
+}
+
+.activityDetails {
+  margin-top: 5px;
+  color: var(--op-weak);
+  font-size: 11px;
+}
+
+.activityDetails summary {
+  width: fit-content;
+  color: var(--op-accent-text);
+  cursor: pointer;
+}
+
+.activityDetails ul {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding-left: 16px;
+}
+
+.activityDetails li {
+  display: list-item;
+  padding: 0;
+  border: 0;
+}
+
+.activityDetails time {
+  display: block;
+  white-space: normal;
 }
 
 .activityList time,
@@ -292,15 +333,15 @@
 }
 
 .statusLive {
-  border-color: #b8e2c8;
-  background: #e9f8ef;
-  color: #187143;
+  border-color: var(--op-ok-line);
+  background: var(--op-ok-bg);
+  color: var(--op-ok-text);
 }
 
 .statusDraft {
-  border-color: #f0d7ad;
-  background: #fff6e8;
-  color: #865215;
+  border-color: var(--op-warn-line);
+  background: var(--op-warn-bg);
+  color: var(--op-warn);
 }
 
 .empty {
@@ -328,18 +369,18 @@
   }
 
   .metric {
-    min-height: 84px;
-    gap: 9px;
-    padding: 11px;
+    min-height: 68px;
+    gap: 8px;
+    padding: 10px;
   }
 
   .metricIcon {
-    width: 35px;
-    height: 35px;
+    width: 32px;
+    height: 32px;
   }
 
   .metricCopy strong {
-    font-size: 21px;
+    font-size: 18px;
   }
 
   .metricArrow {
@@ -350,7 +391,7 @@
     padding: 14px 12px;
   }
 
-  .activityList li {
+  .activityList > li {
     grid-template-columns: 9px minmax(0, 1fr);
   }
 

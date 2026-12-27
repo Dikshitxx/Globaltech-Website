@@ -144,7 +144,15 @@ export default function ServiceCategories({ initial, canManage }) {
         </div>
       )}
 
-      {initial.length ? (
+      <section className="ops-card">
+        <div className="ops-cardhead">
+          <div>
+            <p className="ops-label">Records / service taxonomy</p>
+            <h2>Service categories</h2>
+          </div>
+          <span className="ops-count">{initial.length.toLocaleString("en")} categories</span>
+        </div>
+        {initial.length ? (
         <div className="ops-scroll" tabIndex={0} role="region" aria-label="Service categories">
           <table>
             <thead><tr><th>#</th><th>Category</th><th>Services</th><th>Actions</th></tr></thead>
@@ -154,7 +162,7 @@ export default function ServiceCategories({ initial, canManage }) {
                   <td data-label="#">{index + 1}</td>
                   <td data-label="Category"><span className="ops-content-title">{category.name}<small>/{category.slug}</small></span></td>
                   <td data-label="Services">{category._count.services}</td>
-                  <td>
+                  <td data-label="Actions">
                     {confirmId === category.id ? (
                       <span className="ops-row-confirm" role="group" aria-label={`Confirm deleting ${category.name}`}>
                         <button type="button" className="ops-btn ops-danger" disabled={Boolean(busy)} onClick={() => remove(category)}>{busy === `delete-${category.id}` ? "Deleting…" : "Delete"}</button>
@@ -176,7 +184,8 @@ export default function ServiceCategories({ initial, canManage }) {
             </tbody>
           </table>
         </div>
-      ) : <p className="ops-empty">No service categories yet.</p>}
+        ) : <p className="ops-empty">No service categories yet. Create a category to organize services.</p>}
+      </section>
     </>
   );
 }

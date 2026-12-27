@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 import { pageGate } from "@/lib/admin/access";
 import { can } from "@/lib/admin/permissions";
 import { listAdminServices } from "@/lib/admin/service-content";
@@ -30,41 +30,54 @@ export default async function ServicesAdmin({ searchParams }) {
           {canCreate && <Link className="ops-btn ops-primary" href="/admin/services/new"><Plus size={15} aria-hidden /> New service</Link>}
         </span>
       </Heading>
-      <form className="ops-toolbar" method="get">
-        <label>Search<input type="search" name="q" defaultValue={q} placeholder="Service name or slug" /></label>
+      <form className="ops-filters" method="get">
+        <label className="ops-search">
+          Search
+          <div><Search size={16} aria-hidden /><input type="search" name="q" maxLength={120} defaultValue={q} placeholder="Service name or slug" /></div>
+        </label>
         <label>Status<select name="status" defaultValue={status}><option value="all">All services</option><option value="published">Published</option><option value="draft">Draft</option></select></label>
-        <button className="ops-btn" type="submit">Filter</button>
+        <button className="ops-btn ops-primary" type="submit">Apply</button>
+        {(q || status !== "all") && <Link className="ops-link" href="/admin/services">Reset</Link>}
       </form>
-      {services.length ? (
-        <div className="ops-scroll" tabIndex={0} role="region" aria-label="Services">
-          <table>
-            <thead><tr><th>#</th><th>Service</th><th>Category</th><th>Status</th><th>Featured</th><th>Action</th></tr></thead>
-            <tbody>
-              {services.map((service, index) => (
-                <tr key={service.id}>
-                  <td data-label="#">{index + 1}</td>
-                  <td data-label="Service"><span className="ops-content-title">{service.title}<small>/{service.slug}</small></span></td>
-                  <td data-label="Category">{service.category.name}</td>
-                  <td data-label="Status"><Badge value={service.published ? "LIVE" : "DRAFT"} label={service.published ? "Published" : "Draft"} /></td>
-                  <td data-label="Featured">{service.featured ? "Yes" : "No"}</td>
-                  <td>
-                    <RowActions
-                      endpoint={`admin/services/${service.id}`}
-                      name={service.title}
-                      published={service.published}
-                      canPublish={canPublish}
-                      canMove={canEdit}
-                      move={{ up: index > 0, down: index < services.length - 1 }}
-                      editHref={canEdit ? `/admin/services/${service.id}` : undefined}
-                      canDelete={canDelete}
-                    />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      <section className="ops-card">
+        <div className="ops-cardhead">
+          <div>
+            <p className="ops-label">Records / website content</p>
+            <h2>Services</h2>
+          </div>
+          <span className="ops-count">{services.length.toLocaleString("en")} services</span>
         </div>
-      ) : <p className="ops-empty">No services match this filter.</p>}
+        {services.length ? (
+          <div className="ops-scroll" tabIndex={0} role="region" aria-label="Services">
+            <table>
+              <thead><tr><th>#</th><th>Service</th><th>Category</th><th>Status</th><th>Featured</th><th>Actions</th></tr></thead>
+              <tbody>
+                {services.map((service, index) => (
+                  <tr key={service.id}>
+                    <td data-label="#">{index + 1}</td>
+                    <td data-label="Service"><span className="ops-content-title">{service.title}<small>/{service.slug}</small></span></td>
+                    <td data-label="Category">{service.category.name}</td>
+                    <td data-label="Status"><Badge value={service.published ? "LIVE" : "DRAFT"} label={service.published ? "Published" : "Draft"} /></td>
+                    <td data-label="Featured">{service.featured ? "Yes" : "No"}</td>
+                    <td data-label="Actions">
+                      <RowActions
+                        endpoint={`admin/services/${service.id}`}
+                        name={service.title}
+                        published={service.published}
+                        canPublish={canPublish}
+                        canMove={canEdit}
+                        move={{ up: index > 0, down: index < services.length - 1 }}
+                        editHref={canEdit ? `/admin/services/${service.id}` : undefined}
+                        canDelete={canDelete}
+                      />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : <p className="ops-empty">No services match this filter. Try another search or status.</p>}
+      </section>
     </>
   );
 }

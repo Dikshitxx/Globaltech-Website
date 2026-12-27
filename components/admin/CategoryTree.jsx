@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import { useCan } from "./AccessContext";
 import { useRouter } from "next/navigation";
 import { ChevronDown, FolderTree, ImageOff, Pencil, Search, Trash2 } from "lucide-react";
@@ -10,29 +10,54 @@ import { date } from "@/lib/admin/directory";
 import { Badge } from "./Panel";
 
 const KEY = "glitch:ops:collapsed-categories";
+const CHANGE_EVENT = "glitch:ops:collapsed-categories-change";
 const safeUrl = (u) => typeof u === "string" && /^\/(?![\\/])[^\\\s]*$/.test(u);
+
+function subscribeCollapsed(listener) {
+  window.addEventListener("storage", listener);
+  window.addEventListener(CHANGE_EVENT, listener);
+  return () => {
+    window.removeEventListener("storage", listener);
+    window.removeEventListener(CHANGE_EVENT, listener);
+  };
+}
+
+function getCollapsedSnapshot() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || "[]");
+    return JSON.stringify(Array.isArray(saved) ? [...new Set(saved.filter(Number.isInteger))] : []);
+  } catch {
+    return "[]";
+  }
+}
+
+const getServerCollapsedSnapshot = () => "[]";
 
 /** Expandable category hierarchy; rows arrive depth-first with depth and child counts. */
 export default function CategoryTree({ rows }) {
   const can = useCan();
   const router = useRouter();
-  const [collapsed, setCollapsed] = useState(() => new Set()),
-    [q, setQ] = useState(""),
+  const collapsedSnapshot = useSyncExternalStore(
+    subscribeCollapsed,
+    getCollapsedSnapshot,
+    getServerCollapsedSnapshot,
+  );
+  const [collapsedFallback, setCollapsedFallback] = useState(null);
+  const effectiveCollapsedSnapshot = collapsedFallback ?? collapsedSnapshot;
+  const collapsed = useMemo(() => new Set(JSON.parse(effectiveCollapsedSnapshot)), [effectiveCollapsedSnapshot]);
+  const [q, setQ] = useState(""),
     [confirm, setConfirm] = useState(null),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
-  // Restore the operator's open/closed branches after a refresh or an edit.
-  useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(KEY) || "[]");
-      if (Array.isArray(saved)) setCollapsed(new Set(saved.filter(Number.isInteger)));
-    } catch {}
-  }, []);
   function persist(next) {
-    setCollapsed(next);
+    const snapshot = JSON.stringify([...next]);
     try {
-      localStorage.setItem(KEY, JSON.stringify([...next]));
-    } catch {}
+      localStorage.setItem(KEY, snapshot);
+      setCollapsedFallback(null);
+    } catch {
+      setCollapsedFallback(snapshot);
+    }
+    window.dispatchEvent(new Event(CHANGE_EVENT));
   }
   const byId = useMemo(() => new Map(rows.map((r) => [r.id, r])), [rows]);
   const chain = useCallback(

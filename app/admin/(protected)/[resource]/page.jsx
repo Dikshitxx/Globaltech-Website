@@ -95,7 +95,7 @@ export default async function ResourcePage({ params, searchParams }) {
     const rows = JSON.parse(JSON.stringify(await categoryRows()));
     return (
       <>
-        <Heading eyebrow={`Operations / ${def.group}`} title={def.name} description={def.intro}>
+        <Heading eyebrow="Website management / products" title={def.name} description={def.intro}>
           {creatable && (
             <Action primary href="/admin/categories/new">
               New category

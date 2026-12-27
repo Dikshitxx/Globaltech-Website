@@ -19,7 +19,11 @@ function useContentForm(initial) {
   const [busy, setBusy] = useState("");
   const set = (key, value) => {
     setForm((f) => ({ ...f, [key]: value }));
-    if (errors[key]) setErrors(({ [key]: _gone, ...rest }) => rest);
+    if (errors[key]) setErrors((current) => {
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
   };
   const err = (key) => errors[key];
   const bind = (key, extra = {}) => ({

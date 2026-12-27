@@ -101,7 +101,23 @@ export default function DashboardOverview({
               {activity.map((item) => (
                 <li key={item.id}>
                   <span className={styles.activityMark} aria-hidden="true" />
-                  <span className={styles.activityText}>{item.summary}</span>
+                  <div className={styles.activityBody}>
+                    <span className={styles.activityText}>{item.summary}</span>
+                    <span className={styles.activityActor}>By {item.actorName}</span>
+                    {item.entries.length > 1 && (
+                      <details className={styles.activityDetails}>
+                        <summary>Show {item.entries.length} recorded changes</summary>
+                        <ul>
+                          {item.entries.map((entry) => (
+                            <li key={entry.id}>
+                              <span>{entry.summary}</span>
+                              <time dateTime={entry.createdAt.toISOString()}>{formatDate(entry.createdAt)}</time>
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    )}
+                  </div>
                   <time dateTime={item.createdAt.toISOString()}>{formatDate(item.createdAt)}</time>
                 </li>
               ))}
@@ -111,9 +127,9 @@ export default function DashboardOverview({
           )}
         </section>
 
-        <section aria-labelledby="dashboard-drafts" className={`ops-card ${styles.card}`}>
-          <CardHeading id="dashboard-drafts" icon={FileText} title="Drafts waiting to publish" detail="Products, services and testimonials" />
-          {drafts.length ? (
+        {drafts.length > 0 && (
+          <section aria-labelledby="dashboard-drafts" className={`ops-card ${styles.card}`}>
+            <CardHeading id="dashboard-drafts" icon={FileText} title="Drafts waiting to publish" detail="Products, services and testimonials" />
             <ul className={styles.draftList}>
               {drafts.map((draft) => (
                 <li key={`${draft.type}-${draft.id}`}>
@@ -126,10 +142,8 @@ export default function DashboardOverview({
                 </li>
               ))}
             </ul>
-          ) : (
-            <p className={styles.empty}>There are no drafts waiting to publish.</p>
-          )}
-        </section>
+          </section>
+        )}
       </div>
 
       <section aria-labelledby="dashboard-updated" className={`ops-card ${styles.card}`}>

@@ -27,11 +27,21 @@ export default function RoleForm({ role, groups, selfService, canEditDetails, ca
   const locked = !canEditPermissions || ownRole;
 
   const prereqs = (k, out = new Set()) => {
-    for (const r of byKey.get(k)?.requires || []) if (!out.has(r)) out.add(r), prereqs(r, out);
+    for (const r of byKey.get(k)?.requires || []) {
+      if (!out.has(r)) {
+        out.add(r);
+        prereqs(r, out);
+      }
+    }
     return out;
   };
   const dependents = (k, out = new Set()) => {
-    for (const p of all) if (p.requires.includes(k) && !out.has(p.key)) out.add(p.key), dependents(p.key, out);
+    for (const p of all) {
+      if (p.requires.includes(k) && !out.has(p.key)) {
+        out.add(p.key);
+        dependents(p.key, out);
+      }
+    }
     return out;
   };
   const label = (k) => byKey.get(k)?.label || k;
@@ -41,9 +51,16 @@ export default function RoleForm({ role, groups, selfService, canEditDetails, ca
       changed = [];
     for (const k of list) {
       if (on) {
-        for (const r of [k, ...prereqs(k)]) if (!next.has(r) && grantable(r)) next.add(r), r !== k && changed.push(r);
+        for (const r of [k, ...prereqs(k)]) {
+          if (!next.has(r) && grantable(r)) {
+            next.add(r);
+            if (r !== k) changed.push(r);
+          }
+        }
       } else {
-        for (const d of [k, ...dependents(k)]) if (next.delete(d) && d !== k && !list.includes(d)) changed.push(d);
+        for (const d of [k, ...dependents(k)]) {
+          if (next.delete(d) && d !== k && !list.includes(d)) changed.push(d);
+        }
       }
     }
     setKeys(next);

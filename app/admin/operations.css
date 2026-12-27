@@ -1051,7 +1051,7 @@
   cursor: pointer;
   font-weight: 400;
 }
-.ops-tree-select-button[aria-invalid="true"] {
+.ops-tree-select-button[data-invalid="true"] {
   border-color: var(--op-invalid-alt);
 }
 .ops-tree-select-button span[data-empty="true"] {
@@ -3792,16 +3792,22 @@ td a + .ops-btn {
   display: grid;
   place-items: center;
   padding: 24px;
-  background: #10131b;
-  color: #f5f6fa;
+  background: var(--op-bg);
+  color: var(--op-text);
 }
 .ops-login-card {
+  position: relative;
   width: min(100%, 440px);
   padding: 36px;
-  border: 1px solid #343a48;
-  border-radius: 14px;
-  background: #191e29;
-  box-shadow: 0 24px 80px #0005;
+  border: 1px solid var(--op-line);
+  border-radius: 8px;
+  background: var(--op-card);
+  box-shadow: 0 24px 80px var(--op-shadow);
+}
+.ops-login-theme {
+  position: absolute;
+  top: 12px;
+  right: 12px;
 }
 .ops-login-card > img {
   display: block;
@@ -3816,7 +3822,7 @@ td a + .ops-btn {
 }
 .ops-login-copy {
   margin: 0 0 24px;
-  color: #aeb5c4;
+  color: var(--op-weak);
 }
 .ops-login-form {
   display: grid;
@@ -3826,15 +3832,16 @@ td a + .ops-btn {
   display: grid;
   gap: 7px;
   font-size: 0.9rem;
+  color: var(--op-label-text);
 }
 .ops-login-form input {
   width: 100%;
   min-height: 44px;
   padding: 9px 12px;
-  border: 1px solid #495162;
-  border-radius: 7px;
-  background: #10131b;
-  color: inherit;
+  border: 1px solid var(--op-input-line);
+  border-radius: 4px;
+  background: var(--op-input-bg);
+  color: var(--op-input-text);
 }
 .ops-login-form .ops-btn {
   min-height: 44px;
@@ -3842,7 +3849,7 @@ td a + .ops-btn {
 }
 .ops-login-error {
   margin: 0;
-  color: #ff9a9a;
+  color: var(--op-error);
 }
 @media (max-width: 480px) {
   .ops-login-card {
