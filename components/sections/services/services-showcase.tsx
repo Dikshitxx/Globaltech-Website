@@ -7,12 +7,12 @@ import { useRef, useState } from "react";
 type ShowcaseService = {
   slug: string;
   title: string;
-  category: string;
-  description: string;
-  chips: string[];
-  image: string;
-  imageAlt: string;
-  href: string;
+  category?: string | null;
+  description?: string | null;
+  chips?: string[] | null;
+  image?: string | null;
+  imageAlt?: string | null;
+  href?: string | null;
 };
 
 export default function ServicesShowcase({ services }: { services: ShowcaseService[] }) {
@@ -78,23 +78,40 @@ export default function ServicesShowcase({ services }: { services: ShowcaseServi
     tabRefs.current[nextIndex]?.focus();
   };
 
-  if (!activeService) return null;
+  if (!activeService) {
+    return (
+      <p
+        className="m-0 rounded-2xl border border-[#E1E8EF] bg-[#F8FBFF] px-5 py-6 text-sm leading-6 text-[#64748B]"
+        role="status"
+      >
+        No services are currently available.
+      </p>
+    );
+  }
+
+  const activeCategory = activeService.category?.trim();
+  const activeDescription = activeService.description?.trim();
+  const activeHref = activeService.href?.trim() || `/services/${activeService.slug}`;
+  const activeChips = Array.isArray(activeService.chips)
+    ? activeService.chips.filter((chip) => chip.trim())
+    : [];
 
   return (
     <div className="grid min-w-0 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:gap-8">
       <div
         aria-label="Choose a service"
-        className="order-2 grid min-w-0 grid-cols-1 sm:grid-cols-2 lg:order-1 lg:flex lg:min-h-[480px] lg:flex-col"
+        className="order-2 grid min-w-0 grid-cols-1 sm:grid-cols-2 lg:order-1 lg:max-h-[calc(100svh_-_14rem)] lg:grid-cols-1 lg:overflow-x-hidden lg:overflow-y-auto lg:overscroll-contain lg:pr-2"
         role="tablist"
       >
         {services.map((service, index) => {
           const isActive = index === selectedIndex;
+          const category = service.category?.trim();
 
           return (
             <button
               aria-controls="service-preview"
               aria-selected={isActive}
-              className={`group relative flex min-h-[68px] min-w-0 items-center justify-between gap-3 border-b border-[#E1E8EF] px-4 py-3 text-left outline-none transition-[color,transform] duration-200 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#087BEE] motion-reduce:transition-none lg:flex-1 lg:px-5 ${
+              className={`group relative flex min-w-0 items-start justify-between gap-3 border-b border-[#E1E8EF] px-4 py-4 text-left outline-none transition-[color,transform] duration-200 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#087BEE] motion-reduce:transition-none lg:px-5 ${
                 isActive
                   ? "translate-x-1 text-[#111827]"
                   : "text-[#64748B] hover:text-[#111827]"
@@ -114,20 +131,22 @@ export default function ServicesShowcase({ services }: { services: ShowcaseServi
             >
               <span
                 aria-hidden="true"
-                className={`absolute bottom-3 left-0 top-3 w-[3px] rounded-full bg-[#1685E8] transition-opacity duration-200 motion-reduce:transition-none ${
+                className={`absolute bottom-4 left-0 top-4 w-[3px] rounded-full bg-[#1685E8] transition-opacity duration-200 motion-reduce:transition-none ${
                   isActive ? "opacity-100" : "opacity-0"
                 }`}
               />
-              <span className="min-w-0 text-xl font-semibold leading-tight tracking-[-0.035em] sm:text-[21px] lg:text-[25px] xl:text-[30px]">
+              <span className="min-w-0 text-xl font-semibold leading-tight tracking-[-0.035em] [overflow-wrap:anywhere] sm:text-[21px] lg:text-[25px] xl:text-[30px]">
                 {service.title}
               </span>
-              <span
-                className={`shrink-0 rounded-full bg-[#D6EAFC] px-3 py-1.5 text-[11px] font-semibold leading-tight text-[#1685E8] transition-opacity duration-200 motion-reduce:transition-none ${
-                  isActive ? "opacity-100" : "opacity-0"
-                }`}
-              >
-                {service.category}
-              </span>
+              {category && (
+                <span
+                  className={`mt-0.5 max-w-[42%] shrink-0 whitespace-normal break-words rounded-full bg-[#D6EAFC] px-3 py-1.5 text-right text-[11px] font-semibold leading-tight text-[#1685E8] transition-opacity duration-200 motion-reduce:transition-none ${
+                    isActive ? "opacity-100" : "opacity-0"
+                  }`}
+                >
+                  {category}
+                </span>
+              )}
             </button>
           );
         })}
@@ -135,13 +154,15 @@ export default function ServicesShowcase({ services }: { services: ShowcaseServi
 
       <div
         aria-labelledby={activeTabId}
-        className="group relative order-1 h-[380px] min-w-0 scroll-mt-24 overflow-hidden rounded-[30px] border border-[#E1E8EF] bg-[#EEF5FF] shadow-[0_8px_30px_rgba(17,24,39,0.06)] sm:h-[440px] lg:order-2 lg:h-full lg:min-h-[480px]"
+        className="group relative order-1 min-h-[380px] min-w-0 scroll-mt-24 overflow-hidden rounded-[30px] border border-[#E1E8EF] bg-[#EEF5FF] shadow-[0_8px_30px_rgba(17,24,39,0.06)] sm:min-h-[440px] lg:order-2 lg:min-h-[520px]"
         id="service-preview"
         ref={previewRef}
         role="tabpanel"
       >
         {services.map((service, index) => {
           const isActive = index === selectedIndex;
+          const image = service.image?.trim();
+          const imageAlt = service.imageAlt?.trim() || service.title;
 
           return (
             <div
@@ -151,23 +172,25 @@ export default function ServicesShowcase({ services }: { services: ShowcaseServi
               }`}
               key={service.slug}
             >
-              <Image
-                alt={service.imageAlt}
-                className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02] motion-reduce:transition-none"
-                fetchPriority={index === 0 ? "high" : "auto"}
-                height={1500}
-                loading={index === 0 ? "eager" : "lazy"}
-                sizes="(min-width: 1024px) 56vw, (min-width: 640px) 92vw, calc(100vw - 40px)"
-                src={service.image}
-                width={1200}
-              />
+              {image && (
+                <Image
+                  alt={imageAlt}
+                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02] motion-reduce:transition-none"
+                  fetchPriority={index === 0 ? "high" : "auto"}
+                  height={1500}
+                  loading={index === 0 ? "eager" : "lazy"}
+                  sizes="(min-width: 1024px) 56vw, (min-width: 640px) 92vw, calc(100vw - 40px)"
+                  src={image}
+                  width={1200}
+                />
+              )}
             </div>
           );
         })}
 
         <div
           aria-live="polite"
-          className={`absolute inset-x-4 bottom-4 flex h-[270px] flex-col rounded-[22px] border border-white/75 bg-white/88 p-4 shadow-[0_8px_30px_rgba(17,24,39,0.10)] backdrop-blur-xl transition-[opacity,transform] duration-300 ease-out sm:inset-x-5 sm:bottom-5 sm:h-[250px] sm:p-5 motion-reduce:transition-none ${
+          className={`absolute inset-x-4 bottom-4 flex max-h-[calc(100%_-_2rem)] flex-col overflow-y-auto rounded-[22px] border border-white/75 bg-white/88 p-4 shadow-[0_8px_30px_rgba(17,24,39,0.10)] backdrop-blur-xl transition-[opacity,transform] duration-300 ease-out sm:inset-x-5 sm:bottom-5 sm:p-5 motion-reduce:transition-none ${
             contentVisible
               ? "translate-y-0 opacity-100"
               : "translate-y-1 opacity-0"
@@ -175,33 +198,39 @@ export default function ServicesShowcase({ services }: { services: ShowcaseServi
           key={activeService.slug}
         >
           <div>
-            <span className="inline-flex rounded-full bg-[#D6EAFC] px-3 py-1 text-xs font-semibold text-[#1685E8]">
-              {activeService.category}
-            </span>
+            {activeCategory && (
+              <span className="inline-flex rounded-full bg-[#D6EAFC] px-3 py-1 text-xs font-semibold text-[#1685E8]">
+                {activeCategory}
+              </span>
+            )}
             <h2 className="mb-1.5 mt-2 text-xl font-semibold leading-tight tracking-[-0.03em] text-[#111827] sm:text-2xl">
               {activeService.title}
             </h2>
-            <p className="m-0 line-clamp-2 text-sm leading-5 text-[#64748B] sm:text-base sm:leading-6">
-              {activeService.description}
-            </p>
-            <ul
-              aria-label={`${activeService.title} features`}
-              className="mt-3 flex flex-wrap gap-2 p-0"
-            >
-              {activeService.chips.map((chip) => (
-                <li
-                  className="list-none rounded-full border border-[#E1E8EF] bg-white/75 px-2.5 py-1 text-xs font-medium text-[#64748B]"
-                  key={chip}
-                >
-                  {chip}
-                </li>
-              ))}
-            </ul>
+            {activeDescription && (
+              <p className="m-0 text-sm leading-5 text-[#64748B] sm:text-base sm:leading-6">
+                {activeDescription}
+              </p>
+            )}
+            {activeChips.length > 0 && (
+              <ul
+                aria-label={`${activeService.title} features`}
+                className="mt-3 flex flex-wrap gap-2 p-0"
+              >
+                {activeChips.map((chip) => (
+                  <li
+                    className="list-none rounded-full border border-[#E1E8EF] bg-white/75 px-2.5 py-1 text-xs font-medium text-[#64748B]"
+                    key={`${activeService.slug}-${chip}`}
+                  >
+                    {chip}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
 
           <Link
             className="mt-auto inline-flex min-h-11 w-fit items-center gap-2 rounded-full bg-[#087BEE] px-4 text-sm font-semibold text-white no-underline transition-[background-color,transform] duration-150 hover:-translate-y-px hover:bg-[#0564C7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087BEE] lg:min-h-10"
-            href={activeService.href}
+            href={activeHref}
             prefetch={false}
           >
             Learn more

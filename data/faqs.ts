@@ -104,7 +104,7 @@ export const faqItems: FaqItem[] = [
     category: "Pricing",
     question: "What should I include when asking about a project?",
     answer:
-      "The website does not specify a formal quote process. You can use Contact Us to describe the service or project you have in mind and share any requirements you already know.",
+      "Use Contact Us to describe the service or project you have in mind and share any requirements you already know.",
     featured: false,
   },
   {
@@ -120,7 +120,7 @@ export const faqItems: FaqItem[] = [
     category: "General",
     question: "How do I get started with GlobalTech?",
     answer:
-      "Use the Contact Us link to share what you are looking for. The website does not specify a formal intake process, so include any project or service requirements you already know.",
+      "Use the Contact Us link to share what you are looking for, along with any project or service requirements you already know.",
     featured: true,
   },
 ];

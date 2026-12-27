@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { Handshake, HeartHandshake, ShieldCheck } from "lucide-react";
 import Footer from "@/components/layout/footer";
+import TechnologyPartners from "@/components/sections/technology-partners";
+import { getActiveTechnologyPartners } from "@/lib/technology-partners";
 
 export const metadata: Metadata = {
   title: "About GlobalTech Nepal | Company Overview",
@@ -11,26 +14,25 @@ export const metadata: Metadata = {
 
 const companyStrengths = [
   {
-    number: "01",
-    title: "Solutions shaped around customers",
-    description:
-      "GlobalTech describes its service approach as responsive to customer needs, with solutions designed to support each organisation's goals.",
+    icon: HeartHandshake,
+    title: "Customer First",
+    description: "Customer satisfaction is our first priority in every engagement.",
   },
   {
-    number: "02",
-    title: "A connected technology group",
-    description:
-      "Business development, ERP, software, systems, networking and cloud computing come together across the company's work.",
+    icon: Handshake,
+    title: "Global Partnerships",
+    description: "We work with leading IT companies and cloud service providers.",
   },
   {
-    number: "03",
-    title: "Cloud with recovery in mind",
-    description:
-      "Cloud services are supported by a secured data centre and protected disaster recovery, according to GlobalTech.",
+    icon: ShieldCheck,
+    title: "Quality Cloud Services",
+    description: "Cloud services come from a secured data centre with protected disaster recovery.",
   },
 ];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const partners = await getActiveTechnologyPartners();
+
   return (
     <>
       <main className="min-w-0 flex-1">
@@ -55,7 +57,7 @@ export default function AboutPage() {
                 Technology partners for organisations that want to grow.
               </h1>
               <p className="mb-0 mt-6 max-w-[590px] text-base leading-7 text-[#52647D] sm:text-lg sm:leading-8">
-                GlobalTech brings cloud services, business software and consulting together to help organisations improve the way they work. Its story began with cloud-based accounting and a wider goal: make software, systems, networking and cloud computing work as one.
+                GlobalTech is a group of companies founded by experienced professionals in business development, ERP, software development, systems and networking. The company brings software, systems, networking and cloud computing together to support business growth.
               </p>
             </div>
 
@@ -88,13 +90,13 @@ export default function AboutPage() {
           </div>
         </section>
 
-        <section aria-label="GlobalTech in numbers" className="border-y border-[#DCE9F7] bg-white/75">
+        <section aria-label="GlobalTech capabilities" className="border-y border-[#DCE9F7] bg-white/75">
           <div className="mx-auto grid max-w-[1240px] grid-cols-2 gap-y-7 px-5 py-8 sm:px-8 sm:py-10 lg:grid-cols-4 lg:px-10">
             {[
-              ["15+", "years of experience"],
-              ["11", "products"],
-              ["85", "clients"],
-              ["9", "services"],
+              ["OMS", "Organization Management Software"],
+              ["ERP", "Customized business systems"],
+              ["Cloud", "Hosting and cloud services"],
+              ["Training", "Accounting and IT"],
             ].map(([value, label]) => (
               <div className="lg:border-l lg:border-[#DCE9F7] lg:pl-8 first:lg:border-0 first:lg:pl-0" key={label}>
                 <p className="m-0 text-3xl font-bold tracking-[-0.05em] text-[#111827] sm:text-4xl">
@@ -141,55 +143,53 @@ export default function AboutPage() {
           </div>
         </section>
 
-        <section aria-labelledby="approach-heading" className="relative isolate overflow-hidden bg-[#0F2746] text-white">
-          <div aria-hidden="true" className="pointer-events-none absolute -right-28 -top-40 h-[30rem] w-[30rem] rounded-full border border-white/10" />
-          <div className="relative mx-auto max-w-[1240px] px-5 py-16 sm:px-8 sm:py-20 lg:px-10 lg:py-24">
-            <div className="max-w-[760px]">
-              <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-[#8EDBFF]">02 · How we work</p>
-              <h2 className="m-0 text-[clamp(2.2rem,4.5vw,4rem)] font-bold leading-[1.02] tracking-[-0.055em]" id="approach-heading">
-                Start with the business need. Then connect the right technology.
+        <section aria-labelledby="mission-vision-heading" className="bg-[#F8FBFF]">
+          <div className="mx-auto max-w-[1240px] px-5 py-14 sm:px-8 sm:py-16 lg:px-10 lg:py-20">
+            <div className="mb-8 max-w-[680px] sm:mb-10">
+              <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-[#087BEE]">Our direction</p>
+              <h2 className="m-0 text-[clamp(2rem,4vw,3.4rem)] font-bold leading-[1.02] tracking-[-0.05em] text-[#111827]" id="mission-vision-heading">
+                Mission &amp; Vision
               </h2>
-              <p className="mb-0 mt-5 max-w-[670px] text-base leading-7 text-white/70 sm:text-lg sm:leading-8">
-                GlobalTech brings services and products together with a customer-focused approach. That means looking at the work to be done, choosing practical tools for the need, and keeping reliability and recovery in view as systems grow.
-              </p>
+            </div>
+            <div className="grid gap-4 md:grid-cols-2 md:gap-5">
+              <article className="relative overflow-hidden rounded-2xl border border-[#DCE9F7] bg-white p-6 sm:p-8">
+                <p className="relative m-0 text-xs font-bold uppercase tracking-[0.14em] text-[#087BEE]">Vision</p>
+                <p className="relative mb-0 mt-4 max-w-[540px] text-base leading-7 text-[#52647D] sm:text-lg">
+                  To provide unified IT services and software solutions that best fit each organisation&apos;s growth.
+                </p>
+              </article>
+              <article className="relative overflow-hidden rounded-2xl border border-[#DCE9F7] bg-white p-6 sm:p-8">
+                <p className="relative m-0 text-xs font-bold uppercase tracking-[0.14em] text-[#087BEE]">Mission</p>
+                <p className="relative mb-0 mt-4 max-w-[540px] text-base leading-7 text-[#52647D] sm:text-lg">
+                  By unifying global information technology, we provide unified ERP and organization management systems through cloud computing or on-premises.
+                </p>
+              </article>
             </div>
 
-            <div className="mt-10 grid gap-3 md:grid-cols-3 md:gap-4 lg:mt-14">
-              {companyStrengths.map((strength) => (
-                <article className="rounded-[20px] border border-white/10 bg-white/[0.045] p-5 sm:p-6" key={strength.number}>
-                  <p className="m-0 text-sm font-semibold tracking-[0.1em] text-[#8EDBFF]">{strength.number}</p>
-                  <h3 className="mb-2 mt-5 text-lg font-semibold tracking-[-0.025em] sm:text-xl">{strength.title}</h3>
-                  <p className="m-0 text-sm leading-6 text-white/65 sm:text-[15px]">{strength.description}</p>
-                </article>
-              ))}
+            <div aria-labelledby="strengths-heading" className="mt-12 sm:mt-14">
+              <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-[#087BEE]">Why clients choose us</p>
+              <h2 className="m-0 text-[clamp(2rem,4vw,3.4rem)] font-bold leading-[1.02] tracking-[-0.05em] text-[#111827]" id="strengths-heading">
+                Our Strengths
+              </h2>
+              <div className="mt-6 grid gap-3 md:grid-cols-3 md:gap-4">
+                {companyStrengths.map((strength) => {
+                  const Icon = strength.icon;
+                  return (
+                    <article className="rounded-2xl border border-[#E2E8F0] bg-[#F2F6FC] p-5 sm:p-6" key={strength.title}>
+                      <span className="mb-4 inline-grid h-10 w-10 place-items-center rounded-xl bg-[#087BEE] text-white">
+                        <Icon aria-hidden="true" className="h-5 w-5" strokeWidth={1.8} />
+                      </span>
+                      <h3 className="mb-2 mt-0 text-lg font-semibold tracking-[-0.025em] text-[#111827] sm:text-xl">{strength.title}</h3>
+                      <p className="m-0 text-sm leading-6 text-[#52647D] sm:text-[15px]">{strength.description}</p>
+                    </article>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </section>
 
-        <section aria-labelledby="mission-vision-heading" className="mx-auto max-w-[1240px] px-5 py-16 sm:px-8 sm:py-20 lg:px-10 lg:py-24">
-          <div className="mb-8 max-w-[680px] sm:mb-10">
-            <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-[#087BEE]">03 · Our direction</p>
-            <h2 className="m-0 text-[clamp(2rem,4vw,3.4rem)] font-bold leading-[1.02] tracking-[-0.05em] text-[#111827]" id="mission-vision-heading">
-              A clear purpose for the work ahead.
-            </h2>
-          </div>
-          <div className="grid gap-4 md:grid-cols-2 md:gap-5">
-            <article className="relative overflow-hidden rounded-[24px] border border-[#DCE9F7] bg-white/80 p-6 shadow-[0_14px_42px_rgba(15,39,70,0.05)] sm:p-8">
-              <span aria-hidden="true" className="absolute -right-8 -top-10 h-36 w-36 rounded-full border border-[#1685E8]/15" />
-              <p className="relative m-0 text-xs font-bold uppercase tracking-[0.14em] text-[#087BEE]">Our mission</p>
-              <p className="relative mb-0 mt-4 max-w-[540px] text-xl font-semibold leading-8 tracking-[-0.03em] text-[#111827] sm:text-2xl sm:leading-9">
-                Bring software, systems, networking and cloud together in practical solutions shaped to each customer&apos;s needs.
-              </p>
-            </article>
-            <article className="relative overflow-hidden rounded-[24px] border border-[#CFE3FA] bg-[#EAF3FF] p-6 sm:p-8">
-              <span aria-hidden="true" className="absolute -bottom-14 -right-10 h-44 w-44 rounded-full border border-[#1685E8]/15" />
-              <p className="relative m-0 text-xs font-bold uppercase tracking-[0.14em] text-[#087BEE]">Our vision</p>
-              <p className="relative mb-0 mt-4 max-w-[540px] text-xl font-semibold leading-8 tracking-[-0.03em] text-[#111827] sm:text-2xl sm:leading-9">
-                Help organisations grow with confidence through accessible cloud technology and business systems that work in sync.
-              </p>
-            </article>
-          </div>
-        </section>
+        <TechnologyPartners partners={partners} title="Our Partnership" />
 
         <section aria-labelledby="meet-team-heading" className="px-5 pb-16 sm:px-8 sm:pb-20 lg:px-10 lg:pb-24">
           <div className="relative mx-auto grid max-w-[1240px] overflow-hidden rounded-[28px] bg-[#EAF3FF] lg:min-h-[330px] lg:grid-cols-[1fr_0.9fr]">

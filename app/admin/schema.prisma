@@ -34,6 +34,19 @@ model Client {
   @@index([position, id])
 }
 
+model TechnologyPartner {
+  slug      String   @id @db.VarChar(80)
+  name      String   @db.VarChar(120)
+  logo      String   @db.VarChar(512)
+  logoAlt   String   @db.VarChar(255)
+  position  Int      @default(0)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([active, position, slug])
+}
+
 model Testimonial {
   id           Int      @id @default(autoincrement())
   quote        String   @db.Text

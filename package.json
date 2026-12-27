@@ -13,6 +13,7 @@
     "db:migrate": "prisma migrate dev --schema app/admin/schema.prisma",
     "services:migrate": "npm run prisma:generate && tsx scripts/migrate-services.ts",
     "products:migrate": "npm run prisma:generate && tsx scripts/migrate-products.ts",
+    "partners:seed": "npm run prisma:generate && tsx scripts/seed-technology-partners.ts",
     "admin:create": "tsx scripts/create-admin.ts"
   },
   "dependencies": {

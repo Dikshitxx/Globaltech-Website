@@ -17,6 +17,7 @@ const migrationPath = path.join(
   "20261224090000_products_categories",
   "migration.sql",
 );
+const unverifiedCopyPattern = /does not specify|appears in the GlobalTech product portfolio|the supplied company profile|the company profile does not|the company profile lists/i;
 
 function migrationStatements(sql: string) {
   const statements = sql.match(/DO \$\$[\s\S]*?\$\$;|[^;]+;/g) ?? [];
@@ -42,6 +43,12 @@ function equal(left: unknown, right: unknown) {
 
 async function main() {
   const products = getAllProducts();
+  const needsReview = products.find((product) => unverifiedCopyPattern.test(JSON.stringify(product)));
+  if (needsReview) {
+    throw new Error(
+      `Product copy for ${needsReview.slug} contains source-gap language. Review the actual product details before importing or publishing it.`,
+    );
+  }
   if (products.length !== 6) {
     throw new Error(`Expected the six existing public products; found ${products.length}. No records were changed.`);
   }

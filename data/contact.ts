@@ -1,8 +1,7 @@
 export const contactDetails = {
-  email: "hello@globaltech.com",
-  // The visitor supplied dummy details for this page's initial layout.
-  phone: "+977 000 000 0000",
-  phoneHref: "tel:+9770000000000",
+  email: "info@globaltech.com.np",
+  phone: "+977-1-4434011",
+  phoneHref: "tel:+97714434011",
   whatsappHref: "https://wa.me/9779802069643",
   address: "Teku, Kathmandu, Nepal",
   hours: "Sunday to Friday, 10 AM to 6 PM",

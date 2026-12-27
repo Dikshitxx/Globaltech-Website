@@ -12,12 +12,12 @@ import { getPublishedProducts } from "@/lib/products";
 export const metadata: Metadata = {
   title: "Business Software Products | GlobalTech",
   description:
-    "Explore GlobalTech products for accounting, payroll, healthcare, point of sale, laboratory management, and e-commerce.",
+    "Explore GlobalTech products for accounting, payroll, healthcare, point of sale, ERP, project management, assets, and customer service.",
   alternates: { canonical: "/products" },
   openGraph: {
     title: "Business Software Products | GlobalTech",
     description:
-      "Explore six focused business software products from GlobalTech.",
+      "Explore GlobalTech software for finance, healthcare, retail, projects, assets, and customer service.",
     type: "website",
     url: "/products",
   },
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Business Software Products | GlobalTech",
     description:
-      "Explore six focused business software products from GlobalTech.",
+      "Explore GlobalTech software for finance, healthcare, retail, projects, assets, and customer service.",
   },
 };
 
@@ -41,7 +41,7 @@ const productOrbit = [
 function ProductEcosystemVisual() {
   return (
     <div
-      aria-label="The six products in GlobalTech's software range"
+      aria-label="GlobalTech business software products"
       className="relative mx-auto aspect-square w-full max-w-[410px]"
       role="img"
     >
@@ -137,9 +137,9 @@ export default async function ProductsPage() {
                 <span className="block text-[#087BEE]">Connected thinking.</span>
               </h1>
               <p className="mb-7 max-w-[590px] text-base leading-7 text-[#52647D] sm:text-lg sm:leading-8">
-                Explore six focused products for the everyday work of finance,
-                people, healthcare, retail, and online selling. Find a tool for
-                the job you need to do today.
+                Explore products for finance, people, healthcare, retail,
+                projects, assets, customer service, and online selling. Find a
+                tool for the job you need to do today.
               </p>
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                 <ProductDemoLink

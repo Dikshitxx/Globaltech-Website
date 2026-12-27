@@ -13,8 +13,10 @@ import HomeFaq from "@/components/sections/faq/home-faq";
 import LatestInsights from "@/components/blog/latest-insights";
 import CtaSection from "@/components/CtaSection";
 import HomeProductsShowcase from "@/components/products/home-products-showcase";
+import TechnologyPartners from "@/components/sections/technology-partners";
 import { getPublishedServices } from "@/lib/services";
 import { getActiveTestimonials } from "@/lib/clients";
+import { getActiveTechnologyPartners } from "@/lib/technology-partners";
 
 type HomeService = Awaited<ReturnType<typeof getPublishedServices>>[number];
 
@@ -73,9 +75,10 @@ function ServiceShowcaseCard({
 }
 
 export default async function Home() {
-  const [services, testimonialRecords] = await Promise.all([
+  const [services, testimonialRecords, partners] = await Promise.all([
     getPublishedServices({ featuredOnly: true }),
     getActiveTestimonials({ featuredOnly: true }),
+    getActiveTechnologyPartners(),
   ]);
   const homeTestimonials: HomeTestimonial[] = testimonialRecords.map((review) => ({
     id: review.id,
@@ -189,6 +192,7 @@ export default async function Home() {
 
         <ClientLogoTicker />
         <AboutSection />
+        <TechnologyPartners partners={partners} title="Our Technology Partners" />
         <TeamIntro />
 
         <HomeProductsShowcase />

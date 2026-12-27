@@ -10,6 +10,21 @@ export type DemoProduct = {
 
 export const compatibilityProducts: DemoProduct[] = [
   {
+    slug: "oms-web-erp",
+    name: "OMS Web ERP",
+    description: "Finance, operations, inventory, and business management.",
+  },
+  {
+    slug: "smart-manager",
+    name: "Smart Manager",
+    description: "Mobile accounting activity and management reports.",
+  },
+  {
+    slug: "oms-construction-erp",
+    name: "OMS Construction ERP",
+    description: "Construction project planning and management.",
+  },
+  {
     slug: "oms-crm",
     name: "OMS CRM",
     description: "Customer relationship management.",

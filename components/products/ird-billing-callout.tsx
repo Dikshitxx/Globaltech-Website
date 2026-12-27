@@ -5,8 +5,8 @@ type IrdBillingCalloutProps = {
 };
 
 const highlights = [
-  "Single or multiple checkout terminals",
-  "Audited invoice activity",
+  "Finance, sales, purchasing, and inventory",
+  "Production, supply chain, and HR payroll",
 ];
 
 export default function IrdBillingCallout({
@@ -52,7 +52,7 @@ export default function IrdBillingCallout({
                 strokeWidth="1.8"
               />
             </svg>
-            IRD-certified OMS Nepal billing
+            OMS Web ERP
           </p>
           <h2
             className={`mb-2 font-semibold leading-tight tracking-[-0.04em] text-[#111827] ${
@@ -60,7 +60,7 @@ export default function IrdBillingCallout({
             }`}
             id="ird-billing-heading"
           >
-            Inland Revenue Department (IRD) certified tax-invoice billing
+            One connected ERP for core business processes
           </h2>
           <p
             className={`m-0 max-w-2xl text-[#52647D] ${
@@ -69,23 +69,23 @@ export default function IrdBillingCallout({
                 : "text-sm leading-6 sm:text-base sm:leading-7"
             }`}
           >
-            OMS POS is certified by Nepal&apos;s Inland Revenue Department for
-            tax-invoice billing, bringing checkout, inventory, and financial
-            accounts together.
+            OMS Web ERP brings together finance, sales, HR payroll, budgeting,
+            purchasing, inventory, production, fixed assets, and supply chain
+            modules.
           </p>
           {!compact && (
             <div className="mt-6 flex flex-wrap gap-3">
               <Link
                 className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#087BEE] px-5 text-sm font-semibold text-white no-underline transition-[background-color,transform] hover:-translate-y-px hover:bg-[#0564C7] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#087BEE] motion-reduce:transition-none"
-                href="/contact?product=oms-pos#demo"
+                href="/contact?product=oms-web-erp#demo"
               >
                 Request a demo
               </Link>
               <Link
                 className="inline-flex min-h-11 items-center justify-center rounded-full border border-[#C7DDF8] bg-white px-5 text-sm font-semibold text-[#087BEE] no-underline transition-colors hover:bg-[#F3F8FE] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#087BEE] motion-reduce:transition-none"
-                href="/products/oms-pos"
+                href="/products/oms-web-erp"
               >
-                Explore OMS POS
+                Explore OMS Web ERP
               </Link>
             </div>
           )}

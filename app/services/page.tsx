@@ -9,7 +9,7 @@ import { getPublishedServices } from "@/lib/services";
 export const metadata: Metadata = {
   title: "Services | GlobalTech",
   description:
-    "Explore GlobalTech's managed IT, software, cybersecurity, cloud, analytics and custom software services.",
+    "Explore GlobalTech hosting, web and mobile development, cloud, design, media, accounting, and IT services.",
 };
 
 export default async function ServicesPage() {
