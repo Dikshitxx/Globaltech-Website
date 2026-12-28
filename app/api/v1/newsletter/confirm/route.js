@@ -10,8 +10,8 @@ export const runtime = "nodejs";
 const tokenBody = z.object({ token: z.string().regex(/^[A-Za-z0-9_-]{43}$/) }).strict();
 
 export const POST = route(async (request) => {
-  const { token } = parse(tokenBody, await json(request));
   await enforceRateLimit(rateLimitKey(`newsletter-confirm:ip:${clientIp(request)}`), 12, 60 * 60 * 1000);
+  const { token } = parse(tokenBody, await json(request));
   const tokenHash = hashNewsletterToken(token);
   const subscriber = await prisma.newsletterSubscriber.findFirst({
     where: {

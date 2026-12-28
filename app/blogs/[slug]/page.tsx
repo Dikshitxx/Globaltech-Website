@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import BlogArticle from "@/components/blog/blog-article";
 import Footer from "@/components/layout/footer";
 import { getBlogPostBySlug } from "@/data/blog-posts";
+import { getApplicationBaseUrl } from "@/lib/globaltech-email";
 
 export async function generateMetadata({
   params,
@@ -68,9 +69,9 @@ async function ArticlePageContent({ params }: { params: Promise<{ slug: string }
 
   if (!post) notFound();
 
-  const siteOrigin = process.env.NEXT_PUBLIC_SITE_URL ?? "https://globaltech.com.np";
-  const articleUrl = new URL(`/blogs/${post.slug}`, siteOrigin).toString();
-  const schema = {
+  const siteOrigin = getApplicationBaseUrl();
+  const articleUrl = siteOrigin ? new URL(`/blogs/${post.slug}`, siteOrigin).toString() : null;
+  const schema = siteOrigin && articleUrl ? {
     "@context": "https://schema.org",
     "@type": "Article",
     headline: post.title,
@@ -93,17 +94,17 @@ async function ArticlePageContent({ params }: { params: Promise<{ slug: string }
       "@type": "Organization",
       name: "GlobalTech",
     },
-  };
+  } : null;
 
   return (
     <>
       <BlogArticle post={post} />
-      <script
+      {schema && <script
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(schema).replace(/</g, "\\u003c"),
         }}
         type="application/ld+json"
-      />
+      />}
     </>
   );
 }

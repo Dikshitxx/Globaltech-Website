@@ -14,6 +14,7 @@ import { notifySavedTestimonial } from "../lib/testimonial-notifications.js";
 import { getApplicationBaseUrl, getPublicSiteUrl, renderGlobalTechEmail } from "../lib/globaltech-email.js";
 import { normalizeNewsletterFilters, newsletterOrderBy, newsletterPageWindow, newsletterStatus, newsletterWhere } from "../lib/admin/newsletter-query.js";
 import { newsletterCsv } from "../lib/admin/newsletter-csv.js";
+import { consumeNewsletterUnsubscribe } from "../lib/newsletter-unsubscribe.js";
 
 const validInput = {
   clientName: "  Asha Karki  ",
@@ -179,8 +180,17 @@ test("emails use a text brand header without a logo URL and guard environment UR
 
     Object.defineProperty(process.env, "NODE_ENV", { configurable: true, enumerable: true, writable: true, value: "production" });
     assert.equal(getApplicationBaseUrl(), null);
-    process.env.NEXT_PUBLIC_SITE_URL = "https://preview.example.test";
-    assert.equal(getApplicationBaseUrl(), "https://preview.example.test");
+    process.env.NEXT_PUBLIC_SITE_URL = "https://globaltechnepal.vercel.app/";
+    assert.equal(getApplicationBaseUrl(), "https://globaltechnepal.vercel.app");
+    assert.equal(getPublicSiteUrl(), "https://globaltechnepal.vercel.app");
+    const productionEmail = renderGlobalTechEmail({
+      heading: "Confirm subscription",
+      action: { label: "Confirm", url: "/newsletter/confirm?token=ab_cd-123" },
+      unsubscribeUrl: "https://globaltechnepal.vercel.app/newsletter/unsubscribe?token=xy_z-987",
+    });
+    assert.match(productionEmail.html, /href="https:\/\/globaltechnepal\.vercel\.app\/newsletter\/confirm\?token=ab_cd-123"/);
+    assert.match(productionEmail.html, /href="https:\/\/globaltechnepal\.vercel\.app\/newsletter\/unsubscribe\?token=xy_z-987"/);
+    assert.doesNotMatch(productionEmail.html, /localhost|href="https:\/\/globaltech\.com\.np/);
   } finally {
     if (priorSite === undefined) delete process.env.NEXT_PUBLIC_SITE_URL;
     else process.env.NEXT_PUBLIC_SITE_URL = priorSite;
@@ -189,6 +199,24 @@ test("emails use a text brand header without a logo URL and guard environment UR
     if (priorNodeEnv === undefined) Reflect.deleteProperty(process.env, "NODE_ENV");
     else Object.defineProperty(process.env, "NODE_ENV", { configurable: true, enumerable: true, writable: true, value: priorNodeEnv });
   }
+});
+
+test("newsletter unsubscribe tokens are consumed once", async () => {
+  const record = { unsubscribeTokenHash: "current-hash", unsubscribedAt: null, confirmationTokenHash: "confirmation-hash", confirmationExpiresAt: new Date("2026-01-02T00:00:00Z") };
+  const subscribers = {
+    async updateMany({ where, data }: { where: { unsubscribeTokenHash: string; unsubscribedAt: null }; data: typeof record }) {
+      if (record.unsubscribeTokenHash !== where.unsubscribeTokenHash || record.unsubscribedAt !== where.unsubscribedAt) return { count: 0 };
+      Object.assign(record, data);
+      return { count: 1 };
+    },
+  };
+  const unsubscribedAt = new Date("2026-01-01T00:00:00Z");
+  await consumeNewsletterUnsubscribe("current-hash", "replacement-hash", subscribers, unsubscribedAt);
+  assert.equal(record.unsubscribeTokenHash, "replacement-hash");
+  assert.equal(record.unsubscribedAt, unsubscribedAt);
+  assert.equal(record.confirmationTokenHash, null);
+  assert.equal(record.confirmationExpiresAt, null);
+  await assert.rejects(consumeNewsletterUnsubscribe("current-hash", "another-hash", subscribers), (error) => hasStatus(error, 400));
 });
 
 test("newsletter filters, status, ordering and pagination map to safe database queries", () => {

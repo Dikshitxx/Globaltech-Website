@@ -5,6 +5,7 @@ import Navbar from "@/components/layout/navbar";
 import BlobBackdrop from "@/components/ui/blob-backdrop";
 import { getPublishedServiceMenu } from "@/lib/services";
 import { getPublishedProductMenu } from "@/lib/products";
+import { getApplicationBaseUrl } from "@/lib/globaltech-email";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -17,10 +18,10 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const applicationBaseUrl = getApplicationBaseUrl();
+
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "https://globaltech.com.np",
-  ),
+  ...(applicationBaseUrl ? { metadataBase: new URL(applicationBaseUrl) } : {}),
   title: "GlobalTech Solutions | Technology Made Simple",
   description:
     "Friendly IT consulting, cloud solutions, and managed support for growing businesses.",

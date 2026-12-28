@@ -18,8 +18,8 @@ const subscriptionBody = z.object({
 }).strict();
 
 export const POST = route(async (request) => {
-  const { email } = parse(subscriptionBody, await json(request));
   await enforceRateLimit(rateLimitKey(`newsletter:ip:${clientIp(request)}`), 5, 15 * 60 * 1000);
+  const { email } = parse(subscriptionBody, await json(request));
 
   const existing = await prisma.newsletterSubscriber.findUnique({ where: { email } });
   if (existing?.confirmedAt && !existing.unsubscribedAt) {
