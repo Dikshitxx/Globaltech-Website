@@ -16,6 +16,7 @@ import {
   Home,
   Image as ImageIcon,
   Layers,
+  Mail,
   ShieldCheck,
   Star,
   MessageSquareQuote,
@@ -43,6 +44,7 @@ const icons = {
   blog: Newspaper,
   faqs: HelpCircle,
   messages: Inbox,
+  newsletter: Mail,
   reviews: Star,
   settings: Settings2,
 };

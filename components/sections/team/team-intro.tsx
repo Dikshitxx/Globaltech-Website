@@ -118,7 +118,7 @@ export default function TeamIntro() {
                 <figcaption className="mt-4 flex min-w-0 items-center gap-3">
                   <Image
                     alt={teamIntro.ceo.imageAlt}
-                    className="h-[72px] w-16 shrink-0 rounded-xl bg-white object-contain"
+                    className="h-[72px] w-16 shrink-0 rounded-xl bg-white object-cover object-top"
                     height={72}
                     sizes="64px"
                     src={teamIntro.ceo.image}
@@ -143,7 +143,7 @@ export default function TeamIntro() {
               <div className="relative aspect-[4/3] w-full overflow-hidden bg-white">
                 <Image
                   alt={teamIntro.ceo.imageAlt}
-                  className="object-contain"
+                  className="object-cover object-top"
                   fill
                   sizes="(min-width: 768px) 480px, 100vw"
                   src={teamIntro.ceo.image}
@@ -162,7 +162,7 @@ export default function TeamIntro() {
                 <div className="grid min-w-0 grid-cols-[40px_minmax(0,1fr)] items-center gap-x-3 gap-y-1">
                   <Image
                     alt={teamIntro.ceo.imageAlt}
-                    className="row-span-2 h-10 w-10 shrink-0 rounded-full bg-white object-contain ring-2 ring-white shadow-sm"
+                    className="row-span-2 h-10 w-10 shrink-0 rounded-full bg-white object-cover object-top ring-2 ring-white shadow-sm"
                     height={40}
                     sizes="40px"
                     src={teamIntro.ceo.image}

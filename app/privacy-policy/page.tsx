@@ -12,7 +12,7 @@ const sections = [
     id: "information-collected",
     title: "Information collected",
     content: <>
-      <p>We receive information you choose to submit through website forms, including contact and consultation requests, newsletter subscriptions, and testimonials. Depending on the form, this may include your name, email, phone number, company, role, selected service or product, message, testimonial, and uploaded photo or company logo.</p>
+      <p>We receive information you choose to submit through website forms, including contact and consultation requests, newsletter subscriptions, and testimonials. Depending on the form, this may include your name, optional testimonial acknowledgement email, phone number, company, role, selected service or product, message, testimonial, and uploaded photo or company logo. A testimonial email address is used only to send its submission acknowledgement; it is not published or added to the newsletter.</p>
       <p>Training enrolment details, job application details, technical logs and hosting records: <strong>[TO CONFIRM]</strong>.</p>
     </>,
   },

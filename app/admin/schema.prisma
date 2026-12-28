@@ -57,6 +57,8 @@ model Testimonial {
   id           Int      @id @default(autoincrement())
   quote        String   @db.Text
   clientName   String   @db.VarChar(191)
+  email        String?  @db.VarChar(254)
+  consentAt    DateTime?
   position     String?  @db.VarChar(191)
   company      String?  @db.VarChar(191)
   companyLogo  String?  @db.VarChar(512)

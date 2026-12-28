@@ -9,6 +9,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "tsx --test tests/testimonial-submission.test.ts",
     "prisma:generate": "prisma generate --schema app/admin/schema.prisma",
     "db:migrate": "prisma migrate dev --schema app/admin/schema.prisma",
     "services:migrate": "npm run prisma:generate && tsx scripts/migrate-services.ts",

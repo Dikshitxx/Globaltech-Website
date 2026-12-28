@@ -18,12 +18,12 @@ export const teamIntro = {
   ],
   moreTeamMembers: 12,
   ceo: {
-    name: "GlobalTech CEO",
+    name: "Sanjaya Rauniyar",
     title: "Chief Executive Officer, GlobalTech",
     quote:
       "Technology should make good work easier. We listen closely, bring the right expertise together, and build practical solutions that support lasting progress for every organisation.",
-    image: portraitPlaceholder,
-    imageAlt: "GlobalTech CEO portrait not available",
+    image: "/ceoimage3.png",
+    imageAlt: "Portrait of GlobalTech's Chief Executive Officer",
   },
   cta: { label: "Meet our team", href: "/team" },
 } as const;

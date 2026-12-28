@@ -2,6 +2,9 @@ import { z } from "zod";
 import { HttpError, json, parse, route } from "@/lib/api";
 import { clientIp, enforceRateLimit, rateLimitKey } from "@/lib/rateLimit";
 import { prisma } from "@/lib/prisma";
+import { getApplicationBaseUrl } from "@/lib/globaltech-email";
+
+export const runtime = "nodejs";
 import {
   canResendNewsletterConfirmation,
   createNewsletterToken,
@@ -24,6 +27,12 @@ export const POST = route(async (request) => {
   }
   if (existing && !canResendNewsletterConfirmation(existing.confirmationSentAt)) {
     return Response.json({ message: newsletterSubscriptionMessage }, { status: 202, headers: { "Cache-Control": "private, no-store" } });
+  }
+
+  const baseUrl = getApplicationBaseUrl();
+  if (!baseUrl) {
+    console.error("Newsletter verification URL is not configured for this deployment.");
+    throw new HttpError(503, "Newsletter subscriptions are temporarily unavailable. Please try again later.");
   }
 
   await enforceRateLimit(rateLimitKey(`newsletter:email:${email}`), 1, 15 * 60 * 1000);
@@ -50,7 +59,7 @@ export const POST = route(async (request) => {
         },
       });
 
-  const delivery = await sendNewsletterConfirmation(email, confirmation.token, unsubscribe.token);
+  const delivery = await sendNewsletterConfirmation(email, confirmation.token, unsubscribe.token, baseUrl);
   if (delivery !== "sent") throw new HttpError(503, "We could not send the confirmation email. Please try again later.");
   await prisma.newsletterSubscriber.update({ where: { id: subscriber.id }, data: { confirmationSentAt: new Date() } });
   return Response.json({ message: newsletterSubscriptionMessage }, { status: 202, headers: { "Cache-Control": "private, no-store" } });

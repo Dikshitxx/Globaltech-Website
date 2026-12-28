@@ -16,7 +16,7 @@ export default async function TestimonialSubmissionPage({ searchParams }: PagePr
     : typeof params.originTag === "string"
       ? params.originTag
       : "";
-  const originTag = /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(requestedOrigin) ? requestedOrigin : "";
+  const originTag = requestedOrigin.length <= 191 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(requestedOrigin) ? requestedOrigin : "";
   return (
     <>
       <main className="min-w-0 flex-1 bg-[#F8FBFF] px-5 py-12 sm:px-8 sm:py-16 lg:px-10 lg:py-20">

@@ -46,7 +46,7 @@ function initialForm(record, relatedProducts) {
     const position = Math.max(0, ...relatedProducts.map((product) => Number(product.position) || 0)) + 1;
     return { ...blank, position };
   }
-  const images = Object.fromEntries((record.images || []).map((image) => [image.role.toLowerCase(), image]));
+  const images = Object.fromEntries((record.images || []).map(({ role, src, alt, width, height }) => [role.toLowerCase(), { src, alt, width, height }]));
   return {
     ...blank,
     ...record,

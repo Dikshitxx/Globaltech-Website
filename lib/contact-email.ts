@@ -1,6 +1,7 @@
 import "server-only";
 
 import nodemailer from "nodemailer";
+import { renderGlobalTechEmail } from "@/lib/globaltech-email";
 
 type Delivery = "sent" | "not-configured" | "invalid-config" | "failed";
 
@@ -14,6 +15,7 @@ type Email = {
 
 type InquiryEmail = {
   id: number;
+  source: "contact" | "consultation" | "demo";
   name: string;
   email: string;
   phone: string | null;
@@ -105,20 +107,6 @@ async function deliver(email: Email): Promise<Delivery> {
   }
 }
 
-function escapeHtml(value: string) {
-  return value.replace(/[&<>"']/g, (character) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;",
-  })[character] ?? character);
-}
-
-function brandedEmail(heading: string, body: string) {
-  return `<!doctype html><html><body style="margin:0;background:#f3f7fb;font-family:Arial,sans-serif;color:#172033"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="padding:32px 12px"><tr><td align="center"><table role="presentation" width="600" cellspacing="0" cellpadding="0" style="max-width:600px;width:100%;background:#fff;border:1px solid #dce7f3;border-radius:12px"><tr><td style="padding:22px 28px;background:#087bee;color:#fff;font-size:18px;font-weight:700">GlobalTech</td></tr><tr><td style="padding:28px"><h1 style="margin:0 0 16px;font-size:22px;line-height:1.3">${escapeHtml(heading)}</h1>${body}<p style="margin:24px 0 0;color:#64748b;font-size:13px">GlobalTech · Business technology solutions</p></td></tr></table></td></tr></table></body></html>`;
-}
-
 function logDelivery(messageId: number, kind: string, result: Delivery) {
   if (result === "sent") return;
   const context = { messageId, kind };
@@ -148,17 +136,47 @@ export async function sendInquiryEmails(inquiry: InquiryEmail) {
     "Message:",
     inquiry.message,
   ];
-  const detailsHtml = detailLines
-    .map((line) => line ? `<p style="margin:0 0 8px;line-height:1.6">${escapeHtml(line)}</p>` : "<br>")
-    .join("");
-  const notificationHtml = brandedEmail(
-    "New website inquiry",
-    `<p style="margin:0 0 16px;line-height:1.6"><strong>Subject:</strong> ${escapeHtml(inquiry.subject)}</p>${detailsHtml}`,
-  );
-  const acknowledgementHtml = brandedEmail(
-    "We received your inquiry",
-    `<p style="margin:0 0 12px;line-height:1.6">Hello ${escapeHtml(inquiry.name)},</p><p style="margin:0 0 12px;line-height:1.6">Thank you for contacting GlobalTech. Your inquiry has been received.</p><p style="margin:0;line-height:1.6"><strong>Subject:</strong> ${escapeHtml(inquiry.subject)}</p>`,
-  );
+  const reference = { label: "Inquiry reference", value: String(inquiry.id) };
+  const adminEmail = renderGlobalTechEmail({
+    heading: "New website inquiry",
+    paragraphs: [`Subject: ${inquiry.subject}`, ...detailLines],
+    reference,
+  });
+  const acknowledgement = inquiry.source === "demo"
+    ? {
+        subject: "Your Product Demo Request Has Been Received | GlobalTech",
+        heading: "Your product demo request has been received",
+        paragraphs: [
+          `Thank you for your interest in ${inquiry.productName || "GlobalTech"}.`,
+          "We have received your product demonstration request. Our team will review your requirements and contact you to discuss the next steps.",
+          "We look forward to showing you how our solution can support your business.",
+        ],
+      }
+    : inquiry.source === "consultation"
+      ? {
+          subject: "Thank You for Requesting a Consultation | GlobalTech",
+          heading: "Thank you for requesting a consultation",
+          paragraphs: [
+            "Thank you for considering GlobalTech for your business needs.",
+            "We have received your consultation request. Our team will review the information and contact you to discuss how we can assist.",
+            "We appreciate the opportunity to connect with you.",
+          ],
+        }
+      : {
+          subject: "We've Received Your Inquiry | GlobalTech",
+          heading: "We've received your inquiry",
+          paragraphs: [
+            "Thank you for contacting GlobalTech.",
+            "We have successfully received your inquiry. Our team will review your message and get back to you.",
+            "We appreciate your interest in GlobalTech.",
+          ],
+        };
+  const customerEmail = renderGlobalTechEmail({
+    heading: acknowledgement.heading,
+    greetingName: inquiry.name,
+    paragraphs: acknowledgement.paragraphs,
+    reference,
+  });
 
   const notificationRecipients = [
     process.env.CONTACT_NOTIFICATION_EMAIL?.trim() ?? "",
@@ -167,21 +185,21 @@ export async function sendInquiryEmails(inquiry: InquiryEmail) {
     isEmail(recipient) && recipients.findIndex((value) => value.toLowerCase() === recipient.toLowerCase()) === index,
   );
   const notificationEmails = notificationRecipients.map((to) =>
-    deliver({
+    adminEmail ? deliver({
       to,
       subject: `New website inquiry: ${subject || "Contact request"}`,
-      text: ["New website inquiry", `Subject: ${inquiry.subject}`, "", ...detailLines].join("\n"),
-      html: notificationHtml,
-    }),
+      text: adminEmail.text,
+      html: adminEmail.html,
+    }) : Promise.resolve("not-configured" as const),
   );
   const results = await Promise.all([
     ...(notificationEmails.length ? notificationEmails : [Promise.resolve("invalid-config" as const)]),
-    deliver({
+    customerEmail ? deliver({
       to: inquiry.email,
-      subject: "We received your inquiry | GlobalTech",
-      text: `Hello ${inquiry.name},\n\nThank you for contacting GlobalTech. Your inquiry has been received.\n\nSubject: ${inquiry.subject}\n\nGlobalTech`,
-      html: acknowledgementHtml,
-    }),
+      subject: acknowledgement.subject,
+      text: customerEmail.text,
+      html: customerEmail.html,
+    }) : Promise.resolve("not-configured" as const),
   ]);
   results.slice(0, -1).forEach((result, index) => logDelivery(inquiry.id, `company-notification-${index + 1}`, result));
   const confirmation = results.at(-1) ?? "failed";
@@ -193,5 +211,32 @@ export async function sendInquiryEmails(inquiry: InquiryEmail) {
 }
 
 export async function sendAdminReplyEmail(to: string, subject: string, message: string, replyTo?: string): Promise<Delivery> {
-  return deliver({ to, subject, text: message, ...(replyTo ? { replyTo } : {}) });
+  return sendBrandedEmail(to, subject, { paragraphs: message.split(/\n\s*\n/).filter(Boolean) }, replyTo);
+}
+
+export async function sendBrandedEmail(
+  to: string,
+  subject: string,
+  content: Parameters<typeof renderGlobalTechEmail>[0],
+  replyTo?: string,
+): Promise<Delivery> {
+  const email = renderGlobalTechEmail(content);
+  if (!email) return "not-configured";
+  if (!isEmail(to) || (replyTo && !isEmail(replyTo)) || /[\r\n]/.test(subject)) return "invalid-config";
+  return deliver({ to, subject, text: email.text, html: email.html, ...(replyTo ? { replyTo } : {}) });
+}
+
+export async function sendTestimonialAcknowledgement(to: string, name: string, id: number): Promise<Delivery> {
+  return sendBrandedEmail(to, "Thank You for Sharing Your Experience with GlobalTech!", {
+    heading: "Thank you for sharing your experience",
+    greetingName: name,
+    paragraphs: [
+      "Thank you for taking the time to share your experience with GlobalTech.",
+      "We truly appreciate your feedback. Your experience and suggestions help us continuously improve our products and services.",
+      "Your testimonial has been successfully received and is currently awaiting review by our team. It will only appear on our website if approved.",
+      "Thank you for being part of our journey.",
+    ],
+    reference: { label: "Submission reference", value: String(id) },
+    action: { label: "View testimonials", url: "/testimonials" },
+  });
 }

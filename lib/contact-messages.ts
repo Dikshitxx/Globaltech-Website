@@ -48,6 +48,7 @@ export async function savePublicInquiry(input: PublicInquiry) {
   try {
     await sendInquiryEmails({
       id: inquiry.id,
+      source: input.source,
       name: inquiry.name,
       email: inquiry.email,
       phone: inquiry.phone,

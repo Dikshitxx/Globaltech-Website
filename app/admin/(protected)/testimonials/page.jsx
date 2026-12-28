@@ -35,7 +35,11 @@ export default async function TestimonialsAdmin({ searchParams }) {
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
   const page = Math.min(filters.page, totalPages);
   const rows = await listAdminTestimonials({ ...filters, page, pageSize });
-  const testimonials = rows.map((testimonial) => ({ ...testimonial, createdAt: testimonial.createdAt.toISOString() }));
+  const testimonials = rows.map((testimonial) => ({
+    ...testimonial,
+    consentAt: testimonial.consentAt?.toISOString() ?? null,
+    createdAt: testimonial.createdAt.toISOString(),
+  }));
 
   return (
     <>

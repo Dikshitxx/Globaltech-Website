@@ -1,0 +1,242 @@
+import assert from "node:assert/strict";
+import { unlink } from "node:fs/promises";
+import path from "node:path";
+import test from "node:test";
+import sharp from "sharp";
+import { publicTestimonialBody } from "../lib/admin/client-policies.js";
+import { enforceRateLimit, clientIp } from "../lib/rateLimit.js";
+import { HttpError, route } from "../lib/api.js";
+import { ingestTestimonialImage, isStoredTestimonialImage } from "../lib/admin/upload.js";
+import { clientSubmittedTestimonialData } from "../lib/public-testimonial-data.js";
+import { verifyRecaptchaToken } from "../lib/testimonial-captcha.js";
+import { enforceTestimonialHoneypot } from "../lib/testimonial-submission-policy.js";
+import { notifySavedTestimonial } from "../lib/testimonial-notifications.js";
+import { getApplicationBaseUrl, getPublicSiteUrl, renderGlobalTechEmail } from "../lib/globaltech-email.js";
+import { normalizeNewsletterFilters, newsletterOrderBy, newsletterPageWindow, newsletterStatus, newsletterWhere } from "../lib/admin/newsletter-query.js";
+import { newsletterCsv } from "../lib/admin/newsletter-csv.js";
+
+const validInput = {
+  clientName: "  Asha Karki  ",
+  email: " ASHA@example.com ",
+  company: " Example Co ",
+  position: " Designer ",
+  quote: "  The team helped us improve our workflow.  ",
+  avatarUrl: "",
+  companyLogo: "",
+  originTag: "homepage",
+  website: "",
+  captchaToken: "",
+  consent: true,
+};
+
+function hasStatus(error: unknown, status: number): error is HttpError {
+  return error instanceof HttpError && error.status === status;
+}
+
+test("validates and trims testimonial fields while allowing an optional email", () => {
+  const parsed = publicTestimonialBody.parse({ ...validInput, email: "" });
+  assert.equal(parsed.clientName, "Asha Karki");
+  assert.equal(parsed.company, "Example Co");
+  assert.equal(parsed.quote, "The team helped us improve our workflow.");
+  assert.equal(parsed.email, "");
+  assert.equal(publicTestimonialBody.parse(validInput).email, "asha@example.com");
+  assert.equal(publicTestimonialBody.safeParse({ ...validInput, email: "not-an-email" }).success, false);
+});
+
+test("requires consent and validates origin tags and upload storage paths", async () => {
+  assert.equal(publicTestimonialBody.safeParse({ ...validInput, consent: false }).success, false);
+  assert.equal(publicTestimonialBody.safeParse({ ...validInput, consent: undefined }).success, false);
+  assert.equal(publicTestimonialBody.safeParse({ ...validInput, originTag: "bad origin" }).success, false);
+  assert.equal(publicTestimonialBody.safeParse({ ...validInput, originTag: "a".repeat(192) }).success, false);
+  assert.equal(publicTestimonialBody.safeParse({ ...validInput, avatarUrl: "https://example.com/photo.webp" }).success, false);
+  assert.equal(publicTestimonialBody.safeParse({ ...validInput, companyLogo: "/media/other-file.png" }).success, false);
+  assert.equal(await isStoredTestimonialImage("https://example.com/photo.webp"), false);
+});
+
+test("saves public submissions pending and inactive even if clients send moderation fields", () => {
+  const input = publicTestimonialBody.parse({ ...validInput, status: "APPROVED", active: true, featured: true, source: "LEGACY" });
+  const row = clientSubmittedTestimonialData(input, new Date("2026-01-01T00:00:00Z"));
+  assert.equal(row.source, "CLIENT_SUBMITTED");
+  assert.equal(row.status, "PENDING");
+  assert.equal(row.active, false);
+  assert.equal(row.featured, false);
+  assert.equal(row.consentAt.toISOString(), "2026-01-01T00:00:00.000Z");
+  assert.equal(row.email, "asha@example.com");
+});
+
+test("rejects a filled honeypot with a 400 HttpError", () => {
+  assert.throws(() => enforceTestimonialHoneypot("bot-filled", true), (error) => hasStatus(error, 400));
+  assert.doesNotThrow(() => enforceTestimonialHoneypot("", true));
+  assert.doesNotThrow(() => enforceTestimonialHoneypot("ignored", false));
+});
+
+test("reCAPTCHA failure is 422 and provider failure or timeout is 503", async () => {
+  const setting = { recaptchaVersion: "v2", recaptchaMinScore: 0.5 };
+  await assert.rejects(verifyRecaptchaToken("", "secret", setting), (error) => hasStatus(error, 422));
+  const originalTimeout = AbortSignal.timeout;
+  AbortSignal.timeout = (milliseconds) => {
+    assert.equal(milliseconds, 5000);
+    return new AbortController().signal;
+  };
+  try {
+    await assert.rejects(verifyRecaptchaToken("token", "secret", setting, async (_url, options) => {
+      assert.ok(options?.signal);
+      return new Response(JSON.stringify({ success: false }), { status: 200 });
+    }), (error) => hasStatus(error, 422));
+  } finally {
+    AbortSignal.timeout = originalTimeout;
+  }
+  await assert.rejects(verifyRecaptchaToken("token", "secret", setting, async () => { throw new Error("timeout"); }), (error) => hasStatus(error, 503));
+  await assert.rejects(verifyRecaptchaToken("token", "secret", setting, async () => new Response(null, { status: 500 })), (error) => hasStatus(error, 503));
+});
+
+test("uses only an explicitly configured provider IP header, otherwise a direct IP", () => {
+  const priorHeader = process.env.TRUSTED_CLIENT_IP_HEADER;
+  try {
+    delete process.env.TRUSTED_CLIENT_IP_HEADER;
+    const request = new Request("http://localhost:3000", { headers: { "x-forwarded-for": "198.51.100.4", "x-real-ip": "198.51.100.5" } });
+    assert.equal(clientIp(request), "unknown");
+    Object.defineProperty(request, "ip", { value: "192.0.2.7" });
+    assert.equal(clientIp(request), "192.0.2.7");
+    process.env.TRUSTED_CLIENT_IP_HEADER = "x-provider-client-ip";
+    const proxied = new Request("http://localhost:3000", { headers: { "x-provider-client-ip": "203.0.113.8", "x-forwarded-for": "198.51.100.4" } });
+    assert.equal(clientIp(proxied), "203.0.113.8");
+  } finally {
+    if (priorHeader === undefined) delete process.env.TRUSTED_CLIENT_IP_HEADER;
+    else process.env.TRUSTED_CLIENT_IP_HEADER = priorHeader;
+  }
+});
+
+test("rate limiter returns 429 after its configured count", async () => {
+  const records = new Map<string, { count: number; expiresAt: Date }>();
+  const rateLimit = {
+    async upsert({ where, create }: { where: { key: string }; create: { key: string; count: number; expiresAt: Date } }) {
+      if (!records.has(where.key)) records.set(where.key, { count: create.count, expiresAt: create.expiresAt });
+      return { expiresAt: records.get(where.key)!.expiresAt };
+    },
+    async updateMany({ where, data }: { where: { key: string; expiresAt: Date; count: { lt: number } }; data: { count: { increment: number } } }) {
+      const record = records.get(where.key);
+      if (!record || record.expiresAt.getTime() !== where.expiresAt.getTime() || record.count >= where.count.lt) return { count: 0 };
+      record.count += data.count.increment;
+      return { count: 1 };
+    },
+  };
+  await enforceRateLimit("newsletter-test-key", 1, 60_000, rateLimit);
+  await assert.rejects(enforceRateLimit("newsletter-test-key", 1, 60_000, rateLimit), (error) => hasStatus(error, 429));
+});
+
+test("accepts a decoded image upload and rejects invalid content and oversized files", async () => {
+  const image = await sharp({ create: { width: 2, height: 2, channels: 4, background: { r: 20, g: 90, b: 160, alpha: 1 } } }).png().toBuffer();
+  const request = new Request("http://localhost:3000/api/v1/testimonials/avatar?field=avatar", { method: "POST", headers: { "content-type": "image/png" }, body: image });
+  const result = await ingestTestimonialImage(request, "avatar");
+  const filePath = path.join(process.cwd(), "public", "uploads", path.basename(result.url));
+  try {
+    assert.match(result.url, /^\/media\/[0-9a-f-]{36}\.webp$/i);
+    assert.equal(await isStoredTestimonialImage(result.url), true);
+  } finally {
+    await unlink(filePath);
+  }
+
+  const wrongMime = new Request("http://localhost:3000", { method: "POST", headers: { "content-type": "image/jpeg" }, body: image });
+  await assert.rejects(ingestTestimonialImage(wrongMime, "avatar"), (error) => hasStatus(error, 422));
+  const tooLarge = new Request("http://localhost:3000", { method: "POST", headers: { "content-type": "image/png" }, body: Buffer.alloc(2 * 1024 * 1024 + 1) });
+  await assert.rejects(ingestTestimonialImage(tooLarge, "avatar"), (error) => hasStatus(error, 413));
+});
+
+test("email failures are logged after persistence and do not throw back to the submitter", async () => {
+  const logs: unknown[][] = [];
+  await assert.doesNotReject(notifySavedTestimonial({
+    id: 789,
+    clientName: "Asha Karki",
+    company: "Example Co",
+    quote: "The team helped us improve our workflow.",
+    email: "asha@example.com",
+    emailNotificationsEnabled: true,
+    adminRecipient: "admin@example.com",
+  }, {
+    sendAdmin: async () => { throw new Error("SMTP unavailable"); },
+    sendCustomer: async () => { throw new Error("SMTP unavailable"); },
+    logger: { warn: (...args) => logs.push(args), error: (...args) => logs.push(args) },
+  }));
+  assert.equal(logs.length, 2);
+  assert.equal(logs.some((entry) => JSON.stringify(entry).includes("asha@example.com")), false);
+});
+
+test("emails use a text brand header without a logo URL and guard environment URLs", () => {
+  const priorSite = process.env.NEXT_PUBLIC_SITE_URL;
+  const priorLogo = process.env.EMAIL_LOGO_URL;
+  const priorNodeEnv = process.env.NODE_ENV;
+  try {
+    Object.defineProperty(process.env, "NODE_ENV", { configurable: true, enumerable: true, writable: true, value: "development" });
+    process.env.NEXT_PUBLIC_SITE_URL = "http://localhost:3000";
+    delete process.env.EMAIL_LOGO_URL;
+    assert.equal(getApplicationBaseUrl(), "http://localhost:3000");
+    assert.equal(getPublicSiteUrl(), null);
+    const email = renderGlobalTechEmail({ heading: "Thanks", greetingName: "Asha", paragraphs: ["Your feedback was received."] });
+    assert.match(email.html, /Global Tech Solution Pvt\. Ltd\./);
+    assert.doesNotMatch(email.html, /<img\b|localhost/);
+    assert.match(email.text, /Team GlobalTech/);
+
+    Object.defineProperty(process.env, "NODE_ENV", { configurable: true, enumerable: true, writable: true, value: "production" });
+    assert.equal(getApplicationBaseUrl(), null);
+    process.env.NEXT_PUBLIC_SITE_URL = "https://preview.example.test";
+    assert.equal(getApplicationBaseUrl(), "https://preview.example.test");
+  } finally {
+    if (priorSite === undefined) delete process.env.NEXT_PUBLIC_SITE_URL;
+    else process.env.NEXT_PUBLIC_SITE_URL = priorSite;
+    if (priorLogo === undefined) delete process.env.EMAIL_LOGO_URL;
+    else process.env.EMAIL_LOGO_URL = priorLogo;
+    if (priorNodeEnv === undefined) Reflect.deleteProperty(process.env, "NODE_ENV");
+    else Object.defineProperty(process.env, "NODE_ENV", { configurable: true, enumerable: true, writable: true, value: priorNodeEnv });
+  }
+});
+
+test("newsletter filters, status, ordering and pagination map to safe database queries", () => {
+  const subscribers = [
+    { id: 1, email: "zoe@example.com", createdAt: new Date("2026-01-01"), confirmedAt: new Date("2026-01-02"), unsubscribedAt: null },
+    { id: 2, email: "amy@example.com", createdAt: new Date("2026-01-03"), confirmedAt: new Date("2026-01-04"), unsubscribedAt: null },
+    { id: 3, email: "pending@example.com", createdAt: new Date("2026-01-05"), confirmedAt: null, unsubscribedAt: null },
+    { id: 4, email: "left@example.com", createdAt: new Date("2026-01-06"), confirmedAt: new Date("2026-01-07"), unsubscribedAt: new Date("2026-01-08") },
+  ];
+  const filters = normalizeNewsletterFilters({ q: "@example.com", status: "confirmed", sort: "email", page: "2" });
+  const where = newsletterWhere(filters);
+  assert.deepEqual(where, { confirmedAt: { not: null }, unsubscribedAt: null, email: { contains: "@example.com", mode: "insensitive" } });
+  const filtered = subscribers.filter((row) => row.email.toLowerCase().includes(filters.q.toLowerCase()) && row.confirmedAt !== null && row.unsubscribedAt === null);
+  filtered.sort((a, b) => a.email.localeCompare(b.email));
+  const pagination = newsletterPageWindow(filtered.length, filters.page, 1);
+  assert.deepEqual(newsletterOrderBy(filters.sort), [{ email: "asc" }, { id: "asc" }]);
+  assert.equal(filtered.length, 2);
+  assert.equal(pagination.page, 2);
+  assert.equal(filtered.slice(pagination.skip, pagination.skip + pagination.take)[0].email, "zoe@example.com");
+  assert.equal(newsletterStatus(subscribers[0]), "confirmed");
+  assert.equal(newsletterStatus(subscribers[2]), "pending");
+  assert.equal(newsletterStatus(subscribers[3]), "unsubscribed");
+  assert.deepEqual(newsletterWhere({ status: "pending" }), { confirmedAt: null, unsubscribedAt: null });
+  assert.equal(newsletterPageWindow(0, 100, 25).page, 1);
+  assert.equal(normalizeNewsletterFilters({ status: "bad", sort: "bad", page: "-1" }).status, "all");
+});
+
+test("newsletter CSV escapes values and neutralizes spreadsheet formulas", () => {
+  const csv = newsletterCsv([{ id: 5, email: "=CMD()@example.com", status: "pending", createdAt: new Date("2026-01-01"), confirmedAt: null, unsubscribedAt: null }]);
+  assert.match(csv, /^\uFEFF"ID","Email","Status"/);
+  assert.match(csv, /"'=CMD\(\)@example\.com"/);
+  assert.doesNotMatch(csv, /confirmationTokenHash|unsubscribeTokenHash/);
+});
+
+test("HttpError keeps its status and unexpected errors are returned as generic 500 JSON", async () => {
+  const rejected = route(async () => { throw new HttpError(422, "Invalid input."); });
+  const response = await rejected(new Request("http://localhost:3000"));
+  assert.equal(response.status, 422);
+  assert.equal((await response.json()).message, "Invalid input.");
+
+  const originalError = console.error;
+  console.error = () => {};
+  try {
+    const failed = route(async () => { throw new Error("private detail"); });
+    const serverError = await failed(new Request("http://localhost:3000"));
+    assert.equal(serverError.status, 500);
+    assert.equal((await serverError.json()).message, "The request could not be completed.");
+  } finally {
+    console.error = originalError;
+  }
+});

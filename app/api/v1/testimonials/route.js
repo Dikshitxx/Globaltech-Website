@@ -1,9 +1,17 @@
+import { after } from "next/server";
 import { HttpError, json, parse, route } from "@/lib/api";
 import { publicTestimonialBody } from "@/lib/admin/client-policies";
 import { enforceRateLimit, clientIp, rateLimitKey } from "@/lib/rateLimit";
 import { prisma } from "@/lib/prisma";
 import { decryptRecaptchaSecret, getTestimonialSecuritySetting } from "@/lib/site-settings";
-import { sendAdminReplyEmail } from "@/lib/contact-email";
+import { isStoredTestimonialImage } from "@/lib/admin/upload";
+import { clientSubmittedTestimonialData } from "@/lib/public-testimonial-data";
+import { verifyRecaptchaToken } from "@/lib/testimonial-captcha";
+import { notifySavedTestimonial } from "@/lib/testimonial-notifications";
+import { enforceTestimonialHoneypot } from "@/lib/testimonial-submission-policy";
+import { sendAdminReplyEmail, sendTestimonialAcknowledgement } from "@/lib/contact-email";
+
+export const runtime = "nodejs";
 
 async function verifyCaptcha(token, setting) {
   if (!token || !setting.recaptchaSecretEncrypted) throw new HttpError(422, "Complete the CAPTCHA challenge.");
@@ -13,27 +21,28 @@ async function verifyCaptcha(token, setting) {
   } catch {
     throw new HttpError(503, "CAPTCHA verification is temporarily unavailable.");
   }
-  const response = await fetch("https://www.google.com/recaptcha/api/siteverify", {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ secret, response: token }),
-    cache: "no-store",
-  });
-  if (!response.ok) throw new HttpError(503, "CAPTCHA verification is temporarily unavailable.");
-  const result = await response.json();
-  if (!result.success || (setting.recaptchaVersion === "v3" && (result.action !== "testimonial_submit" || Number(result.score) < setting.recaptchaMinScore))) {
-    throw new HttpError(422, "CAPTCHA verification failed. Please try again.");
-  }
+  await verifyRecaptchaToken(token, secret, setting);
 }
 
 export const POST = route(async (request) => {
-  const input = parse(publicTestimonialBody, await json(request));
   const setting = await getTestimonialSecuritySetting();
-  if (setting.honeypotEnabled && input.website.trim()) throw new HttpError(400, "Unable to submit this testimonial.");
+  if (setting.rateLimitEnabled) {
+    await enforceRateLimit(rateLimitKey(`public-testimonial:${clientIp(request)}`), 5, 15 * 60 * 1000);
+  }
+  const input = parse(publicTestimonialBody, await json(request));
+  enforceTestimonialHoneypot(input.website, setting.honeypotEnabled);
+  const invalidImages = {};
+  for (const field of ["avatarUrl", "companyLogo"]) {
+    if (input[field] && !(await isStoredTestimonialImage(input[field]))) {
+      invalidImages[field] = ["Choose an image uploaded through this form."];
+    }
+  }
+  if (Object.keys(invalidImages).length) throw new HttpError(422, "Choose an image uploaded through this form.", invalidImages);
   const duplicate = await prisma.testimonial.findFirst({
     where: {
       source: "CLIENT_SUBMITTED",
       clientName: { equals: input.clientName, mode: "insensitive" },
+      email: input.email || null,
       company: { equals: input.company, mode: "insensitive" },
       quote: input.quote,
       avatarUrl: input.avatarUrl || null,
@@ -47,36 +56,24 @@ export const POST = route(async (request) => {
     const message = duplicate.status === "PENDING" ? "Your testimonial is already submitted and awaiting review." : "This testimonial has already been submitted.";
     return new Response(JSON.stringify({ id: duplicate.id, message }), { status: 200, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
   }
-  if (setting.rateLimitEnabled) await enforceRateLimit(rateLimitKey(`public-testimonial:${clientIp(request)}`), 5, 15 * 60 * 1000);
   if (setting.captchaEnabled) await verifyCaptcha(input.captchaToken, setting);
 
   const testimonial = await prisma.testimonial.create({
-    data: {
-      quote: input.quote,
-      clientName: input.clientName,
-      position: input.position || null,
-      company: input.company || null,
-      companyLogo: input.companyLogo || null,
-      avatarUrl: input.avatarUrl || null,
-      originTag: input.originTag || null,
-      source: "CLIENT_SUBMITTED",
-      status: "PENDING",
-      active: false,
-      featured: false,
-      sample: false,
-      reviewedAt: null,
-      version: 0,
-    },
+    data: clientSubmittedTestimonialData(input),
     select: { id: true },
   });
 
-  if (setting.emailNotificationsEnabled && process.env.CONTACT_NOTIFICATION_EMAIL?.trim()) {
-    await sendAdminReplyEmail(
-      process.env.CONTACT_NOTIFICATION_EMAIL.trim(),
-      "New testimonial awaiting review | GlobalTech",
-      `A new testimonial was submitted by ${input.clientName}${input.company ? ` (${input.company})` : ""}.\n\n${input.quote}\n\nReview it in the GlobalTech admin dashboard.`,
-    );
-  }
+  after(async () => {
+    await notifySavedTestimonial({
+      id: testimonial.id,
+      clientName: input.clientName,
+      company: input.company,
+      quote: input.quote,
+      email: input.email,
+      emailNotificationsEnabled: setting.emailNotificationsEnabled,
+      adminRecipient: process.env.CONTACT_NOTIFICATION_EMAIL?.trim(),
+    }, { sendAdmin: sendAdminReplyEmail, sendCustomer: sendTestimonialAcknowledgement });
+  });
 
   return new Response(JSON.stringify({ id: testimonial.id, message: "Thank you. Your testimonial has been submitted for review." }), { status: 201, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 });
