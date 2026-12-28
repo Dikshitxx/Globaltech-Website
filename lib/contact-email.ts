@@ -38,6 +38,26 @@ function senderAddress(value: string) {
   return isEmail(address) ? address : "";
 }
 
+function safeMailErrorContext(error: unknown) {
+  const context: { errorType: string; code?: string; command?: string; responseCode?: number } = {
+    errorType: error instanceof Error && /^[A-Za-z][A-Za-z0-9]{0,63}$/.test(error.name)
+      ? error.name
+      : "UnknownError",
+  };
+  if (!(error instanceof Error)) return context;
+
+  if ("code" in error && typeof error.code === "string" && /^[A-Z0-9_]{1,32}$/.test(error.code)) {
+    context.code = error.code;
+  }
+  if ("command" in error && typeof error.command === "string" && /^[A-Z _-]{1,32}$/.test(error.command)) {
+    context.command = error.command;
+  }
+  if ("responseCode" in error && typeof error.responseCode === "number" && Number.isInteger(error.responseCode) && error.responseCode >= 100 && error.responseCode <= 599) {
+    context.responseCode = error.responseCode;
+  }
+  return context;
+}
+
 function readSmtpConfig():
   | { status: "ready"; host: string; port: number; secure: boolean; user: string; pass: string; from: string }
   | { status: "not-configured" | "invalid-config" } {
@@ -100,7 +120,8 @@ async function deliver(email: Email): Promise<Delivery> {
       ...(email.html ? { html: email.html } : {}),
     });
     return "sent";
-  } catch {
+  } catch (error) {
+    console.error("SMTP email delivery failed.", safeMailErrorContext(error));
     return "failed";
   } finally {
     transport?.close();
