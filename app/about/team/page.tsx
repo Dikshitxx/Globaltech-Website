@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { Mail, MessageCircle } from "lucide-react";
 import Footer from "@/components/layout/footer";
+import { getPublishedTeamMembers } from "@/lib/team-members";
+import { getTeamMemberInitials, hasTeamMemberPhoto } from "@/lib/team-member-presentation";
 
 export const metadata: Metadata = {
   title: "Meet Our Team | GlobalTech Nepal",
@@ -63,7 +66,91 @@ function ExperienceIcon({ name }: { name: (typeof experienceAreas)[number]["icon
   );
 }
 
-export default function TeamPage() {
+type TeamMember = Awaited<ReturnType<typeof getPublishedTeamMembers>>[number];
+
+function MemberCards({ members }: { members: TeamMember[] }) {
+  if (!members.length) {
+    return <p className="m-0 rounded-2xl border border-dashed border-[#CFE3FA] bg-white/70 px-5 py-6 text-sm leading-6 text-[#64748B]">Profiles will appear here when they are published.</p>;
+  }
+
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {members.map((member) => (
+        <article className="overflow-hidden rounded-[22px] border border-[#DCE9F7] bg-white shadow-[0_12px_34px_rgba(15,39,70,0.06)]" key={member.id}>
+          <div className="relative aspect-[4/3] overflow-hidden bg-[#EAF3FF]">
+            {hasTeamMemberPhoto(member.image) ? (
+              <Image alt={member.name} className="object-cover" fill sizes="(min-width: 1024px) 31vw, (min-width: 640px) 47vw, 100vw" src={member.image} />
+            ) : (
+              <div aria-hidden="true" className="grid h-full place-items-center text-5xl font-bold tracking-[-0.06em] text-[#1685E8]/55">{getTeamMemberInitials(member.name)}</div>
+            )}
+          </div>
+          <div className="p-5 sm:p-6">
+            <h4 className="m-0 text-xl font-semibold tracking-[-0.035em] text-[#111827]">{member.name}</h4>
+            <p className="mb-0 mt-1 text-sm font-semibold text-[#087BEE]">{member.position}</p>
+            {member.bio && <p className="mb-0 mt-4 whitespace-pre-line text-sm leading-6 text-[#52647D]">{member.bio}</p>}
+            {(member.email || member.linkedInUrl || member.whatsapp) && (
+              <div aria-label={`${member.name} contact links`} className="mt-5 flex gap-2 border-t border-[#E6EEF7] pt-4" role="group">
+                {member.email && (
+                  <a
+                    aria-label={`Email ${member.name}`}
+                    className="grid h-10 w-10 place-items-center rounded-full border border-[#DCE9F7] text-[#087BEE] transition-colors hover:border-[#087BEE] hover:bg-[#EAF3FF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087BEE]"
+                    href={`mailto:${member.email}`}
+                    title={`Email ${member.name}`}
+                  >
+                    <Mail aria-hidden="true" size={18} strokeWidth={1.8} />
+                  </a>
+                )}
+                {member.linkedInUrl && (
+                  <a
+                    aria-label={`View ${member.name} on LinkedIn`}
+                    className="grid h-10 w-10 place-items-center rounded-full border border-[#DCE9F7] text-[#087BEE] transition-colors hover:border-[#087BEE] hover:bg-[#EAF3FF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087BEE]"
+                    href={member.linkedInUrl}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                    title={`View ${member.name} on LinkedIn`}
+                  >
+                    <svg aria-hidden="true" className="h-[18px] w-[18px] fill-current" viewBox="0 0 24 24">
+                      <path d="M5.2 8.4H2.1V21h3.1V8.4ZM3.65 6.7c1 0 1.8-.8 1.8-1.8S4.65 3.1 3.65 3.1 1.85 3.9 1.85 4.9s.8 1.8 1.8 1.8ZM22.15 13.8c0-3.8-2-5.6-4.7-5.6-2.2 0-3.2 1.2-3.7 2V8.4h-3.1V21h3.1v-6.2c0-1.6.3-3.2 2.3-3.2s2 1.9 2 3.3V21h3.1v-7.2Z" />
+                    </svg>
+                  </a>
+                )}
+                {member.whatsapp && (
+                  <a
+                    aria-label={`Message ${member.name} on WhatsApp`}
+                    className="grid h-10 w-10 place-items-center rounded-full border border-[#DCE9F7] text-[#087BEE] transition-colors hover:border-[#087BEE] hover:bg-[#EAF3FF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087BEE]"
+                    href={`https://wa.me/${member.whatsapp}`}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                    title={`Message ${member.name} on WhatsApp`}
+                  >
+                    <MessageCircle aria-hidden="true" size={18} strokeWidth={1.8} />
+                  </a>
+                )}
+              </div>
+            )}
+          </div>
+        </article>
+      ))}
+    </div>
+  );
+}
+
+export default async function TeamPage() {
+  const members = await getPublishedTeamMembers();
+  const byDepartment = new Map<string, TeamMember[]>();
+  for (const member of members) {
+    const departmentMembers = byDepartment.get(member.department) ?? [];
+    departmentMembers.push(member);
+    byDepartment.set(member.department, departmentMembers);
+  }
+  const departmentGroups = [...byDepartment.entries()].sort(([firstDepartment, firstMembers], [secondDepartment, secondMembers]) => {
+    const firstIsLeadership = firstDepartment === "Leadership & Management";
+    const secondIsLeadership = secondDepartment === "Leadership & Management";
+    if (firstIsLeadership !== secondIsLeadership) return firstIsLeadership ? -1 : 1;
+    return firstMembers[0].departmentOrder - secondMembers[0].departmentOrder ||
+      firstDepartment.localeCompare(secondDepartment);
+  });
+
   return (
     <>
       <main className="min-w-0 flex-1">
@@ -141,12 +228,30 @@ export default function TeamPage() {
               ))}
             </div>
 
-            <aside className="mt-7 grid gap-4 rounded-[22px] border border-[#CFE3FA] bg-[#EAF3FF] p-5 sm:mt-9 sm:grid-cols-[0.28fr_1fr] sm:items-center sm:gap-8 sm:p-7">
-              <p className="m-0 text-xs font-bold uppercase tracking-[0.14em] text-[#087BEE]">Individual profiles</p>
-              <p className="m-0 max-w-[760px] text-sm leading-6 text-[#52647D] sm:text-base sm:leading-7">
-                Verified names, roles, biographies and portraits for individual team members are not included in the company information available for this page. We have kept personal profiles unpublished until GlobalTech approves those details.
-              </p>
-            </aside>
+          </div>
+        </section>
+
+        <section aria-labelledby="team-members-heading" className="bg-[#F8FBFF] px-5 py-16 sm:px-8 sm:py-20 lg:px-10 lg:py-24">
+          <div className="mx-auto max-w-[1240px]">
+            <div className="mb-9 max-w-[700px] sm:mb-12">
+              <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-[#087BEE]">People at GlobalTech</p>
+              <h2 className="m-0 text-[clamp(2rem,4vw,3.4rem)] font-bold leading-[1.02] tracking-[-0.05em] text-[#111827]" id="team-members-heading">Our Team</h2>
+              <p className="mb-0 mt-4 text-base leading-7 text-[#64748B] sm:text-lg sm:leading-8">Meet the people whose published profiles share the work behind GlobalTech.</p>
+            </div>
+
+            {departmentGroups.length ? (
+              <div className="space-y-10 sm:space-y-14">
+                {departmentGroups.map(([department, departmentMembers], index) => {
+                  const headingId = `team-department-${index}`;
+                  return (
+                    <section aria-labelledby={headingId} key={department}>
+                      <h3 className="mb-4 mt-0 text-2xl font-semibold tracking-[-0.04em] text-[#111827] sm:mb-5 sm:text-3xl" id={headingId}>{department}</h3>
+                      <MemberCards members={departmentMembers} />
+                    </section>
+                  );
+                })}
+              </div>
+            ) : <p className="m-0 text-sm leading-6 text-[#64748B]">No team profiles have been published yet.</p>}
           </div>
         </section>
 

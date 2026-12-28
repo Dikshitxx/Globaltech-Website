@@ -22,6 +22,7 @@ import {
   MessageSquareQuote,
   UserCheck,
   UserCog,
+  Users,
 } from "lucide-react";
 import { directory } from "@/lib/admin/directory";
 import { resourcePermission } from "@/lib/admin/permissions";
@@ -33,6 +34,7 @@ const icons = {
   products: Archive,
   services: BriefcaseBusiness,
   clients: Building2,
+  team: Users,
   testimonials: MessageSquareQuote,
   categories: FolderTree,
   sections: Layers,

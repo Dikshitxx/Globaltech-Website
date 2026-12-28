@@ -53,31 +53,54 @@ model TechnologyPartner {
   @@index([active, position, slug])
 }
 
+model TeamMember {
+  id              Int      @id @default(autoincrement())
+  name            String   @db.VarChar(191)
+  position        String   @db.VarChar(191)
+  department      String   @db.VarChar(120)
+  departmentOrder Int      @default(0)
+  isCeo           Boolean  @default(false)
+  seedKey         String?  @unique @db.VarChar(80)
+  image           String?  @db.VarChar(512)
+  bio             String?  @db.Text
+  email           String?  @db.VarChar(254)
+  linkedInUrl     String?  @db.VarChar(512)
+  whatsapp        String?  @db.VarChar(15)
+  displayOrder    Int      @default(0)
+  published       Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([department, published, displayOrder, id])
+  @@index([published, departmentOrder, department, displayOrder, id])
+  @@index([published, displayOrder, id])
+}
+
 model Testimonial {
-  id           Int      @id @default(autoincrement())
-  quote        String   @db.Text
-  clientName   String   @db.VarChar(191)
-  email        String?  @db.VarChar(254)
+  id           Int               @id @default(autoincrement())
+  quote        String            @db.Text
+  clientName   String            @db.VarChar(191)
+  email        String?           @db.VarChar(254)
   consentAt    DateTime?
-  position     String?  @db.VarChar(191)
-  company      String?  @db.VarChar(191)
-  companyLogo  String?  @db.VarChar(512)
-  avatarUrl    String?  @db.VarChar(512)
-  clientType   String?  @db.VarChar(80)
-  city         String?  @db.VarChar(120)
+  position     String?           @db.VarChar(191)
+  company      String?           @db.VarChar(191)
+  companyLogo  String?           @db.VarChar(512)
+  avatarUrl    String?           @db.VarChar(512)
+  clientType   String?           @db.VarChar(80)
+  city         String?           @db.VarChar(120)
   latitude     Float?
   longitude    Float?
-  active       Boolean  @default(false)
-  featured     Boolean  @default(false)
-  sample       Boolean  @default(false)
+  active       Boolean           @default(false)
+  featured     Boolean           @default(false)
+  sample       Boolean           @default(false)
   status       TestimonialStatus @default(APPROVED)
-  source       String   @default("LEGACY") @db.VarChar(32)
-  originTag    String?  @db.VarChar(191)
+  source       String            @default("LEGACY") @db.VarChar(32)
+  originTag    String?           @db.VarChar(191)
   reviewedAt   DateTime?
-  version      Int      @default(0)
-  displayOrder Int      @default(0)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  version      Int               @default(0)
+  displayOrder Int               @default(0)
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
 
   @@index([active, displayOrder, id])
   @@index([active, featured, displayOrder, id])
@@ -101,16 +124,16 @@ model TestimonialSecuritySetting {
 }
 
 model NewsletterSubscriber {
-  id                      Int       @id @default(autoincrement())
-  email                   String    @unique @db.VarChar(254)
-  confirmationTokenHash   String?   @unique @db.Char(64)
-  confirmationExpiresAt   DateTime?
-  confirmationSentAt      DateTime?
-  unsubscribeTokenHash    String    @unique @db.Char(64)
-  confirmedAt             DateTime?
-  unsubscribedAt          DateTime?
-  createdAt               DateTime  @default(now())
-  updatedAt               DateTime  @updatedAt
+  id                    Int       @id @default(autoincrement())
+  email                 String    @unique @db.VarChar(254)
+  confirmationTokenHash String?   @unique @db.Char(64)
+  confirmationExpiresAt DateTime?
+  confirmationSentAt    DateTime?
+  unsubscribeTokenHash  String    @unique @db.Char(64)
+  confirmedAt           DateTime?
+  unsubscribedAt        DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
 
   @@index([confirmedAt, unsubscribedAt])
   @@index([confirmationExpiresAt])

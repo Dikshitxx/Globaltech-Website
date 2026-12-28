@@ -27,11 +27,11 @@ export async function download(url, name, options) {
 
 /** Upload one still image through the shared admin image endpoint; resolves its /media URL.
  * Same limits as every admin editor: JPG, PNG, WebP or AVIF, 8 MB, re-encoded server side. */
-export async function uploadImage(file) {
+export async function uploadImage(file, endpoint = "/api/v1/admin/images") {
   if (!["image/jpeg", "image/png", "image/webp", "image/avif"].includes(file.type))
     throw new Error("Use a JPG, PNG, WebP or AVIF image.");
   if (file.size > 8388608) throw new Error("Choose an image under 8 MB.");
-  const res = await binaryRequest("/api/v1/admin/images", {
+  const res = await binaryRequest(endpoint, {
     method: "POST",
     body: file,
     headers: { "Content-Type": file.type },

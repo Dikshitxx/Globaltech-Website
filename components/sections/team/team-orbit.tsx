@@ -1,11 +1,13 @@
 "use client";
 
 import Image from "next/image";
+import { getTeamMemberInitials, hasTeamMemberPhoto } from "@/lib/team-member-presentation";
 import styles from "./team-orbit.module.css";
 
 type TeamMember = {
+  id: number;
   name: string;
-  image: string;
+  image: string | null;
 };
 
 type TeamOrbitProps = {
@@ -16,12 +18,12 @@ type TeamOrbitProps = {
 export default function TeamOrbit({ members, moreCount }: TeamOrbitProps) {
   const orbitItems = [
     ...members.map((member) => ({ kind: "member" as const, member })),
-    { kind: "more" as const },
+    ...(moreCount > 0 ? [{ kind: "more" as const }] : []),
   ];
 
   return (
     <div
-      aria-label={`GlobalTech team orbit; portraits unavailable for ${members.map((member) => member.name).join(", ")} and ${moreCount} more team members`}
+      aria-label={members.length ? `GlobalTech published team profiles for ${members.map((member) => member.name).join(", ")}${moreCount ? ` and ${moreCount} more team members` : ""}` : "No team profiles have been published yet"}
       className={styles.orbit}
       role="img"
     >
@@ -41,28 +43,35 @@ export default function TeamOrbit({ members, moreCount }: TeamOrbitProps) {
 
         {orbitItems.map((item, index) => {
           const angle = ((index * (360 / orbitItems.length) - 90) * Math.PI) / 180;
+          const hasPhoto = item.kind === "member" && hasTeamMemberPhoto(item.member.image);
           const position = {
             left: `${50 + Math.cos(angle) * 39}%`,
             top: `${50 + Math.sin(angle) * 39}%`,
           };
 
           return (
-            <span className={styles.node} key={item.kind === "member" ? item.member.name : "more"} style={position}>
+            <span className={styles.node} key={item.kind === "member" ? item.member.id : "more"} style={position}>
               <span className={styles.counterRotation}>
                 {item.kind === "member" ? (
                   <span
-                    aria-label={`${item.member.name}, portrait unavailable`}
+                    aria-label={`${item.member.name}, ${hasPhoto ? "profile portrait" : "profile image unavailable"}`}
                     className={styles.avatarTrigger}
                     role="img"
                     tabIndex={0}
                   >
-                    <Image
-                      alt=""
-                      className={styles.avatarImage}
-                      fill
-                      sizes="(max-width: 767px) 40px, 48px"
-                      src={item.member.image}
-                    />
+                    {hasPhoto ? (
+                      <Image
+                        alt=""
+                        className={styles.avatarImage}
+                        fill
+                        sizes="(max-width: 767px) 40px, 48px"
+                        src={item.member.image!}
+                      />
+                    ) : (
+                      <span aria-hidden="true" className={`${styles.avatarImage} grid place-items-center bg-white text-sm font-semibold text-[#087BEE]`}>
+                        {getTeamMemberInitials(item.member.name)}
+                      </span>
+                    )}
                     <span aria-hidden="true" className={styles.tooltip}>
                       {item.member.name}
                     </span>

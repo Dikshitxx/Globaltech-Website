@@ -16,6 +16,7 @@
     "services:migrate": "npm run prisma:generate && tsx scripts/migrate-services.ts",
     "products:migrate": "npm run prisma:generate && tsx scripts/migrate-products.ts",
     "partners:seed": "npm run prisma:generate && tsx scripts/seed-technology-partners.ts",
+    "team:seed": "npm run prisma:generate && tsx scripts/seed-team-members.ts",
     "admin:create": "tsx scripts/create-admin.ts"
   },
   "dependencies": {

@@ -1,0 +1,2 @@
+ALTER TABLE "TeamMember"
+  ADD COLUMN "isCeo" BOOLEAN NOT NULL DEFAULT false;
