@@ -1,8 +1,7 @@
 
-require("dotenv").config();
-const nodemailer = require("nodemailer");
-
 async function testSMTP() {
+  await import("dotenv/config");
+  const { default: nodemailer } = await import("nodemailer");
   const transporter = nodemailer.createTransport({
     host: process.env.SMTP_HOST,
     port: Number(process.env.SMTP_PORT),

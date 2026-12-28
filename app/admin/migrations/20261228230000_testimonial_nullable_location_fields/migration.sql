@@ -1,0 +1,4 @@
+ALTER TABLE "Testimonial" ALTER COLUMN "clientType" DROP NOT NULL;
+ALTER TABLE "Testimonial" ALTER COLUMN "city" DROP NOT NULL;
+ALTER TABLE "Testimonial" ALTER COLUMN "latitude" DROP NOT NULL;
+ALTER TABLE "Testimonial" ALTER COLUMN "longitude" DROP NOT NULL;
