@@ -18,7 +18,6 @@ import {
   Layers,
   Mail,
   ShieldCheck,
-  Star,
   MessageSquareQuote,
   UserCheck,
   UserCog,
@@ -47,7 +46,6 @@ const icons = {
   faqs: HelpCircle,
   messages: Inbox,
   newsletter: Mail,
-  reviews: Star,
   settings: Settings2,
 };
 

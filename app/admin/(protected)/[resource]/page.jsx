@@ -107,20 +107,8 @@ export default async function ResourcePage({ params, searchParams }) {
     );
   }
   try {
-    const [page, categories, sections] = await Promise.all([
-      listAdmin(resource, { dir: def.asc ? "asc" : "desc", ...query }),
-      [],
-      null,
-    ]);
-    data = page;
-    options = {
-      categories,
-      sections: sections && {
-        id: sections.id,
-        name: sections.name,
-        values: sections.values.map(({ _count, ...v }) => ({ ...v, products: _count.sections })),
-      },
-    };
+    data = await listAdmin(resource, { dir: def.asc ? "asc" : "desc", ...query });
+    options = { categories: [] };
   } catch (e) {
     if (e.status === 404) notFound();
     if (e.status !== 422 && e.name !== "ZodError") throw e;
@@ -141,7 +129,6 @@ export default async function ResourcePage({ params, searchParams }) {
           data={data}
           options={options}
           params={query}
-          canBulk={can(access, "products.edit")}
         />
       ) : (
         <Notice>

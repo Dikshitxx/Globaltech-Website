@@ -78,7 +78,7 @@ export function PhoneInputs({ bind, errors }) {
 }
 
 /** Upload with the shared admin image pipeline; the URL is saved by the surrounding form. */
-export function AvatarField({ value, onChange, name }) {
+export function AvatarField({ value, onChange, name, editing }) {
   const input = useRef(null),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
@@ -91,7 +91,7 @@ export function AvatarField({ value, onChange, name }) {
     try {
       if (!/^image\/(jpeg|png|webp|avif|gif)$/.test(file.type)) throw new Error("Choose a JPEG, PNG, WebP, AVIF or GIF image.");
       if (file.size > 8388608) throw new Error("Choose an image under 8 MB.");
-      const res = await binaryRequest("/api/v1/admin/images", { method: "POST", body: file, headers: { "Content-Type": file.type } });
+      const res = await binaryRequest(`/api/v1/admin/images/staff?mode=${editing ? "edit" : "create"}`, { method: "POST", body: file, headers: { "Content-Type": file.type } });
       onChange((await res.json()).url);
     } catch (err) {
       setError(err.message);
@@ -193,7 +193,7 @@ export function StaffForm({ staff }) {
       <p className="ops-label">{editing ? "Staff / details" : "Staff / new account"}</p>
       <Status message={s.message} />
       <fieldset disabled={s.busy} className="ops-grid">
-        <AvatarField value={s.form.avatarUrl} name={s.form} onChange={(avatarUrl) => s.setForm((f) => ({ ...f, avatarUrl }))} />
+        <AvatarField value={s.form.avatarUrl} name={s.form} editing={editing} onChange={(avatarUrl) => s.setForm((f) => ({ ...f, avatarUrl }))} />
         <Field label="First name" name="firstName" error={s.errors.firstName}>
           <input {...s.bind("firstName")} autoComplete="off" maxLength={60} />
         </Field>

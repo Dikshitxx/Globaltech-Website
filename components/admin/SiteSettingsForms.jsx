@@ -1,14 +1,12 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Save, Send } from "lucide-react";
+import { Save } from "lucide-react";
 import { request } from "./client";
 import {
-  SMTP_ENCRYPTIONS,
   contactSettingsSchema,
   mapEmbedSrc,
   recaptchaSettingsSchema,
-  smtpSettingsSchema,
   zodErrors,
 } from "@/lib/site-settings.shared";
 import { Field, SecretInput } from "./StaffForms";
@@ -167,127 +165,6 @@ export function ContactSettingsForm({ initial, canEdit }) {
           </div>
         </section>
       </fieldset>
-      <SaveBar canEdit={canEdit} busy={busy} />
-    </form>
-  );
-}
-
-/* ---------- Email (SMTP) ---------- */
-export function SmtpSettingsForm({ initial, canEdit, envSummary, testTo }) {
-  const router = useRouter();
-  const blank = { ...initial, password: "", clearPassword: false };
-  const { form, setForm, set, err, bind, checked, run, busy } = useSettingsForm(blank, smtpSettingsSchema);
-  const [to, setTo] = useState(testTo || "");
-  const [stored, setStored] = useState({ hasPassword: initial.hasPassword, passwordUnreadable: initial.passwordUnreadable });
-
-  async function save(e) {
-    e.preventDefault();
-    const data = checked();
-    if (!data) return;
-    const saved = await run("save", () => request("admin/settings/smtp", "PUT", data));
-    if (saved) {
-      setForm({ ...saved.settings, password: "", clearPassword: false });
-      setStored({ hasPassword: saved.settings.hasPassword, passwordUnreadable: saved.settings.passwordUnreadable });
-      toast.success(saved.settings.enabled ? "Email settings saved. New emails use this server." : "Saved. Emails use the server's default settings.");
-      router.refresh();
-    }
-  }
-  async function test() {
-    const data = checked();
-    if (!data) return;
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to.trim())) {
-      toast.error("Enter the address to send the test email to.");
-      return;
-    }
-    const sent = await run("test", () => request("admin/settings/smtp/test", "POST", { to: to.trim(), settings: data }));
-    if (sent) toast.success(`Test email sent to ${to.trim()} via ${sent.host} (${sent.via}).`);
-  }
-
-  return (
-    <form className="ops-form" onSubmit={save} noValidate>
-      <fieldset disabled={!canEdit || Boolean(busy)} className="ops-invoice-stack">
-        <section className="ops-card">
-          <p className="ops-label">Outgoing mail server</p>
-          <p className="ops-help">
-            Used for verification codes, contact notifications and replies. While this is off, emails use the server
-            defaults ({envSummary}).
-          </p>
-          <div className="ops-grid">
-            <Check label="Use these SMTP settings" checked={form.enabled} onChange={(v) => set("enabled", v)} />
-            <span />
-            <Field label="SMTP host" name="host" error={err("host")}>
-              <input {...bind("host")} maxLength={190} autoComplete="off" placeholder="smtp.example.com" />
-            </Field>
-            <Field label="Port" name="port" error={err("port")} hint="587 for TLS, 465 for SSL, 25 or 1025 for none.">
-              <input {...bind("port")} inputMode="numeric" maxLength={5} />
-            </Field>
-            <Field label="Encryption" name="encryption" error={err("encryption")}>
-              <select {...bind("encryption")}>
-                {SMTP_ENCRYPTIONS.map((v) => (
-                  <option key={v} value={v}>
-                    {v === "none" ? "None" : v.toUpperCase()}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            <Field label="Username" name="username" error={err("username")}>
-              <input {...bind("username")} maxLength={190} autoComplete="off" />
-            </Field>
-            <Field
-              label="Password"
-              name="password"
-              wide
-              error={err("password")}
-              hint={
-                stored.passwordUnreadable
-                  ? "The saved password can't be read (the server key changed). Enter it again."
-                  : stored.hasPassword
-                    ? "A password is saved and never shown. Leave empty to keep it."
-                    : "No password saved."
-              }
-            >
-              <SecretInput
-                {...bind("password")}
-                label="SMTP password"
-                maxLength={500}
-                autoComplete="new-password"
-                placeholder={stored.hasPassword ? "•••••••• (saved)" : ""}
-                disabled={form.clearPassword}
-              />
-            </Field>
-            {stored.hasPassword && (
-              <Check label="Remove the saved password" checked={form.clearPassword} onChange={(v) => set("clearPassword", v)} />
-            )}
-          </div>
-        </section>
-        <section className="ops-card">
-          <p className="ops-label">Sender</p>
-          <div className="ops-grid">
-            <Field label="Sender name" name="fromName" error={err("fromName")}>
-              <input {...bind("fromName")} maxLength={80} />
-            </Field>
-            <Field label="Sender email" name="fromEmail" error={err("fromEmail")}>
-              <input {...bind("fromEmail")} type="email" maxLength={254} autoComplete="off" />
-            </Field>
-          </div>
-        </section>
-      </fieldset>
-      {canEdit && (
-        <section className="ops-card ops-smtp-test">
-          <p className="ops-label">Send a test email</p>
-          <p className="ops-help">Sends with the values above, saved or not, so you can check them before saving.</p>
-          <div className="ops-inline-form">
-            <label>
-              <span className="ops-sr">Send the test to</span>
-              <input type="email" value={to} onChange={(e) => setTo(e.target.value)} placeholder="you@example.com" maxLength={254} disabled={Boolean(busy)} />
-            </label>
-            <button type="button" className="ops-btn" disabled={Boolean(busy)} onClick={test}>
-              <Send size={15} aria-hidden /> {busy === "test" ? "Sending…" : "Send test email"}
-            </button>
-          </div>
-          {err("to") && <small className="ops-error">{err("to").join(" ")}</small>}
-        </section>
-      )}
       <SaveBar canEdit={canEdit} busy={busy} />
     </form>
   );

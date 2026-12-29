@@ -2,7 +2,6 @@ import Link from "next/link";
 import { ArrowDownUp, ChevronLeft, ChevronRight, ImageOff, Search } from "lucide-react";
 import { directory, human, tableUrl } from "@/lib/admin/directory";
 import { Action, Badge } from "./Panel";
-import { BulkToolbar, RowCheck, SelectAll, SelectionScope } from "./ProductSelection";
 
 const stack = (primary, secondary) => (
   <div className="ops-cell">
@@ -28,18 +27,6 @@ function columns(resource) {
       ],
       ["Product", "name", (record) => stack(record.name, record.code || record.slug)],
       ["Category", "", (record) => record.category.name],
-      [
-        "Homepage sections",
-        "",
-        (record) =>
-          record.sections?.length ? (
-            <div className="ops-chips ops-chips-tight">
-              {record.sections.map((section) => (
-                <span className="ops-chip" key={section.value.id}>{section.value.value}</span>
-              ))}
-            </div>
-          ) : <span className="ops-weak">—</span>,
-      ],
       ["Status", "status", (record) => <Badge value={record.status} />],
     ];
   if (resource === "categories")
@@ -67,15 +54,14 @@ function Select({ name, label, options, value, all }) {
   );
 }
 
-export function AdminTable({ resource, data, params, options, canBulk = false }) {
+export function AdminTable({ resource, data, params, options }) {
   const definition = directory[resource];
   const sort = params.sort || definition.sorts[0];
   const direction = params.dir || (definition.asc ? "asc" : "desc");
   const cols = columns(resource);
   const pages = Math.max(1, Math.ceil(data.total / data.pageSize));
   const href = (overrides) => tableUrl(resource, params, overrides);
-  const bulk = resource === "products" && canBulk;
-  const card = (
+  return (
     <section className="ops-card">
       <div className="ops-cardhead">
         <div>
@@ -110,15 +96,6 @@ export function AdminTable({ resource, data, params, options, canBulk = false })
             options={[["1", "Visible"], ["0", "Hidden"]]}
           />
         )}
-        {bulk && options.sections?.values.length > 0 && (
-          <Select
-            name="sectionId"
-            label="Homepage section"
-            all="Any section"
-            value={params.sectionId}
-            options={options.sections.values.map((section) => [section.id, section.value])}
-          />
-        )}
         {resource === "products" && (
           <Select
             name="categoryId"
@@ -146,14 +123,12 @@ export function AdminTable({ resource, data, params, options, canBulk = false })
         />
         <button className="ops-btn ops-primary">Apply</button>
         <Link className="ops-link" href={`/admin/${resource}`}>Reset</Link>
-        {bulk && <BulkToolbar />}
       </form>
       {data.rows.length ? (
         <div className="ops-scroll" tabIndex={0} role="region" aria-label={`${definition.name} results`}>
           <table>
             <thead>
               <tr>
-                {bulk && <th className="ops-select-cell"><SelectAll /></th>}
                 {cols.map(([label, key]) => (
                   <th key={label} aria-sort={key === sort ? direction === "asc" ? "ascending" : "descending" : undefined}>
                     {key ? (
@@ -169,7 +144,6 @@ export function AdminTable({ resource, data, params, options, canBulk = false })
             <tbody>
               {data.rows.map((record) => (
                 <tr key={record.id}>
-                  {bulk && <td className="ops-select-cell" data-label="Select"><RowCheck id={record.id} name={record.name} /></td>}
                   {cols.map(([label, , cell]) => <td key={label} data-label={label}>{cell(record)}</td>)}
                   <td><Action href={`/admin/${resource}/${record.id}`}>{definition.create ? "Edit" : "View"}</Action></td>
                 </tr>
@@ -189,13 +163,4 @@ export function AdminTable({ resource, data, params, options, canBulk = false })
       </footer>
     </section>
   );
-  return bulk ? (
-    <SelectionScope
-      key={data.rows.map((record) => record.id).join("-")}
-      ids={data.rows.map((record) => record.id)}
-      sections={options.sections}
-    >
-      {card}
-    </SelectionScope>
-  ) : card;
 }

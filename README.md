@@ -2,6 +2,14 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
+Configure `RECAPTCHA_ENCRYPTION_KEY` with a stable, private value before saving reCAPTCHA settings. Generate one with:
+
+```bash
+node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"
+```
+
+Keep the generated value in the deployment environment only. Do not use a `NEXT_PUBLIC_` variable or commit the value.
+
 First, run the development server:
 
 ```bash

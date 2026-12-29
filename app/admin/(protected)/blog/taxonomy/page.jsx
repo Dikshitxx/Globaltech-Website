@@ -19,7 +19,7 @@ export default async function BlogTaxonomy() {
   return (
     <>
       <Back href="/admin/blog">Back to blog</Back>
-      <Heading eyebrow="Content / blog" title="Categories & tags" description="Group posts by category and tag. Each has its own page on the blog, such as /blog/category/news." />
+      <Heading eyebrow="Content / blog" title="Categories & tags" description="Group posts by category and tag. Published article addresses use /blogs/[slug]." />
       <div className="ops-taxonomy">
         <TaxonomyManager kind="categories" rows={JSON.parse(JSON.stringify(categories))} canEdit={canEdit} />
         <TaxonomyManager kind="tags" rows={JSON.parse(JSON.stringify(tags))} canEdit={canEdit} />

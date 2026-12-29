@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, Eye, EyeOff, Mail, MailOpen, Pencil, Save, Send, Trash2, Upload, X } from "lucide-react";
 import { request } from "./client";
+import { BLOG_LISTING_PATH, blogArticlePath } from "@/lib/blog-routes";
 import { blogCategorySchema, blogPostSchema, blogTagSchema, faqSchema, pageSchema, systemPageSchema } from "@/lib/content.shared";
 import { slugify } from "@/lib/slug";
 import { zodErrors } from "@/lib/site-settings.shared";
@@ -190,7 +191,7 @@ export function ImageField({ label, name, value, onChange, error, hint, disabled
 }
 
 /* ---------- SEO ---------- */
-function SeoFields({ form, set, bind, err, path, fallbackTitle, fallbackDescription, disabled }) {
+function SeoFields({ form, set, bind, err, path, fallbackTitle, fallbackDescription, disabled, uploadModule, uploadMode }) {
   const origin = typeof window === "undefined" ? "" : window.location.origin;
   const title = form.metaTitle || fallbackTitle || "Page title";
   const description = form.metaDescription || fallbackDescription || "Add a meta description so search results show a useful summary.";
@@ -215,6 +216,7 @@ function SeoFields({ form, set, bind, err, path, fallbackTitle, fallbackDescript
           error={err("ogImage")}
           hint="Shown when the link is shared. 1200 × 630 px works best."
           disabled={disabled}
+          uploader={(file) => uploadImage(file, `/api/v1/admin/images/${uploadModule}?mode=${uploadMode}`)}
         />
         <div className="ops-wide ops-seo-preview" aria-label="Search result preview">
           <small>
@@ -242,7 +244,7 @@ export function PageForm({ initial, id, kind = "CUSTOM", canSave, canPublish }) 
   const system = kind !== "CUSTOM";
   const { form, set, err, bind, validate, run, busy } = useContentForm(initial);
   const [slugTouched, setSlugTouched] = useState(Boolean(id));
-  const path = system ? { BLOG: "/blog", CONTACT: "/contact", FAQ: "/faq" }[kind] : `/${form.slug || slugify(form.title) || "your-page"}`;
+  const path = system ? { BLOG: BLOG_LISTING_PATH, CONTACT: "/contact", FAQ: "/faq" }[kind] : `/${form.slug || slugify(form.title) || "your-page"}`;
   async function save(e) {
     e.preventDefault();
     const values = {
@@ -317,7 +319,7 @@ export function PageForm({ initial, id, kind = "CUSTOM", canSave, canPublish }) 
             </Field>
           </div>
         </section>
-        <SeoFields form={form} set={set} bind={bind} err={err} path={path} fallbackTitle={form.title} disabled={!canSave} />
+        <SeoFields form={form} set={set} bind={bind} err={err} path={path} fallbackTitle={form.title} disabled={!canSave} uploadModule="pages" uploadMode={id ? "edit" : "create"} />
       </fieldset>
       {canSave && (
         <div className="ops-save">
@@ -391,7 +393,7 @@ export function PostForm({ initial, id, categories, canSave, canPublish }) {
                 }}
               />
             </Field>
-            <Field label="URL slug" name="slug" error={err("slug")} hint={`Address: /blog/${form.slug || "…"}`}>
+            <Field label="URL slug" name="slug" error={err("slug")} hint={`Address: ${blogArticlePath(form.slug || "…")}`}>
               <input
                 {...bind("slug")}
                 maxLength={180}
@@ -413,6 +415,7 @@ export function PostForm({ initial, id, categories, canSave, canPublish }) {
               error={err("featuredImage")}
               hint="Shown on the blog list and at the top of the post."
               disabled={!canSave}
+              uploader={(file) => uploadImage(file, `/api/v1/admin/images/blog?mode=${id ? "edit" : "create"}`)}
             />
           </div>
         </section>
@@ -449,10 +452,12 @@ export function PostForm({ initial, id, categories, canSave, canPublish }) {
           set={set}
           bind={bind}
           err={err}
-          path={`/blog/${form.slug || "…"}`}
+          path={blogArticlePath(form.slug || "…")}
           fallbackTitle={form.title}
           fallbackDescription={form.excerpt || plain.slice(0, 160)}
           disabled={!canSave}
+          uploadModule="blog"
+          uploadMode={id ? "edit" : "create"}
         />
       </fieldset>
       {canSave && (
