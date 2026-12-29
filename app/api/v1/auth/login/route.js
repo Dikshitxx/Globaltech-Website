@@ -1,7 +1,7 @@
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { createAdminSession, setAdminSessionCookie } from "@/lib/auth";
-import { HttpError, json, parse, route } from "@/lib/api";
+import { HttpError, json, parse, requireSameOrigin, route } from "@/lib/api";
 import { prisma } from "@/lib/prisma";
 import { clientIp, enforceRateLimit, rateLimitKey } from "@/lib/rateLimit";
 
@@ -12,13 +12,6 @@ const bodySchema = z.object({
   password: z.string().min(1).max(72).refine((value) => Buffer.byteLength(value, "utf8") <= 72),
 }).strict();
 const DUMMY_PASSWORD_HASH = "$2b$12$mG25lTrXcCiL7LUtUFuIj.SP6tQZ9f9.KY72fHTV6Vy0KTh8pHffS";
-
-function requireSameOrigin(request) {
-  const origin = request.headers.get("origin");
-  if (!origin || origin !== new URL(request.url).origin) {
-    throw new HttpError(403, "This sign-in request was rejected.");
-  }
-}
 
 function hasDatabaseCredentials() {
   try {
@@ -35,7 +28,7 @@ function hasDatabaseCredentials() {
 }
 
 export const POST = route(async (request) => {
-  requireSameOrigin(request);
+  requireSameOrigin(request, "This sign-in request was rejected.");
   if (!hasDatabaseCredentials()) {
     throw new HttpError(503, "Set valid PostgreSQL credentials in .env before signing in. The example values are placeholders.");
   }

@@ -50,7 +50,7 @@ test("Phase 2 CMS APIs persist content, enforce permissions and expose only safe
   });
   const request = (pathName: string, method: string, body?: unknown, authToken = token) => new Request(`http://localhost/api/v1/${pathName}`, {
     method,
-    headers: { cookie: `globaltech_admin_session=${authToken}`, ...(body === undefined ? {} : { "content-type": "application/json" }) },
+    headers: { origin: "http://localhost", cookie: `globaltech_admin_session=${authToken}`, ...(body === undefined ? {} : { "content-type": "application/json" }) },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
   const context = (id: number) => ({ params: Promise.resolve({ id: String(id) }) });
@@ -177,6 +177,18 @@ test("Phase 2 CMS APIs persist content, enforce permissions and expose only safe
         assert.equal(effective.status, "ready");
         if (effective.status === "ready") assert.equal(effective.source, "environment");
       });
+      for (const [key, value] of Object.entries(savedEnv)) {
+        if (value === undefined) delete process.env[key];
+        else process.env[key] = value;
+      }
+
+      for (const key of ["SMTP_HOST", "SMTP_PORT", "SMTP_SECURE", "SMTP_USER", "SMTP_PASS", "MAIL_FROM"]) {
+        delete process.env[key];
+      }
+      for (let attempt = 0; attempt < 5; attempt += 1) {
+        assert.equal((await smtpTest.POST(request("admin/settings/smtp/test", "POST", { to: "test@example.test" }), {})).status, 409);
+      }
+      assert.equal((await smtpTest.POST(request("admin/settings/smtp/test", "POST", { to: "test@example.test" }), {})).status, 429);
       for (const [key, value] of Object.entries(savedEnv)) {
         if (value === undefined) delete process.env[key];
         else process.env[key] = value;

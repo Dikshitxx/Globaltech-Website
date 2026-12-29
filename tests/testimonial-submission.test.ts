@@ -6,7 +6,7 @@ import test from "node:test";
 import sharp from "sharp";
 import { publicTestimonialBody } from "../lib/admin/client-policies.js";
 import { enforceAdminImageUploadLimit, enforceRateLimit, clientIp } from "../lib/rateLimit.js";
-import { HttpError, route } from "../lib/api.js";
+import { HttpError, json, requireSameOrigin, route } from "../lib/api.js";
 import { ingestTestimonialImage, isStoredTestimonialImage } from "../lib/admin/upload.js";
 import { clientSubmittedTestimonialData } from "../lib/public-testimonial-data.js";
 import { verifyRecaptchaToken } from "../lib/testimonial-captcha.js";
@@ -115,6 +115,16 @@ test("uses only an explicitly configured provider IP header, otherwise a direct 
 test("rate limiter returns 429 after its configured count", async () => {
   const records = new Map<string, { count: number; expiresAt: Date }>();
   const rateLimit = {
+    async deleteMany({ where }: { where: { expiresAt: { lte: Date } } }) {
+      let count = 0;
+      for (const [key, record] of records) {
+        if (record.expiresAt <= where.expiresAt.lte) {
+          records.delete(key);
+          count += 1;
+        }
+      }
+      return { count };
+    },
     async upsert({ where, create }: { where: { key: string }; create: { key: string; count: number; expiresAt: Date } }) {
       if (!records.has(where.key)) records.set(where.key, { count: create.count, expiresAt: create.expiresAt });
       return { expiresAt: records.get(where.key)!.expiresAt };
@@ -316,13 +326,69 @@ test("HttpError keeps its status and unexpected errors are returned as generic 5
   assert.equal((await response.json()).message, "Invalid input.");
 
   const originalError = console.error;
-  console.error = () => {};
+  const logged: unknown[][] = [];
+  console.error = (...args: unknown[]) => { logged.push(args); };
   try {
-    const failed = route(async () => { throw new Error("private detail"); });
+    const failed = route(async () => { throw new Error("private detail with a secret value"); });
     const serverError = await failed(new Request("http://localhost:3000"));
     assert.equal(serverError.status, 500);
     assert.equal((await serverError.json()).message, "The request could not be completed.");
+    assert.equal(JSON.stringify(logged).includes("private detail with a secret value"), false);
   } finally {
     console.error = originalError;
+  }
+});
+
+test("JSON request parsing rejects oversized bodies and returns valid JSON", async () => {
+  const valid = await json(new Request("http://localhost:3000/api", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ ok: true }),
+  }));
+  assert.deepEqual(valid, { ok: true });
+
+  const largeBody = `{"value":"${"x".repeat(1024 * 1024)}"}`;
+  await assert.rejects(
+    json(new Request("http://localhost:3000/api", { method: "POST", body: largeBody })),
+    (error) => hasStatus(error, 413),
+  );
+  await assert.rejects(
+    json(new Request("http://localhost:3000/api", { method: "POST", body: "{" })),
+    (error) => hasStatus(error, 400),
+  );
+});
+
+test("same-origin guard rejects missing and cross-origin mutation requests", () => {
+  assert.doesNotThrow(() => requireSameOrigin(new Request("https://site.example/api", {
+    method: "POST",
+    headers: { origin: "https://site.example" },
+  })));
+  assert.throws(() => requireSameOrigin(new Request("https://site.example/api", { method: "POST" })), (error) => hasStatus(error, 403));
+  assert.throws(() => requireSameOrigin(new Request("https://site.example/api", {
+    method: "POST",
+    headers: { origin: "https://attacker.example" },
+  })), (error) => hasStatus(error, 403));
+});
+
+test("production security headers include CSP and enable HSTS only in production", async () => {
+  const { default: nextConfig } = await import("../next.config");
+  const environment = process.env as Record<string, string | undefined>;
+  const previousNodeEnv = environment.NODE_ENV;
+  try {
+    environment.NODE_ENV = "production";
+    const rules = await nextConfig.headers?.();
+    const headers = rules?.find((rule) => rule.source === "/:path*")?.headers ?? [];
+    const values = new Map(headers.map((header) => [header.key.toLowerCase(), header.value]));
+    const csp = values.get("content-security-policy") ?? "";
+    assert.equal(values.get("strict-transport-security"), "max-age=31536000");
+    assert.equal(values.get("x-content-type-options"), "nosniff");
+    assert.equal(values.get("x-frame-options"), "DENY");
+    assert.match(csp, /object-src 'none'/);
+    assert.match(csp, /frame-ancestors 'none'/);
+    assert.match(csp, /www\.google\.com\/recaptcha/);
+    assert.match(csp, /www\.google\.com\/maps/);
+  } finally {
+    if (previousNodeEnv === undefined) delete environment.NODE_ENV;
+    else environment.NODE_ENV = previousNodeEnv;
   }
 });

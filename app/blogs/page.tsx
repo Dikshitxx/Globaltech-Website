@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Footer from "@/components/layout/footer";
 import BlogExplorer from "@/components/blog/blog-explorer";
 import { getFeaturedBlogPost } from "@/lib/blog-posts.shared";
-import { getPublicBlogPosts } from "@/lib/blog-posts";
+import { getFeaturedPublicBlogPost, getPublicBlogCategories, getPublicBlogPostsPage } from "@/lib/blog-posts";
 import { getPublishedCmsPage } from "@/lib/public-content";
 
 export const dynamic = "force-dynamic";
@@ -23,8 +23,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function BlogsPage() {
-  const [posts, page] = await Promise.all([getPublicBlogPosts(), getPublishedCmsPage("BLOG")]);
-  const featuredPost = getFeaturedBlogPost(posts);
+  const [archive, page, featured, categories] = await Promise.all([
+    getPublicBlogPostsPage({ take: 12 }),
+    getPublishedCmsPage("BLOG"),
+    getFeaturedPublicBlogPost(),
+    getPublicBlogCategories(),
+  ]);
+  const featuredPost = featured ?? getFeaturedBlogPost(archive.posts);
+  const posts = [...new Map([...archive.posts, ...(featuredPost ? [featuredPost] : [])].map((post) => [post.slug, post])).values()];
 
   return (
     <>
@@ -96,7 +102,7 @@ export default async function BlogsPage() {
             </section>
           )}
 
-          <BlogExplorer posts={posts} featuredPost={featuredPost} />
+          <BlogExplorer posts={posts} featuredPost={featuredPost} categories={categories} hasMore={archive.hasMore} nextSkip={archive.posts.length} />
         </div>
       </main>
       <Footer />

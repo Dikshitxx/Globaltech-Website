@@ -1,9 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { BlogCard, FeaturedBlogArticle } from "@/components/blog/blog-card";
 import { BlogEmptyState } from "@/components/blog/blog-empty-state";
-import { getBlogCategories, type BlogPost } from "@/lib/blog-posts.shared";
+import type { BlogPost } from "@/lib/blog-posts.shared";
 
 const ALL_CATEGORIES = "All Articles";
 const PAGE_SIZE = 6;
@@ -11,44 +11,119 @@ const PAGE_SIZE = 6;
 export default function BlogExplorer({
   posts,
   featuredPost,
+  categories,
+  hasMore: initialHasMore = false,
+  nextSkip: initialNextSkip = posts.length,
 }: {
   posts: BlogPost[];
   featuredPost?: BlogPost;
+  categories: string[];
+  hasMore?: boolean;
+  nextSkip?: number;
 }) {
+  const [loadedPosts, setLoadedPosts] = useState(posts);
+  const [hasMore, setHasMore] = useState(initialHasMore);
+  const [nextSkip, setNextSkip] = useState(initialNextSkip);
+  const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const initialFilters = useRef(true);
+  const requestVersion = useRef(0);
   const [query, setQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState(ALL_CATEGORIES);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const articles = useMemo(
-    () => posts.filter((post) => post.slug !== featuredPost?.slug),
-    [featuredPost?.slug, posts],
+    () => loadedPosts.filter((post) => post.slug !== featuredPost?.slug),
+    [featuredPost?.slug, loadedPosts],
   );
-  const categories = useMemo(() => getBlogCategories(posts), [posts]);
   const hasActiveFilters = Boolean(query.trim()) || activeCategory !== ALL_CATEGORIES;
   const filteredPosts = useMemo(() => {
-    const normalizedQuery = query.trim().toLocaleLowerCase();
-    const sourcePosts = hasActiveFilters ? posts : articles;
-
-    return sourcePosts.filter((post) => {
-      const matchesCategory =
-        activeCategory === ALL_CATEGORIES || post.category === activeCategory;
-      const searchableContent = [
-        post.title,
-        post.excerpt,
-        post.category,
-        ...post.tags,
-      ]
-        .join(" ")
-        .toLocaleLowerCase();
-
-      return matchesCategory && searchableContent.includes(normalizedQuery);
-    });
-  }, [activeCategory, articles, hasActiveFilters, posts, query]);
+    const sourcePosts = hasActiveFilters ? loadedPosts : articles;
+    return sourcePosts;
+  }, [articles, hasActiveFilters, loadedPosts]);
   const visiblePosts = filteredPosts.slice(0, visibleCount);
+
+  useEffect(() => {
+    if (initialFilters.current) {
+      initialFilters.current = false;
+      return;
+    }
+    const requestId = ++requestVersion.current;
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const params = new URLSearchParams({ skip: "0" });
+        const search = query.trim();
+        if (search) params.set("q", search);
+        if (activeCategory !== ALL_CATEGORIES) params.set("category", activeCategory);
+        const response = await fetch(`/api/v1/blog?${params.toString()}`, { cache: "no-store", signal: controller.signal });
+        const result = await response.json();
+        if (requestId !== requestVersion.current) return;
+        if (!response.ok || !Array.isArray(result.posts) || typeof result.hasMore !== "boolean") throw new Error();
+        setLoadedPosts(result.posts);
+        setHasMore(result.hasMore);
+        setNextSkip(result.posts.length);
+        setVisibleCount(PAGE_SIZE);
+        setLoadError(false);
+      } catch {
+        if (!controller.signal.aborted && requestId === requestVersion.current) {
+          setLoadError(true);
+          setHasMore(true);
+          setNextSkip(0);
+        }
+      } finally {
+        if (!controller.signal.aborted && requestId === requestVersion.current) setLoading(false);
+      }
+    }, 250);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [activeCategory, query]);
+
+  function resetResultsForFilterChange() {
+    requestVersion.current += 1;
+    setVisibleCount(PAGE_SIZE);
+    setLoadedPosts([]);
+    setHasMore(false);
+    setNextSkip(0);
+    setLoading(true);
+    setLoadError(false);
+  }
 
   function clearFilters() {
     setQuery("");
     setActiveCategory(ALL_CATEGORIES);
-    setVisibleCount(PAGE_SIZE);
+    resetResultsForFilterChange();
+  }
+
+  async function loadMore() {
+    setLoadError(false);
+    if (visibleCount < filteredPosts.length) {
+      setVisibleCount((count) => count + PAGE_SIZE);
+      return;
+    }
+    if (!hasMore || loading) return;
+
+    const requestId = ++requestVersion.current;
+    setLoading(true);
+    try {
+      const params = new URLSearchParams({ skip: String(nextSkip) });
+      const search = query.trim();
+      if (search) params.set("q", search);
+      if (activeCategory !== ALL_CATEGORIES) params.set("category", activeCategory);
+      const response = await fetch(`/api/v1/blog?${params.toString()}`, { cache: "no-store" });
+      const result = await response.json();
+      if (requestId !== requestVersion.current) return;
+      if (!response.ok || !Array.isArray(result.posts) || typeof result.hasMore !== "boolean") throw new Error();
+      setLoadedPosts((current) => [...new Map([...current, ...result.posts].map((post) => [post.slug, post])).values()]);
+      setNextSkip((skip) => skip + result.posts.length);
+      setHasMore(result.hasMore);
+      setVisibleCount((count) => count + PAGE_SIZE);
+    } catch {
+      if (requestId === requestVersion.current) setLoadError(true);
+    } finally {
+      if (requestId === requestVersion.current) setLoading(false);
+    }
   }
 
   return (
@@ -85,7 +160,7 @@ export default function BlogExplorer({
             className="min-h-12 w-full rounded-full border border-[#DCE5F0] bg-white/90 py-2 pl-11 pr-14 text-sm text-[#111827] outline-none transition-[border-color,box-shadow] placeholder:text-[#94A3B8] focus:border-[#1685E8] focus:shadow-[0_0_0_3px_rgba(22,133,232,0.12)] lg:pr-12"
             onChange={(event) => {
               setQuery(event.target.value);
-              setVisibleCount(PAGE_SIZE);
+              resetResultsForFilterChange();
             }}
             placeholder="Search articles, topics, tags..."
             type="search"
@@ -97,7 +172,7 @@ export default function BlogExplorer({
               className="absolute right-1 top-1/2 grid h-11 w-11 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-[#64748B] transition-colors hover:bg-[#EEF5FF] hover:text-[#087BEE] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#087BEE] lg:right-2 lg:h-8 lg:w-8"
               onClick={() => {
                 setQuery("");
-                setVisibleCount(PAGE_SIZE);
+                resetResultsForFilterChange();
               }}
               type="button"
             >
@@ -131,8 +206,9 @@ export default function BlogExplorer({
               }`}
               key={category}
               onClick={() => {
+                if (category === activeCategory) return;
                 setActiveCategory(category);
-                setVisibleCount(PAGE_SIZE);
+                resetResultsForFilterChange();
               }}
               type="button"
             >
@@ -143,30 +219,21 @@ export default function BlogExplorer({
       </div>
 
       <p aria-live="polite" className="mb-4 min-h-5 text-sm text-[#64748B]">
-        {filteredPosts.length > 0
-          ? `${filteredPosts.length} ${filteredPosts.length === 1 ? "article" : "articles"}${hasActiveFilters ? " found" : ""}`
+        {loading ? "Loading articles…" : filteredPosts.length > 0
+          ? `${hasActiveFilters ? `${filteredPosts.length} ${filteredPosts.length === 1 ? "article" : "articles"} found` : `${filteredPosts.length} articles`}${hasMore ? " so far" : ""}`
           : ""}
       </p>
 
-      {visiblePosts.length ? (
+      {loading && !filteredPosts.length ? (
+        <p className="py-10 text-center text-sm text-[#64748B]" role="status">Loading articles…</p>
+      ) : visiblePosts.length ? (
         <>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
             {visiblePosts.map((post) => (
               <BlogCard key={post.slug} post={post} />
             ))}
           </div>
-          {visibleCount < filteredPosts.length && (
-            <div className="mt-9 flex justify-center">
-              <button
-                className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full border border-[#C7DDF8] bg-white px-5 text-sm font-semibold text-[#087BEE] transition-[background-color,transform,border-color] hover:-translate-y-0.5 hover:border-[#087BEE] hover:bg-[#F6FAFF] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#087BEE] motion-reduce:transition-none"
-                onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
-                type="button"
-              >
-                Load more articles
-                <span aria-hidden="true">↓</span>
-              </button>
-            </div>
-          )}
+
         </>
       ) : hasActiveFilters ? (
         <BlogEmptyState
@@ -184,6 +251,21 @@ export default function BlogExplorer({
           }
           title={posts.length ? "You’re all caught up." : "The insights archive is just getting started."}
         />
+      )}
+      {loadError && <p className="mt-5 text-center text-sm text-[#B42318]" role="alert">We couldn&apos;t load articles. Please try again.</p>}
+      {(visibleCount < filteredPosts.length || hasMore) && (
+        <div className="mt-9 flex justify-center">
+          <button
+            aria-busy={loading}
+            className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full border border-[#C7DDF8] bg-white px-5 text-sm font-semibold text-[#087BEE] transition-[background-color,transform,border-color] hover:-translate-y-0.5 hover:border-[#087BEE] hover:bg-[#F6FAFF] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#087BEE] motion-reduce:transition-none disabled:cursor-wait disabled:opacity-60"
+            disabled={loading}
+            onClick={loadMore}
+            type="button"
+          >
+            {loading ? "Loading articles..." : loadError ? "Try again" : "Load more articles"}
+
+          </button>
+        </div>
       )}
       </section>
     </>

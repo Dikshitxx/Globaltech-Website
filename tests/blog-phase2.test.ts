@@ -35,7 +35,7 @@ test("sanitizer retains the blog editor's formatting, links and uploaded images"
 
 test("blog APIs import drafts, store safe editor HTML, enforce permissions and reveal schedules by request time", { skip: !testDatabaseUrl }, async () => {
   process.env.DATABASE_URL = testDatabaseUrl!;
-  const [{ prisma }, { getDemoBlogPostsForImport }, { importDemoBlogPosts }, blogRoutes, blogDetailRoutes, categoryRoutes, categoryDetailRoutes, tagRoutes, tagDetailRoutes, imageRoutes, blogQueries] = await Promise.all([
+  const [{ prisma }, { getDemoBlogPostsForImport }, { importDemoBlogPosts }, blogRoutes, blogDetailRoutes, categoryRoutes, categoryDetailRoutes, tagRoutes, tagDetailRoutes, imageRoutes, publicBlogRoutes, blogQueries] = await Promise.all([
     import("../lib/prisma.js"),
     import("../data/blog-posts"),
     import("../lib/blog-import.js"),
@@ -46,6 +46,7 @@ test("blog APIs import drafts, store safe editor HTML, enforce permissions and r
     import("../app/api/v1/admin/blog/tags/route.js"),
     import("../app/api/v1/admin/blog/tags/[id]/route.js"),
     import("../app/api/v1/admin/images/[module]/route.js"),
+    import("../app/api/v1/blog/route.js"),
     import("../lib/blog-posts.js"),
   ]);
   const db = prisma as unknown as PrismaClient;
@@ -80,6 +81,7 @@ test("blog APIs import drafts, store safe editor HTML, enforce permissions and r
     new Request(`http://localhost/api/v1/${pathName}`, {
       method,
       headers: {
+        origin: "http://localhost",
         cookie: `globaltech_admin_session=${authToken}`,
         ...(body === undefined ? {} : { "content-type": "application/json" }),
       },
@@ -122,7 +124,7 @@ test("blog APIs import drafts, store safe editor HTML, enforce permissions and r
     const uploaded = await imageRoutes.POST(
       new Request("http://localhost/api/v1/admin/images/blog?mode=create", {
         method: "POST",
-        headers: { cookie: `globaltech_admin_session=${token}`, "content-type": "image/png" },
+        headers: { origin: "http://localhost", cookie: `globaltech_admin_session=${token}`, "content-type": "image/png" },
         body: imageBytes,
       }),
       { params: Promise.resolve({ module: "blog" }) },
@@ -195,6 +197,62 @@ test("blog APIs import drafts, store safe editor HTML, enforce permissions and r
     const visibleAtPublishTime = await blogQueries.getPublicBlogPostBySlug(slug, new Date(scheduledAt.getTime() + 1));
     assert.ok(visibleAtPublishTime);
     assert.match(visibleAtPublishTime.content, /id="section-heading"/);
+    const publicArchive = await publicBlogRoutes.GET(new Request("http://localhost/api/v1/blog?skip=0"));
+    assert.equal(publicArchive.status, 200);
+    const publicArchiveBody = await publicArchive.json();
+    assert.equal(publicArchiveBody.posts.some((post: { slug: string }) => post.slug === slug), false);
+    assert.equal(publicArchiveBody.posts.some((post: { slug: string }) => demos.some((demo) => demo.slug === post.slug)), false);
+    assert.equal((await publicBlogRoutes.GET(new Request("http://localhost/api/v1/blog?skip=-1"))).status, 422);
+    const scheduledArchive = await blogQueries.getPublicBlogPostsPage({ skip: 0, take: 24, now: new Date(scheduledAt.getTime() + 1) });
+    assert.ok(scheduledArchive.posts.some((post: { slug: string }) => post.slug === slug));
+    const searchablePost = await db.blogPost.create({
+      data: {
+        title: "Phase 3 searchable archive result",
+        slug: `phase-3-search-${randomUUID().slice(0, 8)}`,
+        excerpt: "Searchable archive test",
+        content: "<p>Published search result</p>",
+        published: true,
+        publishedAt: new Date(Date.now() - 60_000),
+        categoryId: category.id,
+      },
+    });
+    const searchResult = await publicBlogRoutes.GET(new Request(`http://localhost/api/v1/blog?q=${encodeURIComponent("searchable archive")}`));
+    assert.equal(searchResult.status, 200);
+    assert.ok((await searchResult.json()).posts.some((post: { slug: string }) => post.slug === searchablePost.slug));
+    const categoryResult = await publicBlogRoutes.GET(new Request(`http://localhost/api/v1/blog?category=${encodeURIComponent(category.name)}`));
+    assert.equal(categoryResult.status, 200);
+    assert.ok((await categoryResult.json()).posts.some((post: { slug: string }) => post.slug === searchablePost.slug));
+    assert.ok((await blogQueries.getPublicBlogCategories()).includes(category.name));
+    assert.equal((await publicBlogRoutes.GET(new Request(`http://localhost/api/v1/blog?q=${"x".repeat(101)}`))).status, 422);
+    const neighborOlder = await db.blogPost.create({
+      data: {
+        title: "Older scheduled neighbor",
+        slug: `phase-2-older-${randomUUID().slice(0, 8)}`,
+        content: "<p>Older published post</p>",
+        published: true,
+        publishedAt: new Date(scheduledAt.getTime() - 60_000),
+      },
+    });
+    const neighborNewer = await db.blogPost.create({
+      data: {
+        title: "Newer scheduled neighbor",
+        slug: `phase-2-newer-${randomUUID().slice(0, 8)}`,
+        content: "<p>Newer published post</p>",
+        published: true,
+        publishedAt: new Date(scheduledAt.getTime() + 60_000),
+      },
+    });
+    const neighbors = await blogQueries.getPublicBlogNeighbors(visibleAtPublishTime, new Date(scheduledAt.getTime() + 120_000));
+    const orderedPublishedRows = await db.blogPost.findMany({
+      where: { published: true, OR: [{ publishedAt: null }, { publishedAt: { lte: new Date(scheduledAt.getTime() + 120_000) } }] },
+      orderBy: [{ publishedAt: "desc" }, { updatedAt: "desc" }, { id: "desc" }],
+      select: { slug: true },
+    });
+    const currentNeighborIndex = orderedPublishedRows.findIndex((row) => row.slug === slug);
+    assert.equal(neighbors.newerPost?.slug, orderedPublishedRows[currentNeighborIndex - 1]?.slug);
+    assert.equal(neighbors.olderPost?.slug, orderedPublishedRows[currentNeighborIndex + 1]?.slug);
+    assert.ok(orderedPublishedRows.some((row) => row.slug === neighborNewer.slug));
+    assert.ok(orderedPublishedRows.some((row) => row.slug === neighborOlder.slug));
 
     const editRole = await db.adminRole.create({ data: { name: `Blog editor ${randomUUID().slice(0, 8)}` } });
     const editPermissionKeys = ["blog.view", "blog.edit"];

@@ -77,6 +77,7 @@ test("admin roles, assignments, staff, profile and password APIs enforce access 
     return new Request(`http://localhost/api/v1/${path}`, {
       method,
       headers: {
+        origin: "http://localhost",
         ...(token ? { cookie: `globaltech_admin_session=${token}` } : {}),
         ...(body === undefined ? {} : { "content-type": "application/json" }),
       },
@@ -85,6 +86,12 @@ test("admin roles, assignments, staff, profile and password APIs enforce access 
   }
 
   const context = (id: number) => ({ params: Promise.resolve({ id: String(id) }) });
+  const crossOriginWrite = await roleRoutes.POST(new Request("http://localhost/api/v1/admin/roles", {
+    method: "POST",
+    headers: { origin: "https://attacker.example", "content-type": "application/json" },
+    body: JSON.stringify({ name: "Rejected cross-origin role" }),
+  }));
+  assert.equal(crossOriginWrite.status, 403);
   const roleNone = await db.adminRole.create({ data: { name: `Phase1 Empty ${suffix}` } });
   const admin = await user({ superAdmin: true });
   const adminToken = await session(admin.id);
@@ -138,7 +145,7 @@ test("admin roles, assignments, staff, profile and password APIs enforce access 
   const authorizedUpload = await uploadRoutes.POST(
     new Request("http://localhost/api/v1/admin/images/products?mode=create", {
       method: "POST",
-      headers: { cookie: `globaltech_admin_session=${targetToken}`, "content-type": "image/png" },
+      headers: { origin: "http://localhost", cookie: `globaltech_admin_session=${targetToken}`, "content-type": "image/png" },
       body: Buffer.from("not-an-image"),
     }),
     { params: Promise.resolve({ module: "products" }) },
@@ -148,7 +155,7 @@ test("admin roles, assignments, staff, profile and password APIs enforce access 
   const profilePhotoUpload = await uploadRoutes.POST(
     new Request("http://localhost/api/v1/admin/images/profile", {
       method: "POST",
-      headers: { cookie: `globaltech_admin_session=${limitedToken}`, "content-type": "image/png" },
+      headers: { origin: "http://localhost", cookie: `globaltech_admin_session=${limitedToken}`, "content-type": "image/png" },
       body: Buffer.from("not-an-image"),
     }),
     { params: Promise.resolve({ module: "profile" }) },
@@ -158,7 +165,7 @@ test("admin roles, assignments, staff, profile and password APIs enforce access 
   const unknownUpload = await uploadRoutes.POST(
     new Request("http://localhost/api/v1/admin/images/unknown?mode=create", {
       method: "POST",
-      headers: { cookie: `globaltech_admin_session=${adminToken}`, "content-type": "image/png" },
+      headers: { origin: "http://localhost", cookie: `globaltech_admin_session=${adminToken}`, "content-type": "image/png" },
       body: Buffer.from("not-an-image"),
     }),
     { params: Promise.resolve({ module: "unknown" }) },
@@ -174,7 +181,7 @@ test("admin roles, assignments, staff, profile and password APIs enforce access 
   const unauthorizedUpload = await uploadRoutes.POST(
     new Request("http://localhost/api/v1/admin/images/products?mode=create", {
       method: "POST",
-      headers: { cookie: `globaltech_admin_session=${limitedToken}`, "content-type": "image/png" },
+      headers: { origin: "http://localhost", cookie: `globaltech_admin_session=${limitedToken}`, "content-type": "image/png" },
       body: Buffer.from("not-an-image"),
     }),
     { params: Promise.resolve({ module: "products" }) },
@@ -184,7 +191,7 @@ test("admin roles, assignments, staff, profile and password APIs enforce access 
     const moduleUpload = await uploadRoutes.POST(
       new Request(`http://localhost/api/v1/admin/images/${uploadModule}?mode=create`, {
         method: "POST",
-        headers: { cookie: `globaltech_admin_session=${limitedToken}`, "content-type": "image/png" },
+        headers: { origin: "http://localhost", cookie: `globaltech_admin_session=${limitedToken}`, "content-type": "image/png" },
         body: Buffer.from("not-an-image"),
       }),
       { params: Promise.resolve({ module: uploadModule }) },
