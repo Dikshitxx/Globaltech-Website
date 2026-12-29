@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useId, useRef } from "react";
 import "summernote/dist/summernote-lite.css";
+import { toast } from "./toast";
 
-/** Toolbar limited to what the storefront keeps after sanitizing (no images, video, colors or code view). */
-const toolbar = [
+/** Toolbar limited to what the storefront keeps after sanitizing. */
+const baseToolbar = [
   ["style", ["style"]],
   ["font", ["bold", "italic", "underline", "strikethrough", "clear"]],
   ["para", ["ul", "ol", "paragraph"]],
@@ -11,20 +12,33 @@ const toolbar = [
   ["history", ["undo", "redo"]],
 ];
 
+const blogToolbar = [
+  ["style", ["style"]],
+  ["font", ["bold", "italic", "underline", "strikethrough", "clear"]],
+  ["para", ["ul", "ol", "paragraph"]],
+  ["insert", ["link", "picture", "table", "hr"]],
+  ["history", ["undo", "redo"]],
+];
+
 /**
  * Summernote (lite build, no Bootstrap) bound to a form value. jQuery and Summernote load only in
  * the browser. The HTML it produces is sanitized again on the server before it is stored.
  */
-export default function RichTextEditor({ label, value, onChange, error, hint, disabled, placeholder }) {
+export default function RichTextEditor({ label, value, onChange, error, hint, disabled, placeholder, imageUploader }) {
   const host = useRef(null);
   const editor = useRef(null);
   const latest = useRef(onChange);
+  const latestImageUploader = useRef(imageUploader);
   const labelId = useId();
   const errorId = useId();
 
   useEffect(() => {
     latest.current = onChange;
   }, [onChange]);
+
+  useEffect(() => {
+    latestImageUploader.current = imageUploader;
+  }, [imageUploader]);
 
   useEffect(() => {
     let alive = true;
@@ -38,14 +52,24 @@ export default function RichTextEditor({ label, value, onChange, error, hint, di
       $node.summernote({
         height: 260,
         placeholder,
-        toolbar,
+        toolbar: imageUploader ? blogToolbar : baseToolbar,
         styleTags: ["p", "h3", "h4", "blockquote"],
         disableDragAndDrop: true,
         dialogsInBody: true,
         callbacks: {
           onChange: (html) => latest.current(html),
-          // Images are not kept on the storefront; drop pasted/dropped files instead of inlining base64.
-          onImageUpload: () => {},
+          onImageUpload: async (files) => {
+            const upload = latestImageUploader.current;
+            if (!upload) return;
+            for (const file of files) {
+              try {
+                const url = await upload(file);
+                $node.summernote("insertImage", url, (image) => image.attr("alt", file.name.replace(/\.[^.]+$/, "")));
+              } catch (uploadError) {
+                toast.error(uploadError instanceof Error ? uploadError.message : "The image could not be uploaded.");
+              }
+            }
+          },
         },
       });
       $node.summernote("code", value || "");

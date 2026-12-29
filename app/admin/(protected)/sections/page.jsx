@@ -1,6 +1,5 @@
 import { pageGate } from "@/lib/admin/access";
 import { can } from "@/lib/admin/permissions";
-import { listedWhere } from "@/lib/catalog";
 import { readLayout } from "@/lib/home-layout";
 import { prisma } from "@/lib/prisma";
 import AccessDenied from "@/components/admin/AccessDenied";
@@ -15,7 +14,7 @@ export const dynamic = "force-dynamic";
 export default async function HomeSectionsPage() {
   const { access, allowed } = await pageGate("sections.view");
   if (!allowed) return <AccessDenied inactive={!access.active} what="home sections" />;
-  const items = await readLayout(prisma, { listed: await listedWhere() });
+  const items = await readLayout(prisma);
   return (
     <>
       <Heading

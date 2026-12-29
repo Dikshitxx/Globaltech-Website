@@ -45,6 +45,7 @@ export default async function FaqAdmin() {
               <tr>
                 <th>#</th>
                 <th>Question</th>
+                <th>Category</th>
                 <th>Status</th>
                 <th>Action</th>
               </tr>
@@ -59,6 +60,7 @@ export default async function FaqAdmin() {
                       <small>{plainText(f.answer, 110)}</small>
                     </span>
                   </td>
+                  <td data-label="Category">{f.category}</td>
                   <td data-label="Status">
                     <Badge value={f.published ? "LIVE" : "DRAFT"} label={f.published ? "Published" : "Unpublished"} />
                   </td>

@@ -41,15 +41,11 @@ export type BlogPost = {
   content: BlogContentBlock[];
 };
 
-// Add reviewed, published articles here. Drafts remain out of public routes and metadata.
-const blogPosts: BlogPost[] = [];
-
-// Demonstration copy is available during local development only. It is excluded from
-// production builds unless BLOG_DEMO_CONTENT=true is explicitly set.
+// Source material for the one-time database import; each source record remains a draft.
 const demoBlogPosts: BlogPost[] = [
   {
     slug: "a-practical-guide-to-resilient-digital-workflows",
-    status: "published",
+    status: "draft",
     demo: true,
     featured: true,
     title: "A practical guide to building resilient digital workflows",
@@ -106,7 +102,7 @@ const demoBlogPosts: BlogPost[] = [
   },
   {
     slug: "choosing-a-cloud-model-that-fits-the-work",
-    status: "published",
+    status: "draft",
     demo: true,
     title: "Choosing a cloud model that fits the work",
     excerpt:
@@ -150,7 +146,7 @@ const demoBlogPosts: BlogPost[] = [
   },
   {
     slug: "software-that-stays-maintainable-as-teams-grow",
-    status: "published",
+    status: "draft",
     demo: true,
     title: "Software that stays maintainable as teams grow",
     excerpt:
@@ -193,7 +189,7 @@ const demoBlogPosts: BlogPost[] = [
   },
   {
     slug: "the-small-decisions-behind-a-usable-website",
-    status: "published",
+    status: "draft",
     demo: true,
     title: "The small decisions behind a usable website",
     excerpt:
@@ -233,7 +229,7 @@ const demoBlogPosts: BlogPost[] = [
   },
   {
     slug: "api-contracts-that-make-integrations-calmer",
-    status: "published",
+    status: "draft",
     demo: true,
     title: "API contracts that make integrations calmer",
     excerpt:
@@ -281,7 +277,7 @@ const demoBlogPosts: BlogPost[] = [
   },
   {
     slug: "making-business-reporting-easier-to-act-on",
-    status: "published",
+    status: "draft",
     demo: true,
     title: "Making business reporting easier to act on",
     excerpt:
@@ -325,7 +321,7 @@ const demoBlogPosts: BlogPost[] = [
   },
   {
     slug: "everyday-security-habits-for-a-connected-team",
-    status: "published",
+    status: "draft",
     demo: true,
     title: "Everyday security habits for a connected team",
     excerpt:
@@ -368,7 +364,7 @@ const demoBlogPosts: BlogPost[] = [
   },
   {
     slug: "planning-a-technology-roadmap-in-clear-steps",
-    status: "published",
+    status: "draft",
     demo: true,
     title: "Planning a technology roadmap in clear steps",
     excerpt:
@@ -412,114 +408,7 @@ const demoBlogPosts: BlogPost[] = [
   },
 ];
 
-export function getPublishedBlogPosts() {
-  const showDemoContent =
-    process.env.NODE_ENV !== "production" || process.env.BLOG_DEMO_CONTENT === "true";
-  const availablePosts = showDemoContent
-    ? [...blogPosts, ...demoBlogPosts]
-    : blogPosts;
-
-  return availablePosts
-    .filter((post) => post.status === "published")
-    .sort((first, second) => second.publishedAt.localeCompare(first.publishedAt));
-}
-
-export function getBlogPostBySlug(slug: string) {
-  return getPublishedBlogPosts().find((post) => post.slug === slug);
-}
-
-export function getBlogCategories(posts = getPublishedBlogPosts()) {
-  return [...new Set(posts.map((post) => post.category))].sort((a, b) =>
-    a.localeCompare(b),
-  );
-}
-
-export function getFeaturedBlogPost(posts = getPublishedBlogPosts()) {
-  return posts.find((post) => post.featured) ?? posts[0];
-}
-
-export function getRelatedBlogPosts(post: BlogPost, limit = 3) {
-  const categories = new Set([post.category.toLocaleLowerCase()]);
-  const tags = new Set(post.tags.map((tag) => tag.toLocaleLowerCase()));
-
-  return getPublishedBlogPosts()
-    .filter((candidate) => candidate.slug !== post.slug)
-    .map((candidate) => {
-      const sharedCategory = categories.has(candidate.category.toLocaleLowerCase());
-      const sharedTags = candidate.tags.filter((tag) =>
-        tags.has(tag.toLocaleLowerCase()),
-      ).length;
-
-      return { post: candidate, relevance: Number(sharedCategory) * 2 + sharedTags };
-    })
-    .filter((candidate) => candidate.relevance > 0)
-    .sort(
-      (first, second) =>
-        second.relevance - first.relevance ||
-        second.post.publishedAt.localeCompare(first.post.publishedAt),
-    )
-    .slice(0, limit)
-    .map(({ post: relatedPost }) => relatedPost);
-}
-
-export function getReadingTime(post: BlogPost) {
-  if (post.readingTimeMinutes) return post.readingTimeMinutes;
-
-  const words = post.content.reduce((total, block) => {
-    const inlineText = (content: BlogInlineContent[] | string) =>
-      typeof content === "string"
-        ? content
-        : content.map((part) => (typeof part === "string" ? part : part.label)).join(" ");
-    const text =
-      block.type === "paragraph"
-        ? inlineText(block.content)
-        : block.type === "heading" || block.type === "quote"
-          ? block.text
-          : block.type === "list"
-            ? block.items.map(inlineText).join(" ")
-            : block.type === "code"
-              ? block.code
-              : block.type === "table"
-                ? [...block.headers, ...block.rows.flat()].join(" ")
-                : block.caption ?? "";
-
-    return total + text.trim().split(/\s+/).filter(Boolean).length;
-  }, 0);
-
-  return Math.max(1, Math.ceil(words / 220));
-}
-
-export function getArticleHeadings(post: BlogPost) {
-  const usedIds = new Map<string, number>();
-
-  return post.content.flatMap((block, blockIndex) => {
-    if (block.type !== "heading") return [];
-
-    const baseId = block.text
-      .toLocaleLowerCase()
-      .normalize("NFKD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, "") || "section";
-    const duplicateCount = usedIds.get(baseId) ?? 0;
-    usedIds.set(baseId, duplicateCount + 1);
-
-    return [
-      {
-        id: duplicateCount ? `${baseId}-${duplicateCount + 1}` : baseId,
-        text: block.text,
-        level: block.level,
-        blockIndex,
-      },
-    ];
-  });
-}
-
-export function formatBlogDate(value: string) {
-  return new Intl.DateTimeFormat("en", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(`${value}T12:00:00Z`));
+/** Source material for the one-time database import. Every imported post is forced to draft. */
+export function getDemoBlogPostsForImport() {
+  return demoBlogPosts;
 }

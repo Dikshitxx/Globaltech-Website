@@ -23,6 +23,13 @@ enum TestimonialStatus {
   REJECTED
 }
 
+enum ContentPageKind {
+  CUSTOM
+  BLOG
+  CONTACT
+  FAQ
+}
+
 model Client {
   id            Int      @id @default(autoincrement())
   name          String   @db.VarChar(191)
@@ -72,7 +79,7 @@ model TeamMember {
   updatedAt       DateTime @updatedAt
 
   @@index([department, published, displayOrder, id])
-  @@index([published, departmentOrder, department, displayOrder, id])
+  @@index([published, departmentOrder, department, displayOrder, id], map: "TeamMember_published_departmentOrder_department_displayOrder_id")
   @@index([published, displayOrder, id])
 }
 
@@ -161,6 +168,8 @@ model User {
   tokens         RefreshToken[]
   auditActions   AuditLog[]       @relation("AuditActor")
   contactReplies ContactMessage[] @relation("ContactMessageReplier")
+  blogPosts      BlogPost[]       @relation("BlogPostAuthor")
+  contentPages   ContentPage[]    @relation("ContentPageUpdater")
   createdAt      DateTime         @default(now())
   updatedAt      DateTime         @updatedAt
 
@@ -196,6 +205,139 @@ model RefreshToken {
 
   @@index([userId])
   @@index([family])
+}
+
+model BlogPost {
+  id               Int           @id @default(autoincrement())
+  title            String        @db.VarChar(160)
+  slug             String        @unique @db.VarChar(180)
+  excerpt          String?       @db.VarChar(300)
+  content          String        @db.Text
+  featuredImage    String?       @db.VarChar(512)
+  featuredImageAlt String        @default("") @db.VarChar(255)
+  ogImage          String?       @db.VarChar(512)
+  metaTitle        String?       @db.VarChar(70)
+  metaDescription  String?       @db.VarChar(170)
+  metaKeywords     String?       @db.VarChar(255)
+  featured         Boolean       @default(false)
+  published        Boolean       @default(false)
+  publishedAt      DateTime?
+  categoryId       Int?
+  category         BlogCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  authorId         Int?
+  author           User?         @relation("BlogPostAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  tags             BlogTag[]
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  @@index([published, publishedAt])
+  @@index([categoryId])
+  @@index([authorId])
+  @@index([updatedAt])
+}
+
+model BlogCategory {
+  id          Int        @id @default(autoincrement())
+  name        String     @db.VarChar(80)
+  slug        String     @unique @db.VarChar(100)
+  description String?    @db.VarChar(300)
+  position    Int        @default(0)
+  posts       BlogPost[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([position, name])
+}
+
+model BlogTag {
+  id        Int        @id @default(autoincrement())
+  name      String     @db.VarChar(60)
+  slug      String     @unique @db.VarChar(80)
+  posts     BlogPost[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model ContentPage {
+  id            Int             @id @default(autoincrement())
+  kind          ContentPageKind @default(CUSTOM)
+  slug          String          @unique @db.VarChar(120)
+  title         String          @db.VarChar(120)
+  content       String          @default("") @db.Text
+  published     Boolean         @default(false)
+  publishedAt   DateTime?
+  showInFooter  Boolean         @default(true)
+  position      Int             @default(0)
+  metaTitle     String?         @db.VarChar(70)
+  metaDescription String?       @db.VarChar(170)
+  metaKeywords  String?         @db.VarChar(255)
+  ogImage       String?         @db.VarChar(512)
+  updatedById   Int?
+  updatedBy     User?           @relation("ContentPageUpdater", fields: [updatedById], references: [id], onDelete: SetNull)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  @@index([kind, published])
+  @@index([published, showInFooter, position, id])
+}
+
+model Faq {
+  id        Int      @id @default(autoincrement())
+  question  String   @db.VarChar(300)
+  answer    String   @db.Text
+  category  String   @default("General") @db.VarChar(80)
+  featured  Boolean  @default(false)
+  published Boolean  @default(false)
+  position  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([published, featured, position, id])
+  @@index([published, category, position, id])
+}
+
+model HomeSection {
+  id        Int      @id @default(autoincrement())
+  key       String   @unique @db.VarChar(40)
+  visible   Boolean  @default(true)
+  position  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([position, id])
+}
+
+model SiteSettings {
+  id         Int      @id @default(1)
+  email      String   @default("") @db.VarChar(254)
+  phone      String   @default("") @db.VarChar(40)
+  whatsapp   String   @default("") @db.VarChar(40)
+  hours      String   @default("") @db.VarChar(200)
+  address    String   @default("") @db.VarChar(300)
+  mapUrl     String   @default("") @db.VarChar(300)
+  mapEmbed   String   @default("") @db.Text
+  instagram  String   @default("") @db.VarChar(300)
+  facebook   String   @default("") @db.VarChar(300)
+  tiktok     String   @default("") @db.VarChar(300)
+  youtube    String   @default("") @db.VarChar(300)
+  formEnabled Boolean @default(true)
+  autoReply  Boolean  @default(false)
+  notifyEmail String? @db.VarChar(254)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model SmtpSettings {
+  id             Int      @id @default(1)
+  enabled        Boolean  @default(false)
+  host           String   @default("") @db.VarChar(255)
+  port           Int      @default(587)
+  secure         Boolean  @default(false)
+  username       String   @default("") @db.VarChar(255)
+  passwordEncrypted String? @db.Text
+  fromAddress    String   @default("") @db.VarChar(320)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 }
 
 model AdminRole {

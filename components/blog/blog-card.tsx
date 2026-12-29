@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { BlogPost } from "@/data/blog-posts";
-import { formatBlogDate, getReadingTime } from "@/data/blog-posts";
+import { formatBlogDate, getReadingTime, type BlogPost } from "@/lib/blog-posts.shared";
 
 export function BlogCard({ post }: { post: BlogPost }) {
   return (
@@ -25,11 +24,6 @@ export function BlogCard({ post }: { post: BlogPost }) {
           <span className="rounded-full bg-[#EEF5FF] px-2.5 py-1 text-[#087BEE]">
             {post.category}
           </span>
-          {post.demo && (
-            <span className="rounded-full border border-[#E1E8EF] px-2.5 py-1 text-[#64748B]">
-              Demo
-            </span>
-          )}
           <time dateTime={post.publishedAt}>{formatBlogDate(post.publishedAt)}</time>
         </div>
         <h3 className="mb-2 text-xl font-semibold leading-snug tracking-[-0.025em] text-[#111827] sm:text-[1.35rem]">
@@ -90,17 +84,12 @@ export function FeaturedBlogArticle({ post }: { post: BlogPost }) {
           <span className="rounded-full bg-[#EEF5FF] px-3 py-1.5 text-[#087BEE]">
             {post.category}
           </span>
-          {post.demo && (
-            <span className="rounded-full border border-[#E1E8EF] px-3 py-1.5 normal-case tracking-normal text-[#64748B]">
-              Demo article
-            </span>
-          )}
           <time className="normal-case tracking-normal" dateTime={post.publishedAt}>
             {formatBlogDate(post.publishedAt)}
           </time>
         </p>
         <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-[#1685E8]">
-          Featured insight{post.demo ? " · Demo" : ""}
+          Featured insight
         </p>
         <h2
           className="mb-4 text-[clamp(1.75rem,3vw,2.8rem)] font-semibold leading-[1.08] tracking-[-0.045em] text-[#111827]"

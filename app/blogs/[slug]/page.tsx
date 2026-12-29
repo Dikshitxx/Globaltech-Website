@@ -3,30 +3,32 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import BlogArticle from "@/components/blog/blog-article";
 import Footer from "@/components/layout/footer";
-import { getBlogPostBySlug } from "@/data/blog-posts";
+import { getPublicBlogNeighbors, getPublicBlogPostBySlug, getRelatedPublicBlogPosts } from "@/lib/blog-posts";
 import { getApplicationBaseUrl } from "@/lib/globaltech-email";
+
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
 }: PageProps<"/blogs/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const post = getBlogPostBySlug(slug);
+  const post = await getPublicBlogPostBySlug(slug);
 
   if (!post) notFound();
 
   const url = `/blogs/${post.slug}`;
-  const publishedTime = new Date(`${post.publishedAt}T12:00:00Z`).toISOString();
-  const modifiedTime = post.updatedAt
-    ? new Date(`${post.updatedAt}T12:00:00Z`).toISOString()
-    : publishedTime;
+  const publishedTime = new Date(post.publishedAt).toISOString();
+  const modifiedTime = post.updatedAt ? new Date(post.updatedAt).toISOString() : publishedTime;
+  const title = post.metaTitle || post.title;
+  const description = post.metaDescription || post.excerpt;
 
   return {
-    title: `${post.title} | GlobalTech`,
-    description: post.excerpt,
+    title: `${title} | GlobalTech`,
+    description,
     alternates: { canonical: url },
     openGraph: {
-      title: post.title,
-      description: post.excerpt,
+      title,
+      description,
       type: "article",
       url,
       publishedTime,
@@ -34,11 +36,13 @@ export async function generateMetadata({
       authors: post.author ? [post.author.name] : undefined,
       section: post.category,
       tags: post.tags,
+      images: [post.ogImage || post.cover.src],
     },
     twitter: {
       card: "summary_large_image",
-      title: post.title,
-      description: post.excerpt,
+      title,
+      description,
+      images: [post.ogImage || post.cover.src],
     },
   };
 }
@@ -65,9 +69,14 @@ function ArticleLoadingState() {
 
 async function ArticlePageContent({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const post = getBlogPostBySlug(slug);
+  const post = await getPublicBlogPostBySlug(slug);
 
   if (!post) notFound();
+
+  const [neighbors, relatedPosts] = await Promise.all([
+    getPublicBlogNeighbors(post),
+    getRelatedPublicBlogPosts(post),
+  ]);
 
   const siteOrigin = getApplicationBaseUrl();
   const articleUrl = siteOrigin ? new URL(`/blogs/${post.slug}`, siteOrigin).toString() : null;
@@ -79,8 +88,8 @@ async function ArticlePageContent({ params }: { params: Promise<{ slug: string }
     image: new URL(post.cover.src, siteOrigin).toString(),
     url: articleUrl,
     mainEntityOfPage: articleUrl,
-    datePublished: new Date(`${post.publishedAt}T12:00:00Z`).toISOString(),
-    dateModified: new Date(`${post.updatedAt ?? post.publishedAt}T12:00:00Z`).toISOString(),
+    datePublished: new Date(post.publishedAt).toISOString(),
+    dateModified: new Date(post.updatedAt ?? post.publishedAt).toISOString(),
     articleSection: post.category,
     keywords: post.tags,
     author: post.author
@@ -98,7 +107,7 @@ async function ArticlePageContent({ params }: { params: Promise<{ slug: string }
 
   return (
     <>
-      <BlogArticle post={post} />
+      <BlogArticle post={post} {...neighbors} relatedPosts={relatedPosts} />
       {schema && <script
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(schema).replace(/</g, "\\u003c"),

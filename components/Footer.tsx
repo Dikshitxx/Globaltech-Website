@@ -1,10 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
+import { connection } from "next/server";
 import type { ReactNode } from "react";
 import SocialIcon from "@/components/ui/social-icon";
 import NewsletterForm from "@/components/newsletter/NewsletterForm";
 import { contactDetails } from "@/data/contact";
 import { footerCompanyLinks, footerContact, footerServiceLinks, footerTrainingLinks } from "@/data/footer";
+import { getFooterCmsPages } from "@/lib/public-content";
+import { readContactSettings } from "@/lib/site-settings";
 
 function ArrowIcon({ className = "" }: { className?: string }) {
   return (
@@ -54,7 +57,33 @@ function FooterLinks({ links }: { links: { label: string; href: string }[] }) {
   );
 }
 
-export default function Footer() {
+export default async function Footer() {
+  await connection();
+  const [contact, cmsPages] = await Promise.all([readContactSettings(), getFooterCmsPages()] as const);
+  const byKind = new Map(cmsPages.filter((page) => page.kind !== "CUSTOM").map((page) => [page.kind, page]));
+  const companyLinks = footerCompanyLinks.flatMap((link) => {
+    if (link.href === "/blogs") {
+      const page = byKind.get("BLOG");
+      return page ? [{ label: page.title, href: "/blogs" }] : [];
+    }
+    if (link.href === "/faq") {
+      const page = byKind.get("FAQ");
+      return page ? [{ label: page.title, href: "/faq" }] : [];
+    }
+    return [link];
+  });
+  const extraPages = cmsPages
+    .filter((page) => page.kind === "CUSTOM" || page.kind === "CONTACT")
+    .map((page) => ({ label: page.title, href: page.kind === "CUSTOM" ? `/${page.slug}` : "/contact" }));
+  const phoneHref = `tel:${contact.phone.replace(/[^+\d]/g, "")}`;
+  const socials = [
+    { label: "Facebook", href: contact.facebook },
+    { label: "Instagram", href: contact.instagram },
+    { label: "TikTok", href: contact.tiktok },
+    { label: "YouTube", href: contact.youtube },
+    ...contactDetails.socials.filter((social) => social.label === "X"),
+  ].filter((social) => social.href);
+  const hours = contact.hours.split(/\s*,\s*/).filter(Boolean);
   return (
     <footer className="relative isolate overflow-hidden bg-[#050C22] text-white">
       <div className="relative z-10 mx-auto max-w-[1510px] px-6 pb-6 pt-14 sm:px-8 sm:pt-16 xl:px-0">
@@ -94,16 +123,16 @@ export default function Footer() {
 
             <a
               className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-[#D2D9E8] no-underline transition-colors hover:text-white focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#7FB0FF] motion-reduce:transition-none lg:min-h-10"
-              href={`mailto:${footerContact.email}`}
+              href={`mailto:${contact.email}`}
             >
-              {footerContact.email}
+              {contact.email}
             </a>
 
             <p className="mb-3 mt-5 text-sm font-semibold text-white">
               Follow GlobalTech
             </p>
             <ul aria-label="Social media" className="m-0 flex list-none gap-2 p-0">
-              {contactDetails.socials.map((social) => (
+              {socials.map((social) => (
                 <li key={social.label}>
                   <a
                     aria-label={`Follow GlobalTech on ${social.label}`}
@@ -121,7 +150,7 @@ export default function Footer() {
 
           <nav aria-label="Company" className="min-w-0">
             <ColumnTitle>Company</ColumnTitle>
-            <FooterLinks links={footerCompanyLinks} />
+            <FooterLinks links={[...companyLinks, ...extraPages]} />
           </nav>
 
           <nav
@@ -147,7 +176,7 @@ export default function Footer() {
               <li>
                 <a
                   className="inline-flex min-h-11 min-w-11 items-center gap-3 text-inherit no-underline transition-colors hover:text-white focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#7FB0FF] motion-reduce:transition-none lg:min-h-0 lg:min-w-0"
-                  href={`mailto:${footerContact.email}`}
+                  href={`mailto:${contact.email}`}
                 >
                   <svg
                     aria-hidden="true"
@@ -162,13 +191,13 @@ export default function Footer() {
                     <rect height="15" rx="2" width="19" x="2.5" y="4.5" />
                     <path d="m3.5 6 8 6 8-6" />
                   </svg>
-                  {footerContact.email}
+                  {contact.email}
                 </a>
               </li>
               <li>
                 <a
                   className="inline-flex min-h-11 min-w-11 items-center gap-3 text-inherit no-underline transition-colors hover:text-white focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#7FB0FF] motion-reduce:transition-none lg:min-h-0 lg:min-w-0"
-                  href={footerContact.location.href}
+                  href={contact.mapUrl || "/contact#contact-info"}
                   rel="noreferrer"
                   target="_blank"
                 >
@@ -185,7 +214,7 @@ export default function Footer() {
                     <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
                     <circle cx="12" cy="10" r="2.5" />
                   </svg>
-                  {footerContact.location.label}
+                  {contact.address}
                 </a>
               </li>
               <li className="flex items-start gap-3">
@@ -202,16 +231,11 @@ export default function Footer() {
                   <path d="M7 3.5 4.7 4.8a2 2 0 0 0-.9 2.4c1.7 4.7 5.3 8.3 10 10a2 2 0 0 0 2.4-.9l1.3-2.3-4-2-1.5 1.7a12 12 0 0 1-5.1-5.1l1.7-1.5-2-3.6Z" />
                 </svg>
                 <ul className="m-0 flex list-none flex-wrap gap-x-3 p-0">
-                  {footerContact.phones.map((phone) => (
-                    <li key={phone.label}>
-                      <a
-                        className="inline-flex min-h-9 items-center text-inherit no-underline transition-colors hover:text-white focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7FB0FF] motion-reduce:transition-none"
-                        href={phone.href}
-                      >
-                        {phone.label}
-                      </a>
-                    </li>
-                  ))}
+                  <li>
+                    <a className="inline-flex min-h-9 items-center text-inherit no-underline transition-colors hover:text-white focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7FB0FF] motion-reduce:transition-none" href={phoneHref}>
+                      {contact.phone}
+                    </a>
+                  </li>
                 </ul>
               </li>
               <li className="flex items-start gap-3">
@@ -228,7 +252,7 @@ export default function Footer() {
                   <circle cx="12" cy="12" r="9" />
                   <path d="M12 7v5l3 2" />
                 </svg>
-                <span className="grid">{footerContact.hours.map((line) => <span key={line}>{line}</span>)}</span>
+                <span className="grid">{hours.map((line) => <span key={line}>{line}</span>)}</span>
               </li>
             </ul>
 

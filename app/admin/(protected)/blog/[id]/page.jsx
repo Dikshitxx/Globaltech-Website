@@ -32,6 +32,8 @@ export default async function EditPost({ params }) {
           excerpt: post.excerpt || "",
           content: post.content,
           featuredImage: post.featuredImage || "",
+          featuredImageAlt: post.featuredImageAlt || "",
+          featured: post.featured,
           published: post.published,
           publishedAt: post.publishedAt?.toISOString() ?? null,
           categoryId: post.categoryId,

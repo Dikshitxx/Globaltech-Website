@@ -17,6 +17,11 @@ import TechnologyPartners from "@/components/sections/technology-partners";
 import { getPublishedServices } from "@/lib/services";
 import { getActiveTestimonials } from "@/lib/clients";
 import { getActiveTechnologyPartners } from "@/lib/technology-partners";
+import { getPublicFaqs } from "@/lib/public-content";
+import { readLayout } from "@/lib/home-layout";
+import { prisma } from "@/lib/prisma";
+
+export const dynamic = "force-dynamic";
 
 type HomeService = Awaited<ReturnType<typeof getPublishedServices>>[number];
 
@@ -75,11 +80,13 @@ function ServiceShowcaseCard({
 }
 
 export default async function Home() {
-  const [services, testimonialRecords, partners] = await Promise.all([
+  const [services, testimonialRecords, partners, layout, homeFaqs] = await Promise.all([
     getPublishedServices({ featuredOnly: true }),
     getActiveTestimonials({ featuredOnly: true }),
     getActiveTechnologyPartners(),
-  ]);
+    readLayout(prisma),
+    getPublicFaqs({ featuredOnly: true, take: 5 }),
+  ] as const);
   const homeTestimonials: HomeTestimonial[] = testimonialRecords.map((review) => ({
     id: review.id,
     clientType: review.clientType,
@@ -94,6 +101,66 @@ export default async function Home() {
     avatarUrl: review.avatarUrl,
     sample: review.sample,
   }));
+
+  const servicesSection = (
+    <section aria-labelledby="services-heading" className="w-full" id="services">
+      <div className="mx-auto max-w-[1240px] px-5 pb-12 pt-4 sm:px-8 sm:pb-14 sm:pt-5 lg:px-10 lg:pb-16 lg:pt-6">
+        <div className="mx-auto mb-8 max-w-3xl text-center sm:mb-10">
+          <div className="mb-3 sm:mb-4">
+            <h2 className="m-0 w-full text-[2.25rem] font-bold tracking-[-0.04em] text-[#111827] sm:text-[2.75rem]" id="services-heading">
+              <span className={serviceLetterStyles.visuallyHidden}>Our Services</span>
+              <ServiceHeadingVisual />
+            </h2>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-6 lg:gap-4">
+          {services.map((service, index) => (
+            <div className={service.homeCardWide ? "lg:col-span-4" : "lg:col-span-2"} key={service.slug}>
+              <ServiceShowcaseCard service={service} index={index} />
+            </div>
+          ))}
+        </div>
+        <div className="mt-5">
+          <Link className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#087BEE] px-5 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(8,123,238,0.2)] transition-[background-color,box-shadow,transform] hover:-translate-y-0.5 hover:bg-[#0564C7] hover:shadow-[0_12px_26px_rgba(8,123,238,0.26)] active:translate-y-0 active:bg-[#0457AD] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#087BEE]" href="/services">
+            Explore all services
+            <svg aria-hidden="true" className="h-4 w-4 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.8]" viewBox="0 0 16 16">
+              <path d="M2.5 8h10M8 3.5 12.5 8 8 12.5" />
+            </svg>
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+  const testimonialSection = (
+    <>
+      <TestimonialsShowcase items={homeTestimonials} />
+      <section aria-labelledby="home-testimonial-invitation" className="border-t border-[#E1E8EF] bg-[#F8FBFF] px-5 py-7 sm:px-8 lg:px-10">
+        <div className="mx-auto flex max-w-[1240px] flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="m-0 text-lg font-bold tracking-[-0.025em] text-[#111827]" id="home-testimonial-invitation">Worked with GlobalTech?</h2>
+            <p className="m-0 mt-1 text-sm leading-6 text-[#52647D]">We&apos;d love to hear about your experience. Share your feedback with us.</p>
+          </div>
+          <Link className="inline-flex min-h-10 w-fit items-center gap-2 text-sm font-semibold text-[#087BEE] no-underline hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#087BEE]" href="/testimonials/submit?origin=homepage">
+            Share Your Experience <span aria-hidden="true">&rarr;</span>
+          </Link>
+        </div>
+      </section>
+    </>
+  );
+  const contentByKey = {
+    clients: <ClientLogoTicker />,
+    about: <AboutSection />,
+    products: <HomeProductsShowcase />,
+    services: servicesSection,
+    blog: <LatestInsights />,
+    testimonials: testimonialSection,
+    faq: <HomeFaq items={homeFaqs} />,
+  };
+  let managedSlot = 0;
+  const renderManagedSection = () => {
+    const item = layout[managedSlot++];
+    return item?.visible ? contentByKey[item.key as keyof typeof contentByKey] ?? null : null;
+  };
   return (
     <>
       <main className="w-full min-w-0 flex-1">
@@ -191,12 +258,12 @@ export default async function Home() {
           </div>
         </section>
 
-        <ClientLogoTicker />
-        <AboutSection />
+        {renderManagedSection()}
+        {renderManagedSection()}
         <TechnologyPartners partners={partners} title="Our Technology Partners" />
         <TeamIntro />
 
-        <HomeProductsShowcase />
+        {renderManagedSection()}
 
         <section
           aria-labelledby="editorial-heading"
@@ -246,68 +313,10 @@ export default async function Home() {
           </div>
         </section>
 
-        <section
-          aria-labelledby="services-heading"
-          className="w-full"
-          id="services"
-        >
-          <div className="mx-auto max-w-[1240px] px-5 pb-12 pt-4 sm:px-8 sm:pb-14 sm:pt-5 lg:px-10 lg:pb-16 lg:pt-6">
-            <div className="mx-auto mb-8 max-w-3xl text-center sm:mb-10">
-              <div className="mb-3 sm:mb-4">
-                <h2
-                  className="m-0 w-full text-[2.25rem] font-bold tracking-[-0.04em] text-[#111827] sm:text-[2.75rem]"
-                  id="services-heading"
-                >
-                  <span className={serviceLetterStyles.visuallyHidden}>
-                    Our Services
-                  </span>
-                  <ServiceHeadingVisual />
-                </h2>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-6 lg:gap-4">
-              {services.map((service, index) => (
-                <div className={service.homeCardWide ? "lg:col-span-4" : "lg:col-span-2"} key={service.slug}>
-                  <ServiceShowcaseCard service={service} index={index} />
-                </div>
-              ))}
-            </div>
-            <div className="mt-5">
-              <Link
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#087BEE] px-5 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(8,123,238,0.2)] transition-[background-color,box-shadow,transform] hover:-translate-y-0.5 hover:bg-[#0564C7] hover:shadow-[0_12px_26px_rgba(8,123,238,0.26)] active:translate-y-0 active:bg-[#0457AD] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#087BEE]"
-                href="/services"
-              >
-                Explore all services
-                <svg
-                  aria-hidden="true"
-                  className="h-4 w-4 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.8]"
-                  viewBox="0 0 16 16"
-                >
-                  <path d="M2.5 8h10M8 3.5 12.5 8 8 12.5" />
-                </svg>
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        <LatestInsights />
-
-        <TestimonialsShowcase items={homeTestimonials} />
-
-        <section aria-labelledby="home-testimonial-invitation" className="border-t border-[#E1E8EF] bg-[#F8FBFF] px-5 py-7 sm:px-8 lg:px-10">
-          <div className="mx-auto flex max-w-[1240px] flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h2 className="m-0 text-lg font-bold tracking-[-0.025em] text-[#111827]" id="home-testimonial-invitation">Worked with GlobalTech?</h2>
-              <p className="m-0 mt-1 text-sm leading-6 text-[#52647D]">We&apos;d love to hear about your experience. Share your feedback with us.</p>
-            </div>
-            <Link className="inline-flex min-h-10 w-fit items-center gap-2 text-sm font-semibold text-[#087BEE] no-underline hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#087BEE]" href="/testimonials/submit?origin=homepage">
-              Share Your Experience <span aria-hidden="true">&rarr;</span>
-            </Link>
-          </div>
-        </section>
-
-        <HomeFaq />
+        {renderManagedSection()}
+        {renderManagedSection()}
+        {renderManagedSection()}
+        {renderManagedSection()}
 
         <CtaSection />
       </main>

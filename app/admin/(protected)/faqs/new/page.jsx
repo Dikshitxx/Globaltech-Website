@@ -14,7 +14,7 @@ export default async function NewFaq() {
     <>
       <Back href="/admin/faqs">Back to FAQs</Back>
       <Heading eyebrow="Content / FAQs" title="New FAQ" description="Added at the end of the list; reorder it from the FAQ list." />
-      <FaqForm initial={{ question: "", answer: "", published: canPublish }} canSave canPublish={canPublish} />
+      <FaqForm initial={{ question: "", answer: "", category: "General", featured: false, published: canPublish }} canSave canPublish={canPublish} />
     </>
   );
 }

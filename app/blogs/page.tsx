@@ -1,31 +1,29 @@
 import type { Metadata } from "next";
 import Footer from "@/components/layout/footer";
 import BlogExplorer from "@/components/blog/blog-explorer";
-import { getFeaturedBlogPost, getPublishedBlogPosts } from "@/data/blog-posts";
+import { getFeaturedBlogPost } from "@/lib/blog-posts.shared";
+import { getPublicBlogPosts } from "@/lib/blog-posts";
+import { getPublishedCmsPage } from "@/lib/public-content";
 
-const title = "Insights & Perspectives | GlobalTech";
-const description =
-  "Ideas, insights, and perspectives on technology, innovation, and digital transformation from GlobalTech.";
+export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: "/blogs" },
-  openGraph: {
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getPublishedCmsPage("BLOG");
+  const title = page?.metaTitle || `${page?.title || "Insights & Perspectives"} | GlobalTech`;
+  const description = page?.metaDescription || "Ideas, insights, and perspectives on technology, innovation, and digital transformation from GlobalTech.";
+  const image = page?.ogImage && /^\/(?:media|images)\/[\w./()-]+$/.test(page.ogImage) && !page.ogImage.includes("..") ? page.ogImage : undefined;
+  return {
     title,
     description,
-    type: "website",
-    url: "/blogs",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title,
-    description,
-  },
-};
+    keywords: page?.metaKeywords || undefined,
+    alternates: { canonical: "/blogs" },
+    openGraph: { title, description, type: "website", url: "/blogs", images: image ? [image] : undefined },
+    twitter: { card: "summary_large_image", title, description, images: image ? [image] : undefined },
+  };
+}
 
-export default function BlogsPage() {
-  const posts = getPublishedBlogPosts();
+export default async function BlogsPage() {
+  const [posts, page] = await Promise.all([getPublicBlogPosts(), getPublishedCmsPage("BLOG")]);
   const featuredPost = getFeaturedBlogPost(posts);
 
   return (
@@ -47,12 +45,13 @@ export default function BlogsPage() {
                 GlobalTech editorial
               </p>
               <h1 className="mb-4 text-[clamp(2.5rem,6vw,4.5rem)] font-semibold leading-[0.98] tracking-[-0.06em] text-[#111827]">
-                Insights &amp; Perspectives
+                {page?.title || "Insights & Perspectives"}
               </h1>
-              <p className="m-0 max-w-2xl text-base leading-7 text-[#64748B] sm:text-lg sm:leading-8">
-                Ideas, insights, and perspectives on technology, innovation, and
-                digital transformation.
-              </p>
+              {page?.contentHtml ? (
+                <div className="m-0 max-w-2xl text-base leading-7 text-[#64748B] sm:text-lg sm:leading-8" dangerouslySetInnerHTML={{ __html: page.contentHtml }} />
+              ) : (
+                <p className="m-0 max-w-2xl text-base leading-7 text-[#64748B] sm:text-lg sm:leading-8">Ideas, insights, and perspectives on technology, innovation, and digital transformation.</p>
+              )}
             </div>
           </header>
 

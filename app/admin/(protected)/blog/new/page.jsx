@@ -17,7 +17,7 @@ export default async function NewPost() {
       <Back href="/admin/blog">Back to blog</Back>
       <Heading eyebrow="Content / blog" title="New post" description="Write the post, choose a category and tags, and set how it appears in search results. Save as a draft until it's ready." />
       <PostForm
-        initial={{ title: "", slug: "", excerpt: "", content: "", featuredImage: "", published: false, publishedAt: null, categoryId: null, tags: [], metaTitle: "", metaDescription: "", metaKeywords: "", ogImage: "" }}
+        initial={{ title: "", slug: "", excerpt: "", content: "", featuredImage: "", featuredImageAlt: "", featured: false, published: false, publishedAt: null, categoryId: null, tags: [], metaTitle: "", metaDescription: "", metaKeywords: "", ogImage: "" }}
         categories={categories}
         canSave
         canPublish={can(access, "blog.publish")}

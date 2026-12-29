@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { faqCategories, faqItems, type FaqItem } from "@/data/faqs";
+import type { FaqItem } from "@/data/faqs";
 import FaqItemCard from "@/components/ui/faq-item";
 import styles from "./faq.module.css";
 
@@ -61,6 +61,7 @@ function FAQAccordion({ items, query = "" }: { items: FaqItem[]; query?: string 
       {items.map((item, index) => (
         <FaqItemCard
           answer={item.answer}
+          answerHtml={item.answerHtml}
           className={styles.resultItem}
           highlightQuery={query}
           isOpen={openIds.has(item.id)}
@@ -77,27 +78,27 @@ function FAQAccordion({ items, query = "" }: { items: FaqItem[]; query?: string 
     </div>
   );
 }
-function FAQBrowser() {
+function FAQBrowser({ items, categories }: { items: FaqItem[]; categories: string[] }) {
   const [query, setQuery] = useState("");
-  const [category, setCategory] = useState<"All Questions" | (typeof faqCategories)[number]>("All Questions");
+  const [category, setCategory] = useState("All Questions");
   const normalizedQuery = query.trim().toLocaleLowerCase();
 
   const filteredItems = useMemo(
     () =>
-      faqItems.filter((item) => {
+      items.filter((item) => {
         const inCategory = category === "All Questions" || item.category === category;
         const matchesQuery =
           normalizedQuery.length === 0 ||
           `${item.question} ${item.answer}`.toLocaleLowerCase().includes(normalizedQuery);
         return inCategory && matchesQuery;
       }),
-    [category, normalizedQuery],
+    [items, category, normalizedQuery],
   );
 
-  const getCount = (value: "All Questions" | (typeof faqCategories)[number]) =>
+  const getCount = (value: string) =>
     value === "All Questions"
-      ? faqItems.length
-      : faqItems.filter((item) => item.category === value).length;
+      ? items.length
+      : items.filter((item) => item.category === value).length;
 
   const resetFilters = () => {
     setQuery("");
@@ -133,7 +134,7 @@ function FAQBrowser() {
 
       <div aria-label="Filter frequently asked questions by category" className={styles.categoryScroller} role="group">
         <div className={styles.categoryList}>
-          {(["All Questions", ...faqCategories] as const).map((item) => {
+          {["All Questions", ...categories].map((item) => {
             const isActive = category === item;
             return (
               <button
@@ -197,25 +198,22 @@ function FAQContactCta() {
   );
 }
 
-export function FaqPageExperience() {
+export function FaqPageExperience({ items, categories, title, description, introHtml }: { items: FaqItem[]; categories: string[]; title: string; description: string; introHtml?: string }) {
   return (
     <main className={styles.pageMain}>
       <section aria-labelledby="faq-page-heading" className={styles.pageHero}>
         <div className={`${styles.container} ${styles.pageHeroInner}`}>
           <p className={styles.eyebrow}>Answers for your next step</p>
           <h1 className={styles.pageHeading} id="faq-page-heading">
-            Frequently Asked Questions
+            {title}
           </h1>
-          <p className={styles.pageDescription}>
-            Find answers about GlobalTech, its services, software development,
-            pricing and support.
-          </p>
+          {introHtml ? <div className={styles.pageDescription} dangerouslySetInnerHTML={{ __html: introHtml }} /> : <p className={styles.pageDescription}>{description}</p>}
         </div>
       </section>
 
       <section aria-label="Search and browse frequently asked questions" className={styles.faqSection}>
         <div className={styles.container}>
-          <FAQBrowser />
+          <FAQBrowser items={items} categories={categories} />
         </div>
       </section>
 

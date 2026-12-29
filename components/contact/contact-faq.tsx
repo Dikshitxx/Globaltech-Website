@@ -21,6 +21,7 @@ export default function ContactFaq({ items }: { items: FaqItem[] }) {
       {items.map((item) => (
         <FaqItemCard
           answer={item.answer}
+          answerHtml={item.answerHtml}
           isOpen={openIds.has(item.id)}
           key={item.id}
           onToggle={() => toggle(item.id)}
