@@ -7,6 +7,7 @@ import { ArrowUpRight, Save, Trash2 } from "lucide-react";
 import { clientBody } from "@/lib/admin/client-policies";
 import { request } from "./client";
 import { ImageField } from "./ContentAdmin";
+import { uploadImage } from "./binary";
 import { Field } from "./StaffForms";
 import { toast } from "./toast";
 
@@ -126,6 +127,7 @@ export default function ClientForm({ initial, canSave, canStatus, canDelete }) {
               error={errors.logo}
               hint="Use the existing logo asset or upload a replacement."
               disabled={!canSave || busy}
+              uploader={(file) => uploadImage(file, `/api/v1/admin/images/clients?mode=${initial?.id ? "edit" : "create"}`)}
             />
           </div>
         </section>

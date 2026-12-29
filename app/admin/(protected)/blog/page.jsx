@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Plus, Tags } from "lucide-react";
 import { pageGate } from "@/lib/admin/access";
 import { can } from "@/lib/admin/permissions";
+import { blogArticlePath } from "@/lib/blog-routes";
 import { moment } from "@/lib/admin/directory";
 import { prisma } from "@/lib/prisma";
 import AccessDenied from "@/components/admin/AccessDenied";
@@ -98,14 +99,14 @@ export default async function BlogAdmin({ searchParams }) {
                     <td data-label="Post">
                       <span className="ops-content-title">
                         {p.published && !scheduled ? (
-                          <a href={`/blog/${p.slug}`} target="_blank" rel="noreferrer">
+                          <a href={blogArticlePath(p.slug)} target="_blank" rel="noreferrer">
                             {p.title}
                           </a>
                         ) : (
                           p.title
                         )}
                         <small>
-                          /blog/{p.slug}
+                          {blogArticlePath(p.slug)}
                           {p.author ? ` · ${[p.author.firstName, p.author.lastName].filter(Boolean).join(" ")}` : ""}
                         </small>
                       </span>

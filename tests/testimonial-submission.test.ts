@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
-import { unlink } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, stat } from "node:fs/promises";
 import path from "node:path";
+import { tmpdir } from "node:os";
 import test from "node:test";
 import sharp from "sharp";
 import { publicTestimonialBody } from "../lib/admin/client-policies.js";
-import { enforceRateLimit, clientIp } from "../lib/rateLimit.js";
+import { enforceAdminImageUploadLimit, enforceRateLimit, clientIp } from "../lib/rateLimit.js";
 import { HttpError, route } from "../lib/api.js";
 import { ingestTestimonialImage, isStoredTestimonialImage } from "../lib/admin/upload.js";
 import { clientSubmittedTestimonialData } from "../lib/public-testimonial-data.js";
@@ -15,6 +16,9 @@ import { getApplicationBaseUrl, getPublicSiteUrl, renderGlobalTechEmail } from "
 import { normalizeNewsletterFilters, newsletterOrderBy, newsletterPageWindow, newsletterStatus, newsletterWhere } from "../lib/admin/newsletter-query.js";
 import { newsletterCsv } from "../lib/admin/newsletter-csv.js";
 import { consumeNewsletterUnsubscribe } from "../lib/newsletter-unsubscribe.js";
+import { adminImageUploadPermission } from "../lib/admin/upload-access.js";
+import { decryptRecaptchaWithFallback, encryptRecaptchaWithKey, legacyRecaptchaKey, recaptchaKeyFromSecret } from "../lib/recaptcha-crypto.js";
+import { BLOG_LISTING_PATH, blogArticlePath } from "../lib/blog-routes.js";
 
 const validInput = {
   clientName: "  Asha Karki  ",
@@ -115,33 +119,87 @@ test("rate limiter returns 429 after its configured count", async () => {
       if (!records.has(where.key)) records.set(where.key, { count: create.count, expiresAt: create.expiresAt });
       return { expiresAt: records.get(where.key)!.expiresAt };
     },
-    async updateMany({ where, data }: { where: { key: string; expiresAt: Date; count: { lt: number } }; data: { count: { increment: number } } }) {
+    async updateMany({ where, data }: { where: { key: string; expiresAt: Date; count?: { lt: number } }; data: { count: number | { increment: number }; expiresAt?: Date } }) {
       const record = records.get(where.key);
-      if (!record || record.expiresAt.getTime() !== where.expiresAt.getTime() || record.count >= where.count.lt) return { count: 0 };
+      if (!record || record.expiresAt.getTime() !== where.expiresAt.getTime()) return { count: 0 };
+      if (typeof data.count === "number") {
+        record.count = data.count;
+        record.expiresAt = data.expiresAt!;
+        return { count: 1 };
+      }
+      if (record.count >= where.count!.lt) return { count: 0 };
       record.count += data.count.increment;
       return { count: 1 };
     },
   };
   await enforceRateLimit("newsletter-test-key", 1, 60_000, rateLimit);
   await assert.rejects(enforceRateLimit("newsletter-test-key", 1, 60_000, rateLimit), (error) => hasStatus(error, 429));
+  records.set("expired-key", { count: 1, expiresAt: new Date(Date.now() - 1000) });
+  await enforceRateLimit("expired-key", 1, 60_000, rateLimit);
+  assert.equal(records.get("expired-key")?.count, 1);
+  assert.ok(records.get("expired-key")!.expiresAt.getTime() > Date.now());
+  for (let i = 0; i < 30; i++) await enforceAdminImageUploadLimit(11, rateLimit);
+  await assert.rejects(enforceAdminImageUploadLimit(11, rateLimit), (error) => hasStatus(error, 429));
+  await enforceAdminImageUploadLimit(12, rateLimit);
+});
+
+test("admin image uploads require the permission for the requested module and operation", () => {
+  assert.equal(adminImageUploadPermission("products", "create"), "products.create");
+  assert.equal(adminImageUploadPermission("services", "edit"), "services.edit");
+  assert.equal(adminImageUploadPermission("clients", "create"), "clients.create");
+  assert.equal(adminImageUploadPermission("clients", "edit"), "clients.edit");
+  assert.equal(adminImageUploadPermission("pages", "create"), "pages.create");
+  assert.equal(adminImageUploadPermission("pages", "edit"), "pages.edit");
+  assert.equal(adminImageUploadPermission("blog", "create"), "blog.create");
+  assert.equal(adminImageUploadPermission("blog", "edit"), "blog.edit");
+  assert.equal(adminImageUploadPermission("staff", "create"), "staff.create");
+  assert.equal(adminImageUploadPermission("profile", null), null);
+  assert.throws(() => adminImageUploadPermission("products", null), (error) => hasStatus(error, 422));
+  assert.throws(() => adminImageUploadPermission("products", "delete"), (error) => hasStatus(error, 422));
+  assert.throws(() => adminImageUploadPermission("profile", "edit"), (error) => hasStatus(error, 422));
+  assert.throws(() => adminImageUploadPermission("reviews", "create"), (error) => hasStatus(error, 422));
+});
+
+test("blog links use the existing plural public routes", () => {
+  assert.equal(BLOG_LISTING_PATH, "/blogs");
+  assert.equal(blogArticlePath("safe-slug"), "/blogs/safe-slug");
+});
+
+test("reCAPTCHA ciphertext supports the dedicated key and legacy database URL key", () => {
+  const databaseUrl = "postgresql://test-user:test-password@localhost:5432/globaltech_test?schema=public";
+  const encryptionSecret = "phase-one-test-key-0123456789-not-a-production-secret";
+  const secret = "recaptcha-test-secret";
+  const newCiphertext = encryptRecaptchaWithKey(secret, recaptchaKeyFromSecret(encryptionSecret));
+  const legacyCiphertext = encryptRecaptchaWithKey(secret, legacyRecaptchaKey(databaseUrl));
+  assert.equal(decryptRecaptchaWithFallback(newCiphertext!, { encryptionSecret, databaseUrl }), secret);
+  assert.equal(decryptRecaptchaWithFallback(legacyCiphertext!, { encryptionSecret, databaseUrl }), secret);
+  assert.throws(() => decryptRecaptchaWithFallback(legacyCiphertext!, { encryptionSecret, databaseUrl: `${databaseUrl}/changed` }));
+  assert.throws(() => recaptchaKeyFromSecret("too-short"));
 });
 
 test("accepts a decoded image upload and rejects invalid content and oversized files", async () => {
   const image = await sharp({ create: { width: 2, height: 2, channels: 4, background: { r: 20, g: 90, b: 160, alpha: 1 } } }).png().toBuffer();
   const request = new Request("http://localhost:3000/api/v1/testimonials/avatar?field=avatar", { method: "POST", headers: { "content-type": "image/png" }, body: image });
-  const result = await ingestTestimonialImage(request, "avatar");
-  const filePath = path.join(process.cwd(), "public", "uploads", path.basename(result.url));
+  const uploadRoot = await mkdtemp(path.join(tmpdir(), "globaltech-testimonial-upload-"));
+  const uploadDirectory = path.join(uploadRoot, "public", "uploads");
+  const previousDirectory = process.cwd();
+  await mkdir(uploadDirectory, { recursive: true });
   try {
+    process.chdir(uploadRoot);
+    const result = await ingestTestimonialImage(request, "avatar");
     assert.match(result.url, /^\/media\/[0-9a-f-]{36}\.webp$/i);
     assert.equal(await isStoredTestimonialImage(result.url), true);
-  } finally {
-    await unlink(filePath);
-  }
+    const outputPath = path.join(uploadDirectory, path.basename(result.url));
+    assert.equal((await stat(outputPath)).isFile(), true);
 
-  const wrongMime = new Request("http://localhost:3000", { method: "POST", headers: { "content-type": "image/jpeg" }, body: image });
-  await assert.rejects(ingestTestimonialImage(wrongMime, "avatar"), (error) => hasStatus(error, 422));
-  const tooLarge = new Request("http://localhost:3000", { method: "POST", headers: { "content-type": "image/png" }, body: Buffer.alloc(2 * 1024 * 1024 + 1) });
-  await assert.rejects(ingestTestimonialImage(tooLarge, "avatar"), (error) => hasStatus(error, 413));
+    const wrongMime = new Request("http://localhost:3000", { method: "POST", headers: { "content-type": "image/jpeg" }, body: image });
+    await assert.rejects(ingestTestimonialImage(wrongMime, "avatar"), (error) => hasStatus(error, 422));
+    const tooLarge = new Request("http://localhost:3000", { method: "POST", headers: { "content-type": "image/png" }, body: Buffer.alloc(2 * 1024 * 1024 + 1) });
+    await assert.rejects(ingestTestimonialImage(tooLarge, "avatar"), (error) => hasStatus(error, 413));
+  } finally {
+    process.chdir(previousDirectory);
+    await rm(uploadRoot, { recursive: true, force: true });
+  }
 });
 
 test("email failures are logged after persistence and do not throw back to the submitter", async () => {

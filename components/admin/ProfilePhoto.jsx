@@ -29,7 +29,7 @@ export default function ProfilePhoto({ user }) {
     setError("");
     try {
       if (file.size > 8388608) throw new Error("Choose an image under 8 MB.");
-      const res = await binaryRequest("/api/v1/admin/images", {
+      const res = await binaryRequest("/api/v1/admin/images/profile", {
         method: "POST",
         body: file,
         headers: { "Content-Type": file.type },

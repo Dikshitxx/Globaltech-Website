@@ -95,7 +95,7 @@ function Field({ label, name, error, hint, wide, children }) {
   );
 }
 
-function ImagePicker({ label, name, value, onChange, error, hint, disabled }) {
+function ImagePicker({ label, name, value, onChange, error, hint, disabled, mode }) {
   const [uploading, setUploading] = useState(false);
   async function choose(event) {
     const file = event.target.files?.[0];
@@ -103,7 +103,7 @@ function ImagePicker({ label, name, value, onChange, error, hint, disabled }) {
     if (!file) return;
     setUploading(true);
     try {
-      onChange(await uploadImage(file));
+      onChange(await uploadImage(file, `/api/v1/admin/images/services?mode=${mode}`));
       toast.info("Image uploaded. Save the service to keep it.");
     } catch (failure) {
       toast.error(failure.message);
@@ -245,7 +245,7 @@ export default function ServiceForm({ initial, id, categories, services, canSave
         <section className="ops-card">
           <p className="ops-label">Images and homepage presentation</p>
           <div className="ops-grid">
-            <ImagePicker label="Primary service image" name="image" value={form.image} onChange={(value) => set("image", value)} error={errors.image} disabled={!canSave || busy} hint="This image appears in service previews and detail pages." />
+            <ImagePicker label="Primary service image" name="image" value={form.image} onChange={(value) => set("image", value)} error={errors.image} disabled={!canSave || busy} hint="This image appears in service previews and detail pages." mode={id ? "edit" : "create"} />
             <Field label="Image description (alt text)" name="imageAlt" error={errors.imageAlt}>
               <input value={form.imageAlt} maxLength={255} onChange={(event) => set("imageAlt", event.target.value)} />
             </Field>
@@ -274,7 +274,7 @@ export default function ServiceForm({ initial, id, categories, services, canSave
               <p className="ops-rich-label">Additional service images</p>
               {form.images.map((image, index) => (
                 <div className="ops-card ops-service-image" key={`${index}-${image.url}`}>
-                  <ImagePicker label={`Image ${index + 1}`} name={`images.${index}.url`} value={image.url} onChange={(value) => setImage(index, "url", value)} error={errors[`images.${index}.url`]} disabled={!canSave || busy} />
+                  <ImagePicker label={`Image ${index + 1}`} name={`images.${index}.url`} value={image.url} onChange={(value) => setImage(index, "url", value)} error={errors[`images.${index}.url`]} disabled={!canSave || busy} mode={id ? "edit" : "create"} />
                   <Field label="Image description" name={`images.${index}.alt`} error={errors[`images.${index}.alt`]}>
                     <input value={image.alt || ""} maxLength={255} onChange={(event) => setImage(index, "alt", event.target.value)} />
                   </Field>

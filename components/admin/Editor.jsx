@@ -162,7 +162,7 @@ export default function Editor({ resource, record, categories = [] }) {
     setMessage("");
     try {
       if (file.size > 8 * 1048576) throw new Error("Choose an image under 8 MB.");
-      const response = await binaryRequest("/api/v1/admin/images", {
+      const response = await binaryRequest(`/api/v1/admin/images/${resource}?mode=${record?.id ? "edit" : "create"}`, {
         method: "POST",
         body: file,
         headers: { "Content-Type": file.type },

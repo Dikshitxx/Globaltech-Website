@@ -82,7 +82,7 @@ function TextList({ label, values, onChange, error, placeholder }) {
   );
 }
 
-function ImageFields({ label, image, onChange, errors, disabled }) {
+function ImageFields({ label, image, onChange, errors, disabled, mode }) {
   const [uploading, setUploading] = useState(false);
   async function choose(event) {
     const file = event.target.files?.[0];
@@ -90,7 +90,7 @@ function ImageFields({ label, image, onChange, errors, disabled }) {
     if (!file) return;
     setUploading(true);
     try {
-      onChange({ ...image, src: await uploadImage(file) });
+      onChange({ ...image, src: await uploadImage(file, `/api/v1/admin/images/products?mode=${mode}`) });
       toast.info("Image uploaded. Save the product to keep it.");
     } catch (error) {
       toast.error(error.message);
@@ -264,8 +264,8 @@ export default function ProductForm({
           <p className="ops-label">Images and accessibility</p>
           <h2>Product Images</h2>
           <div className="ops-grid">
-            <ImageFields label="hero" image={form.images.hero} onChange={(value) => set("images", { ...form.images, hero: value })} errors={errors} disabled={!canSave || busy} />
-            <ImageFields label="card" image={form.images.card} onChange={(value) => set("images", { ...form.images, card: value })} errors={errors} disabled={!canSave || busy} />
+            <ImageFields label="hero" image={form.images.hero} onChange={(value) => set("images", { ...form.images, hero: value })} errors={errors} disabled={!canSave || busy} mode={initial?.id ? "edit" : "create"} />
+            <ImageFields label="card" image={form.images.card} onChange={(value) => set("images", { ...form.images, card: value })} errors={errors} disabled={!canSave || busy} mode={initial?.id ? "edit" : "create"} />
           </div>
         </section>
 
