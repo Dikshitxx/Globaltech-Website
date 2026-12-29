@@ -23,7 +23,7 @@ export default async function EditFaq({ params }) {
       <Heading eyebrow="Content / FAQs" title="Edit FAQ" description={faq.published ? "Published: changes show on the FAQ page when you save." : "Unpublished: hidden from the FAQ page."} />
       <FaqForm
         id={faq.id}
-        initial={{ question: faq.question, answer: faq.answer, published: faq.published }}
+        initial={{ question: faq.question, answer: faq.answer, category: faq.category, featured: faq.featured, published: faq.published }}
         canSave={can(access, "faqs.edit")}
         canPublish={can(access, "faqs.publish")}
       />

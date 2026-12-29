@@ -1,12 +1,13 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Save } from "lucide-react";
+import { Save, Send } from "lucide-react";
 import { request } from "./client";
 import {
   contactSettingsSchema,
   mapEmbedSrc,
   recaptchaSettingsSchema,
+  smtpSettingsSchema,
   zodErrors,
 } from "@/lib/site-settings.shared";
 import { Field, SecretInput } from "./StaffForms";
@@ -52,9 +53,9 @@ function useSettingsForm(initial, schema) {
   return { form, setForm, set, err, bind, checked, run, busy };
 }
 
-const Check = ({ label, checked, onChange, hint }) => (
+const Check = ({ label, checked, onChange, hint, disabled }) => (
   <label className="ops-check">
-    <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+    <input type="checkbox" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
     <span>
       {label}
       {hint && <small>{hint}</small>}
@@ -162,6 +163,85 @@ export function ContactSettingsForm({ initial, canEdit }) {
             >
               <input {...bind("notifyEmail")} type="email" maxLength={254} autoComplete="off" />
             </Field>
+          </div>
+        </section>
+      </fieldset>
+      <SaveBar canEdit={canEdit} busy={busy} />
+    </form>
+  );
+}
+
+/* ---------- SMTP mail delivery ---------- */
+export function SmtpSettingsForm({ initial, canEdit }) {
+  const router = useRouter();
+  const { form, setForm, set, err, bind, checked, run, busy } = useSettingsForm({ ...initial, password: "" }, smtpSettingsSchema);
+  const [stored, setStored] = useState({ hasPassword: initial.hasPassword, source: initial.source, configStatus: initial.configStatus });
+  const [testRecipient, setTestRecipient] = useState("");
+  const [testing, setTesting] = useState(false);
+
+  async function save(e) {
+    e.preventDefault();
+    const data = checked();
+    if (!data) return;
+    const saved = await run("save", () => request("admin/settings/smtp", "PUT", data));
+    if (saved) {
+      setForm({ ...saved.settings, password: "" });
+      setStored({ hasPassword: saved.settings.hasPassword, source: saved.settings.source, configStatus: saved.settings.configStatus });
+      toast.success(saved.settings.source === "database" ? "SMTP settings saved securely." : "SMTP will use the server environment configuration.");
+      router.refresh();
+    }
+  }
+
+  async function sendTest() {
+    setTesting(true);
+    try {
+      await request("admin/settings/smtp/test", "POST", { to: testRecipient });
+      toast.success(`Test email sent to ${testRecipient}.`);
+    } catch (error) {
+      toast.error(error.message);
+    } finally {
+      setTesting(false);
+    }
+  }
+
+  return (
+    <form className="ops-form" onSubmit={save} noValidate>
+      <fieldset disabled={!canEdit || Boolean(busy) || testing} className="ops-invoice-stack">
+        <section className="ops-card">
+          <p className="ops-label">Outgoing email</p>
+          <p className="ops-help">SMTP passwords are encrypted before saving and are never returned to this form. Leave the password empty to keep the saved password.</p>
+          <div className="ops-grid">
+            <Check label="Use server environment configuration" checked={Boolean(form.useEnvironment)} onChange={(v) => set("useEnvironment", v)} hint="Uses SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, SMTP_PASS and MAIL_FROM." />
+            <Field label="SMTP host" name="host" error={err("host")}>
+              <input {...bind("host")} maxLength={255} disabled={Boolean(form.useEnvironment)} autoComplete="off" />
+            </Field>
+            <Field label="Port" name="port" error={err("port")}>
+              <input {...bind("port", { disabled: Boolean(form.useEnvironment) })} type="number" min={1} max={65535} />
+            </Field>
+            <Check label="Use implicit TLS" checked={Boolean(form.secure)} disabled={Boolean(form.useEnvironment)} onChange={(v) => set("secure", v)} hint="Use with port 465. Port 587 uses STARTTLS." />
+            <Field label="SMTP username" name="username" error={err("username")}>
+              <input {...bind("username", { disabled: Boolean(form.useEnvironment) })} maxLength={255} autoComplete="off" />
+            </Field>
+            <Field label="SMTP password" name="password" error={err("password")} hint={stored.hasPassword ? "A password is saved. Leave empty to keep it." : "Required for a database SMTP configuration."}>
+              <SecretInput {...bind("password", { disabled: Boolean(form.useEnvironment) })} label="SMTP password" maxLength={512} autoComplete="new-password" />
+            </Field>
+            <Field label="From address" name="fromAddress" error={err("fromAddress")}>
+              <input {...bind("fromAddress", { disabled: Boolean(form.useEnvironment) })} maxLength={320} autoComplete="off" placeholder="GlobalTech <mail@example.com>" />
+            </Field>
+          </div>
+          <p className="ops-help">Active source: {stored.source}. Configuration status: {stored.configStatus}.</p>
+        </section>
+        <section className="ops-card">
+          <p className="ops-label">Send a test message</p>
+          <div className="ops-grid">
+            <Field label="Recipient" name="testRecipient" wide>
+              <input value={testRecipient} onChange={(event) => setTestRecipient(event.target.value)} type="email" maxLength={254} autoComplete="email" placeholder="you@example.com" />
+            </Field>
+          </div>
+          <div className="ops-actions">
+            <button type="button" className="ops-btn" disabled={!canEdit || !testRecipient.trim() || Boolean(busy) || testing} onClick={sendTest}>
+              <Send size={15} aria-hidden /> {testing ? "Sending test email…" : "Send test email"}
+            </button>
           </div>
         </section>
       </fieldset>

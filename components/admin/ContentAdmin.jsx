@@ -357,6 +357,8 @@ export function PostForm({ initial, id, categories, canSave, canPublish }) {
       excerpt: blankToNull(form.excerpt),
       content: form.content || "",
       featuredImage: blankToNull(form.featuredImage),
+      featuredImageAlt: form.featuredImageAlt || "",
+      featured: Boolean(form.featured),
       published: Boolean(form.published),
       publishedAt: form.publishedAt ? new Date(form.publishedAt).toISOString() : null,
       categoryId: form.categoryId ? Number(form.categoryId) : null,
@@ -406,7 +408,15 @@ export function PostForm({ initial, id, categories, canSave, canPublish }) {
             <Field label={`Excerpt (${(form.excerpt || "").length}/300)`} name="excerpt" wide error={err("excerpt")} hint="Shown on the blog list. Empty = the start of the post.">
               <textarea {...bind("excerpt")} rows={2} maxLength={300} />
             </Field>
-            <RichTextEditor label="Content" value={form.content} onChange={(html) => set("content", html)} error={err("content")} disabled={!canSave} />
+            <RichTextEditor
+              label="Content"
+              value={form.content}
+              onChange={(html) => set("content", html)}
+              error={err("content")}
+              disabled={!canSave}
+              hint="Use headings, emphasis, lists, links, tables and uploaded inline images. Maximum 16,000 characters."
+              imageUploader={(file) => uploadImage(file, `/api/v1/admin/images/blog?mode=${id ? "edit" : "create"}`)}
+            />
             <ImageField
               label="Featured image"
               name="featuredImage"
@@ -417,6 +427,9 @@ export function PostForm({ initial, id, categories, canSave, canPublish }) {
               disabled={!canSave}
               uploader={(file) => uploadImage(file, `/api/v1/admin/images/blog?mode=${id ? "edit" : "create"}`)}
             />
+            <Field label="Featured image description" name="featuredImageAlt" error={err("featuredImageAlt")} hint="Describe the featured image for screen readers.">
+              <input {...bind("featuredImageAlt")} maxLength={255} />
+            </Field>
           </div>
         </section>
         <section className="ops-card">
@@ -442,8 +455,15 @@ export function PostForm({ initial, id, categories, canSave, canPublish }) {
               disabled={!canPublish}
               onChange={(v) => set("published", v)}
             />
-            <Field label="Publish date" name="publishedAt" error={err("publishedAt")} hint="Empty = when first published. A future date schedules the post.">
-              <input {...bind("publishedAt")} type="datetime-local" />
+            <Check
+              label="Featured article"
+              hint="Show this article in the featured position on the insights page."
+              checked={Boolean(form.featured)}
+              disabled={!canSave}
+              onChange={(v) => set("featured", v)}
+            />
+            <Field label="Publish date" name="publishedAt" error={err("publishedAt")} hint={canPublish ? "Empty = when first published. A future date schedules the post." : "Only staff with publish permission can change the publish time."}>
+              <input {...bind("publishedAt")} type="datetime-local" disabled={!canPublish} />
             </Field>
           </div>
         </section>
@@ -585,7 +605,13 @@ export function FaqForm({ initial, id, canSave, canPublish }) {
   const { form, set, err, bind, validate, run, busy } = useContentForm(initial);
   async function save(e) {
     e.preventDefault();
-    const data = validate(faqSchema, { question: form.question, answer: form.answer || "", published: Boolean(form.published) });
+    const data = validate(faqSchema, {
+      question: form.question,
+      answer: form.answer || "",
+      category: form.category,
+      featured: Boolean(form.featured),
+      published: Boolean(form.published),
+    });
     if (!data) return;
     const saved = await run("save", () => request(id ? `admin/faqs/${id}` : "admin/faqs", id ? "PUT" : "POST", data));
     if (saved) {
@@ -603,7 +629,14 @@ export function FaqForm({ initial, id, canSave, canPublish }) {
             <Field label="Question" name="question" wide error={err("question")}>
               <input {...bind("question")} maxLength={300} required />
             </Field>
+            <Field label="Category" name="category" error={err("category")} hint="Use an existing category or enter a new one.">
+              <input {...bind("category")} maxLength={80} list="faq-category-options" required />
+              <datalist id="faq-category-options">
+                {["General", "Services", "Development", "Pricing", "Support"].map((category) => <option key={category} value={category} />)}
+              </datalist>
+            </Field>
             <RichTextEditor label="Answer" value={form.answer} onChange={(html) => set("answer", html)} error={err("answer")} disabled={!canSave} />
+            <Check label="Show this answer on the homepage and featured FAQ lists" checked={Boolean(form.featured)} disabled={!canSave} onChange={(v) => set("featured", v)} />
             <Check
               label="Published"
               hint={canPublish ? "Unpublished FAQs are hidden from the FAQ page." : "You can't publish or unpublish FAQs."}

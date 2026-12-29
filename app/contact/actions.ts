@@ -6,6 +6,7 @@ import { contactTeams, isContactTeamId, type ContactTeamId } from "@/data/contac
 import { savePublicInquiry } from "@/lib/contact-messages";
 import { clientIp, enforceRateLimit, rateLimitKey } from "@/lib/rateLimit";
 import { getPublishedServiceOptions } from "@/lib/services";
+import { readContactSettings } from "@/lib/site-settings";
 
 export type ContactIntent = "message" | "booking";
 
@@ -150,6 +151,10 @@ export async function sendContactForm(
     message: getText(formData, "message").slice(0, 5000),
     submissionToken: getText(formData, "submissionToken"),
   };
+
+  if (!(await readContactSettings()).formEnabled) {
+    return errorState("The contact form is temporarily unavailable. Please use the contact details to reach our team.", values);
+  }
 
   if (getText(formData, "website")) {
     return errorState("We couldn't send that request. Please try again.", values);

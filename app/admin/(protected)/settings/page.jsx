@@ -2,16 +2,17 @@ import Link from "next/link";
 import { pageGate } from "@/lib/admin/access";
 import { can } from "@/lib/admin/permissions";
 import { prisma } from "@/lib/prisma";
-import { readContactSettings, readRecaptchaSettings } from "@/lib/site-settings";
+import { readContactSettings, readRecaptchaSettings, readSmtpSettings } from "@/lib/site-settings";
 import AccessDenied from "@/components/admin/AccessDenied";
 import { Heading } from "@/components/admin/Panel";
-import { ContactSettingsForm, RecaptchaSettingsForm } from "@/components/admin/SiteSettingsForms";
+import { ContactSettingsForm, RecaptchaSettingsForm, SmtpSettingsForm } from "@/components/admin/SiteSettingsForms";
 
 export const metadata = { title: "Site settings" };
 export const dynamic = "force-dynamic";
 
 const TABS = [
   ["contact", "Contact details", "settings.contact"],
+  ["smtp", "SMTP email", "settings.smtp"],
   ["recaptcha", "Security & Spam Protection", "settings.recaptcha"],
 ];
 
@@ -24,6 +25,7 @@ export default async function SiteSettingsPage({ searchParams }) {
 
   let body;
   if (tab === "contact") body = <ContactSettingsForm initial={await readContactSettings(prisma)} canEdit={canEdit} />;
+  else if (tab === "smtp") body = <SmtpSettingsForm initial={await readSmtpSettings(prisma)} canEdit={canEdit} />;
   else body = <RecaptchaSettingsForm initial={await readRecaptchaSettings(prisma)} canEdit={canEdit} />;
 
   return (
@@ -33,7 +35,7 @@ export default async function SiteSettingsPage({ searchParams }) {
         title="Site settings"
         description={
           canEdit
-            ? "Contact details and reCAPTCHA protection for public forms. Secret keys are stored encrypted and never shown again."
+            ? "Public contact details, SMTP email delivery and reCAPTCHA protection. Mail and reCAPTCHA passwords are stored encrypted and never shown again."
             : "You can view these settings, but not change them. Secret keys are never shown."
         }
       />

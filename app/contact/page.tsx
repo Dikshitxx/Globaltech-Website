@@ -8,17 +8,23 @@ import Footer from "@/components/layout/footer";
 import SocialIcon from "@/components/ui/social-icon";
 import { contactDetails } from "@/data/contact";
 import { resolveContactTeam } from "@/data/contact-teams";
-import { faqItems } from "@/data/faqs";
-import { footerContact } from "@/data/footer";
+import { getPublicFaqs, getPublishedCmsPage } from "@/lib/public-content";
+import { readContactSettings } from "@/lib/site-settings";
+import { mapEmbedSrc } from "@/lib/site-settings.shared";
 import { compatibilityProducts, type ProductSlug } from "@/data/products";
 import { getPublishedProductBySlug, getPublishedProducts } from "@/lib/products";
 import { getPublishedServices } from "@/lib/services";
 
-export const metadata: Metadata = {
-  title: "Contact GlobalTech | Let's talk about your business",
-  description:
-    "Contact GlobalTech about managed IT, software, cloud, security and business technology services.",
-};
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getPublishedCmsPage("CONTACT");
+  return {
+    title: page?.metaTitle || `${page?.title || "Contact GlobalTech"} | GlobalTech`,
+    description: page?.metaDescription || "Contact GlobalTech about managed IT, software, cloud, security and business technology services.",
+    keywords: page?.metaKeywords || undefined,
+  };
+}
 
 function ArrowIcon() {
   return (
@@ -76,13 +82,6 @@ function WhatsAppIcon() {
     </svg>
   );
 }
-
-const contactFaqIds = new Set([
-  "services-offered",
-  "service-pricing",
-  "office-location",
-  "getting-started",
-]);
 
 type ContactSearchParams = Promise<{
   team?: string | string[];
@@ -148,8 +147,22 @@ function ContactFormFallback() {
   );
 }
 
-export default function ContactPage({ searchParams }: { searchParams: ContactSearchParams }) {
-  const contactFaqs = faqItems.filter((item) => contactFaqIds.has(item.id));
+export default async function ContactPage({ searchParams }: { searchParams: ContactSearchParams }) {
+  const [contact, contactFaqs, page] = await Promise.all([
+    readContactSettings(),
+    getPublicFaqs({ featuredOnly: true, take: 4 }),
+    getPublishedCmsPage("CONTACT"),
+  ] as const);
+  const phoneHref = `tel:${contact.phone.replace(/[^+\d]/g, "")}`;
+  const whatsappNumber = contact.whatsapp.replace(/\D/g, "");
+  const mapEmbed = mapEmbedSrc(contact.mapEmbed);
+  const socials = [
+    { label: "Facebook", href: contact.facebook },
+    { label: "Instagram", href: contact.instagram },
+    { label: "TikTok", href: contact.tiktok },
+    { label: "YouTube", href: contact.youtube },
+    ...contactDetails.socials.filter((social) => social.label === "X"),
+  ].filter((social) => social.href);
 
   return (
     <>
@@ -168,11 +181,13 @@ export default function ContactPage({ searchParams }: { searchParams: ContactSea
               className="m-0 max-w-[780px] text-[clamp(2.5rem,7.8vw,5rem)] font-bold leading-[0.98] tracking-[-0.06em] text-[#111827]"
               id="contact-heading"
             >
-              Let&apos;s talk about your business
+              {page?.title || "Let's talk about your business"}
             </h1>
-            <p className="mb-0 mt-5 max-w-[660px] text-base leading-7 text-[#52647D] sm:text-lg sm:leading-8">
-              Tell us what you&apos;re working on and which service you&apos;re exploring. Share the details you already have, and we can start from there.
-            </p>
+            {page?.contentHtml ? (
+              <div className="mb-0 mt-5 max-w-[660px] text-base leading-7 text-[#52647D] sm:text-lg sm:leading-8" dangerouslySetInnerHTML={{ __html: page.contentHtml }} />
+            ) : (
+              <p className="mb-0 mt-5 max-w-[660px] text-base leading-7 text-[#52647D] sm:text-lg sm:leading-8">Tell us what you&apos;re working on and which service you&apos;re exploring. Share the details you already have, and we can start from there.</p>
+            )}
             <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <a
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#087BEE] px-6 text-base font-semibold text-white no-underline transition-[background-color,transform] hover:-translate-y-px hover:bg-[#0564C7] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#087BEE] motion-reduce:transition-none"
@@ -228,34 +243,34 @@ export default function ContactPage({ searchParams }: { searchParams: ContactSea
               <div className="grid gap-3">
                 <a
                   className="group flex min-h-20 items-center gap-4 rounded-2xl border border-[#DCE7F3] bg-white p-4 text-inherit no-underline transition-[border-color,box-shadow,transform] hover:-translate-y-px hover:border-[#B9D6F4] hover:shadow-[0_10px_26px_rgba(15,39,70,0.06)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087BEE] motion-reduce:transition-none"
-                  href={`mailto:${contactDetails.email}`}
+                  href={`mailto:${contact.email}`}
                 >
                   <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#EEF5FF] text-[#087BEE]">
                     <ContactIcon kind="email" />
                   </span>
                   <span className="min-w-0">
                     <span className="block text-sm font-semibold text-[#111827]">Email</span>
-                    <span className="mt-0.5 block break-all text-sm leading-5 text-[#52647D]">{contactDetails.email}</span>
+                    <span className="mt-0.5 block break-all text-sm leading-5 text-[#52647D]">{contact.email}</span>
                   </span>
                 </a>
 
                 <a
                   className="group flex min-h-20 items-center gap-4 rounded-2xl border border-[#DCE7F3] bg-white p-4 text-inherit no-underline transition-[border-color,box-shadow,transform] hover:-translate-y-px hover:border-[#B9D6F4] hover:shadow-[0_10px_26px_rgba(15,39,70,0.06)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087BEE] motion-reduce:transition-none"
-                  href={contactDetails.phoneHref}
+                  href={phoneHref}
                 >
                   <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#EEF5FF] text-[#087BEE]">
                     <ContactIcon kind="phone" />
                   </span>
                   <span className="min-w-0">
                     <span className="block text-sm font-semibold text-[#111827]">Phone</span>
-                    <span className="mt-0.5 block text-sm leading-5 text-[#52647D]">{contactDetails.phone}</span>
+                    <span className="mt-0.5 block text-sm leading-5 text-[#52647D]">{contact.phone}</span>
                   </span>
                 </a>
 
                 <a
                   aria-label="Chat with GlobalTech on WhatsApp"
                   className="group flex min-h-20 items-center gap-4 rounded-2xl border border-[#DCE7F3] bg-white p-4 text-inherit no-underline transition-[border-color,box-shadow,transform] hover:-translate-y-px hover:border-[#B9D6F4] hover:shadow-[0_10px_26px_rgba(15,39,70,0.06)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087BEE] motion-reduce:transition-none"
-                  href={contactDetails.whatsappHref}
+                  href={whatsappNumber ? `https://wa.me/${whatsappNumber}` : "#contact-info"}
                   rel="noreferrer"
                   target="_blank"
                 >
@@ -271,7 +286,7 @@ export default function ContactPage({ searchParams }: { searchParams: ContactSea
 
                 <a
                   className="group flex min-h-20 items-center gap-4 rounded-2xl border border-[#DCE7F3] bg-white p-4 text-inherit no-underline transition-[border-color,box-shadow] hover:border-[#B9D6F4] hover:shadow-[0_10px_26px_rgba(15,39,70,0.06)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087BEE]"
-                  href={footerContact.location.href}
+                  href={contact.mapUrl || "#contact-info"}
                   rel="noreferrer"
                   target="_blank"
                 >
@@ -280,7 +295,7 @@ export default function ContactPage({ searchParams }: { searchParams: ContactSea
                   </span>
                   <span className="min-w-0">
                     <span className="block text-sm font-semibold text-[#111827]">Address</span>
-                    <span className="mt-0.5 block text-sm leading-5 text-[#52647D]">{contactDetails.address}</span>
+                    <span className="mt-0.5 block text-sm leading-5 text-[#52647D]">{contact.address}</span>
                   </span>
                   <ArrowIcon />
                 </a>
@@ -291,10 +306,16 @@ export default function ContactPage({ searchParams }: { searchParams: ContactSea
                   </span>
                   <span className="min-w-0">
                     <span className="block text-sm font-semibold text-[#111827]">Office hours</span>
-                    <span className="mt-0.5 block text-sm leading-5 text-[#52647D]">{contactDetails.hours}</span>
+                    <span className="mt-0.5 block text-sm leading-5 text-[#52647D]">{contact.hours}</span>
                   </span>
                 </div>
               </div>
+
+              {mapEmbed ? (
+                <div className="mt-4 overflow-hidden rounded-2xl border border-[#DCE7F3] bg-white">
+                  <iframe className="h-64 w-full" src={mapEmbed} title="GlobalTech location map" loading="lazy" referrerPolicy="strict-origin-when-cross-origin" />
+                </div>
+              ) : null}
 
               <div className="mt-6 rounded-2xl border border-[#DCE7F3] bg-white p-5 shadow-[0_8px_24px_rgba(15,39,70,0.04)]">
                 <div className="mb-3 flex items-center justify-between gap-3">
@@ -302,7 +323,7 @@ export default function ContactPage({ searchParams }: { searchParams: ContactSea
                   <span className="text-sm text-[#64748B]">Social channels</span>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
-                  {contactDetails.socials.map((social) => (
+                  {socials.map((social) => (
                     <a
                       aria-label={`Open GlobalTech on ${social.label}`}
                       className="inline-flex min-h-[68px] flex-col items-center justify-center gap-1.5 rounded-xl border border-[#DCE7F3] bg-[#F8FBFF] px-2 py-2 text-sm font-semibold text-[#334155] no-underline transition-[border-color,background-color,transform] hover:-translate-y-px hover:border-[#B9D6F4] hover:bg-[#EEF5FF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#087BEE] motion-reduce:transition-none"
@@ -319,9 +340,13 @@ export default function ContactPage({ searchParams }: { searchParams: ContactSea
               </div>
             </aside>
 
-            <Suspense fallback={<ContactFormFallback />}>
-              <ContactFormForTeam searchParams={searchParams} />
-            </Suspense>
+            {contact.formEnabled ? (
+              <Suspense fallback={<ContactFormFallback />}>
+                <ContactFormForTeam searchParams={searchParams} />
+              </Suspense>
+            ) : (
+              <div className="rounded-[24px] border border-[#DCE7F3] bg-white p-6 text-sm leading-6 text-[#52647D] shadow-[0_14px_44px_rgba(15,39,70,0.07)]">Our contact form is temporarily unavailable. Please use the contact details to reach our team.</div>
+            )}
           </div>
         </section>
 

@@ -6,18 +6,21 @@ import { ClientTestimonialsPreview } from "@/components/sections/testimonials/te
 import ServicesShowcase from "@/components/sections/services/services-showcase";
 import ClientFaqs from "@/components/sections/clients/client-faqs";
 import ProductCard from "@/components/products/product-card";
-import { faqItems } from "@/data/faqs";
 import { getActiveClients, getActiveTestimonials } from "@/lib/clients";
 import { getPublishedProducts } from "@/lib/products";
+import { getPublicFaqs } from "@/lib/public-content";
+
+export const dynamic = "force-dynamic";
 import { getPublishedServices } from "@/lib/services";
 
 export default async function ClientsPage() {
-  const [clientsPageClients, testimonials, products, services] = await Promise.all([
+  const [clientsPageClients, testimonials, products, services, faqs] = await Promise.all([
     getActiveClients({ clientsPageOnly: true }),
     getActiveTestimonials({ featuredOnly: true }),
     getPublishedProducts({ featuredOnly: true }),
     getPublishedServices({ featuredOnly: true }),
-  ]);
+    getPublicFaqs({ featuredOnly: true, take: 4 }),
+  ] as const);
   return (
     <>
       <main className="min-w-0 flex-1">
@@ -105,7 +108,7 @@ export default async function ClientsPage() {
           </div>
         </section>
       )}
-      <ClientFaqs items={faqItems.filter((faq) => faq.featured).slice(0, 4)} />
+      <ClientFaqs items={faqs} />
       <CtaSection
         eyebrow="Talk with GlobalTech"
         heading={<>Let&apos;s discuss what your team needs next.</>}

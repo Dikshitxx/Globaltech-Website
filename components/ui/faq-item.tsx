@@ -28,6 +28,7 @@ function HighlightedText({ text, query }: { text: string; query?: string }) {
 export type FaqItemProps = {
   question: string;
   answer: string | ReactNode;
+  answerHtml?: string;
   isOpen: boolean;
   onToggle: () => void;
   onKeyDown?: (event: KeyboardEvent<HTMLButtonElement>) => void;
@@ -40,6 +41,7 @@ export type FaqItemProps = {
 export default function FaqItem({
   question,
   answer,
+  answerHtml,
   isOpen,
   onToggle,
   onKeyDown,
@@ -105,13 +107,15 @@ export default function FaqItem({
       >
         <div className="min-h-0 overflow-hidden">
           <div className="border-t border-[#E1E8EF] px-4 pb-4 pt-3.5 sm:px-5 sm:pb-5 sm:pt-4">
-            <p className="m-0 text-sm leading-6 text-[#64748B] sm:text-[15px] sm:leading-7">
-              {typeof answer === "string" ? (
+            <div className="m-0 text-sm leading-6 text-[#64748B] sm:text-[15px] sm:leading-7 [&_a]:text-[#087BEE] [&_a]:underline [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mb-2 [&_p:last-child]:mb-0 [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-5">
+              {answerHtml ? (
+                <div dangerouslySetInnerHTML={{ __html: answerHtml }} />
+              ) : typeof answer === "string" ? (
                 <HighlightedText query={highlightQuery} text={answer} />
               ) : (
                 answer
               )}
-            </p>
+            </div>
           </div>
         </div>
       </div>

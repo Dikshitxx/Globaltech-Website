@@ -5,7 +5,7 @@ import { ArrowDown, ArrowUp, ExternalLink, GripVertical, Lock, RotateCcw, Save }
 import { request } from "./client";
 import { toast } from "./toast";
 
-const strip = (items) => items.map(({ key, visible, title, kind }) => ({ key, visible, ...(kind === "fixed" ? { title } : {}) }));
+const strip = (items) => items.map(({ key, visible }) => ({ key, visible }));
 const same = (a, b) => JSON.stringify(strip(a)) === JSON.stringify(strip(b));
 const move = (list, from, to) => {
   const next = [...list];
@@ -22,7 +22,6 @@ export default function HomeLayoutManager({ initial, canEdit }) {
   const router = useRouter();
   const [saved, setSaved] = useState(initial);
   const [items, setItems] = useState(initial);
-  const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
   const [dragKey, setDragKey] = useState(null);
   const [announce, setAnnounce] = useState("");
@@ -37,7 +36,7 @@ export default function HomeLayoutManager({ initial, canEdit }) {
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
 
-  const name = (item) => (item.kind === "fixed" ? item.title || item.label : item.title);
+  const name = (item) => item.label;
   const shift = (from, to, focus = false) => {
     if (to < 0 || to >= items.length || from === to) return;
     const item = items[from];
@@ -85,29 +84,21 @@ export default function HomeLayoutManager({ initial, canEdit }) {
   }
 
   async function save() {
-    const blank = items.findIndex((i) => i.kind === "fixed" && !i.title.trim());
-    if (blank >= 0) {
-      setErrors({ [`items.${blank}.title`]: ["Enter a title"] });
-      toast.error("Check the highlighted fields.");
-      return;
-    }
     setBusy(true);
     try {
-      const res = await request("admin/home-layout", "PUT", { items: strip(items).map((i) => (i.title ? { ...i, title: i.title.trim() } : i)) });
+      const res = await request("admin/home-layout", "PUT", { items: strip(items) });
       setSaved(res.items);
       setItems(res.items);
-      setErrors({});
       toast.success("Homepage layout saved. The storefront shows the new order now.");
       router.refresh();
     } catch (err) {
-      setErrors(err.errors || {});
       toast.error(err.message);
     } finally {
       setBusy(false);
     }
   }
 
-  const shown = items.filter((i) => i.visible && (i.kind === "fixed" || i.products > 0));
+  const shown = items.filter((i) => i.visible);
   return (
     <div className="ops-layout">
       <section className="ops-card">
@@ -142,8 +133,6 @@ export default function HomeLayoutManager({ initial, canEdit }) {
             </div>
           </li>
           {items.map((item, n) => {
-            const err = errors[`items.${n}.title`];
-            const empty = item.kind === "rail" && item.products === 0;
             return (
               <li
                 key={item.key}
@@ -171,40 +160,10 @@ export default function HomeLayoutManager({ initial, canEdit }) {
                 <div className="ops-layout-main">
                   <div className="ops-layout-name">
                     <strong>{item.label}</strong>
-                    <span className="ops-layout-kind">{item.kind === "fixed" ? "Section" : "Product rail"}</span>
-                    {!item.visible ? <span className="ops-layout-state">Hidden</span> : empty ? <span className="ops-layout-state warn">No products</span> : null}
+                    <span className="ops-layout-kind">Section</span>
+                    {!item.visible ? <span className="ops-layout-state">Hidden</span> : null}
                   </div>
-                  {item.kind === "fixed" ? (
-                    <label className="ops-layout-title">
-                      <span className="sr-only">Title shown on the homepage for {item.label}</span>
-                      <input
-                        value={item.title}
-                        maxLength={80}
-                        disabled={!canEdit || busy}
-                        placeholder="Title on the homepage"
-                        aria-invalid={Boolean(err)}
-                        aria-describedby={err ? `layout-err-${n}` : undefined}
-                        onChange={(e) => {
-                          update(item.key, { title: e.target.value });
-                          if (err) setErrors((current) => {
-                            const next = { ...current };
-                            delete next[`items.${n}.title`];
-                            return next;
-                          });
-                        }}
-                      />
-                      {err && (
-                        <small id={`layout-err-${n}`} className="ops-error" role="alert">
-                          {err.join(" ")}
-                        </small>
-                      )}
-                    </label>
-                  ) : (
-                    <small>
-                      Shown as “{item.title}” · {item.products} product{item.products === 1 ? "" : "s"}
-                      {empty ? " · stays off the homepage until products are added" : ""}
-                    </small>
-                  )}
+                  <small>Move this existing section or switch it off on the homepage.</small>
                 </div>
                 <div className="ops-layout-controls">
                   <button type="button" className="ops-btn" aria-label={`Move ${name(item)} up`} disabled={!canEdit || busy || n === 0} onClick={() => shift(n, n - 1)}>
@@ -239,7 +198,7 @@ export default function HomeLayoutManager({ initial, canEdit }) {
         <div className="ops-layout-bar" data-dirty={dirty || undefined}>
           <span>{dirty ? "You have unsaved changes." : "All changes saved."}</span>
           <div>
-            <button type="button" className="ops-btn" disabled={!dirty || busy} onClick={() => { setItems(saved); setErrors({}); }}>
+            <button type="button" className="ops-btn" disabled={!dirty || busy} onClick={() => setItems(saved)}>
               <RotateCcw size={14} aria-hidden /> Discard
             </button>
             <button type="button" className="ops-btn ops-primary" disabled={!dirty || busy} onClick={save}>

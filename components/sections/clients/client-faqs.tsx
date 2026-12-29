@@ -25,6 +25,7 @@ export default function ClientFaqs({ items }: { items: Faq[] }) {
           {items.map((item, index) => (
             <FaqItem
               answer={item.answer}
+              answerHtml={item.answerHtml}
               className={faqStyles.resultItem}
               isOpen={openId === item.id}
               key={item.id}

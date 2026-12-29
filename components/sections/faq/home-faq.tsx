@@ -3,10 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import FaqItem from "@/components/ui/faq-item";
-import { faqItems } from "@/data/faqs";
+import type { FaqItem as Faq } from "@/data/faqs";
 import styles from "./faq.module.css";
-
-const featuredFaqs = faqItems.filter((item) => item.featured);
 
 function ArrowIcon() {
   return (
@@ -16,7 +14,8 @@ function ArrowIcon() {
   );
 }
 
-export default function HomeFaq() {
+export default function HomeFaq({ items }: { items: Faq[] }) {
+  const featuredFaqs = items;
   const [openId, setOpenId] = useState<string | null>(featuredFaqs[0]?.id ?? null);
 
   return (
@@ -42,6 +41,7 @@ export default function HomeFaq() {
             {featuredFaqs.map((item) => (
               <FaqItem
                 answer={item.answer}
+                answerHtml={item.answerHtml}
                 isOpen={openId === item.id}
                 key={item.id}
                 onToggle={() => setOpenId((current) => (current === item.id ? null : item.id))}

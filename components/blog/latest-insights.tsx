@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { BlogCard, ArrowIcon } from "@/components/blog/blog-card";
-import { getPublishedBlogPosts } from "@/data/blog-posts";
+import { getPublicBlogPosts } from "@/lib/blog-posts";
 
-export default function LatestInsights() {
-  const posts = getPublishedBlogPosts().slice(0, 3);
+export default async function LatestInsights() {
+  const posts = (await getPublicBlogPosts()).slice(0, 3);
 
   return (
     <section

@@ -3,10 +3,7 @@
 import { useMemo, useState } from "react";
 import { BlogCard, FeaturedBlogArticle } from "@/components/blog/blog-card";
 import { BlogEmptyState } from "@/components/blog/blog-empty-state";
-import {
-  getBlogCategories,
-  type BlogPost,
-} from "@/data/blog-posts";
+import { getBlogCategories, type BlogPost } from "@/lib/blog-posts.shared";
 
 const ALL_CATEGORIES = "All Articles";
 const PAGE_SIZE = 6;

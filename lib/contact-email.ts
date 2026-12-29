@@ -2,6 +2,7 @@ import "server-only";
 
 import nodemailer from "nodemailer";
 import { renderGlobalTechEmail } from "@/lib/globaltech-email";
+import { getEffectiveSmtpConfig, readContactSettings } from "@/lib/site-settings";
 
 type Delivery = "sent" | "not-configured" | "invalid-config" | "failed";
 
@@ -32,12 +33,6 @@ function isEmail(value: string) {
   return !/[\r\n]/.test(value) && emailPattern.test(value);
 }
 
-function senderAddress(value: string) {
-  if (/[\r\n]/.test(value)) return "";
-  const address = value.match(/<([^<>]+)>/)?.[1]?.trim() ?? value.trim();
-  return isEmail(address) ? address : "";
-}
-
 function safeMailErrorContext(error: unknown) {
   const context: { errorType: string; code?: string; command?: string; responseCode?: number } = {
     errorType: error instanceof Error && /^[A-Za-z][A-Za-z0-9]{0,63}$/.test(error.name)
@@ -58,61 +53,29 @@ function safeMailErrorContext(error: unknown) {
   return context;
 }
 
-function readSmtpConfig():
-  | { status: "ready"; host: string; port: number; secure: boolean; user: string; pass: string; from: string }
-  | { status: "not-configured" | "invalid-config" } {
-  const host = process.env.SMTP_HOST?.trim() ?? "";
-  const portText = process.env.SMTP_PORT?.trim() ?? "";
-  const secureText = process.env.SMTP_SECURE?.trim().toLowerCase() ?? "";
-  const user = process.env.SMTP_USER?.trim() ?? "";
-  const pass = process.env.SMTP_PASS ?? "";
-  const from = process.env.MAIL_FROM?.trim() ?? "";
-
-  if (!host || !portText || !secureText || !user || !pass || !from) {
-    return { status: "not-configured" };
-  }
-
-  if (/[\r\n]/.test(host) || !/^\d{1,5}$/.test(portText) || !["true", "false"].includes(secureText)) {
-    return { status: "invalid-config" };
-  }
-
-  const port = Number(portText);
-  const secure = secureText === "true";
-  if (
-    port < 1 ||
-    port > 65535 ||
-    !senderAddress(from) ||
-    (port === 465 && !secure) ||
-    (port === 587 && secure)
-  ) {
-    return { status: "invalid-config" };
-  }
-
-  return { status: "ready", host, port, secure, user, pass, from };
-}
-
-async function deliver(email: Email): Promise<Delivery> {
-  const config = readSmtpConfig();
+async function deliver(email: Email, configured?: Awaited<ReturnType<typeof getEffectiveSmtpConfig>>): Promise<Delivery> {
+  const config = configured ?? await getEffectiveSmtpConfig();
   if (config.status !== "ready") return config.status;
   if (!isEmail(email.to) || (email.replyTo && !isEmail(email.replyTo)) || /[\r\n]/.test(email.subject)) {
     return "invalid-config";
   }
+  const smtp = config.config;
 
   let transport: ReturnType<typeof nodemailer.createTransport> | undefined;
   try {
     transport = nodemailer.createTransport({
-      host: config.host,
-      port: config.port,
-      secure: config.secure,
-      requireTLS: config.port === 587,
-      auth: { user: config.user, pass: config.pass },
+      host: smtp.host,
+      port: smtp.port,
+      secure: smtp.secure,
+      requireTLS: smtp.port === 587,
+      auth: { user: smtp.username, pass: smtp.password },
       connectionTimeout: 10_000,
       greetingTimeout: 10_000,
       socketTimeout: 15_000,
       tls: { minVersion: "TLSv1.2" },
     });
     await transport.sendMail({
-      from: config.from,
+      from: smtp.fromAddress,
       to: email.to,
       ...(email.replyTo ? { replyTo: email.replyTo } : {}),
       subject: email.subject,
@@ -139,10 +102,10 @@ function logDelivery(messageId: number, kind: string, result: Delivery) {
 }
 
 export async function sendInquiryEmails(inquiry: InquiryEmail) {
-  const config = readSmtpConfig();
+  const [config, settings] = await Promise.all([getEffectiveSmtpConfig(), readContactSettings()]);
   if (config.status !== "ready") {
     logDelivery(inquiry.id, "company-notification", config.status);
-    logDelivery(inquiry.id, "visitor-confirmation", config.status);
+    if (settings.autoReply) logDelivery(inquiry.id, "visitor-confirmation", config.status);
     return { notificationSent: false, confirmationSent: false };
   }
 
@@ -162,6 +125,7 @@ export async function sendInquiryEmails(inquiry: InquiryEmail) {
     heading: "New website inquiry",
     paragraphs: [`Subject: ${inquiry.subject}`, ...detailLines],
     reference,
+    contact: settings,
   });
   const acknowledgement = inquiry.source === "demo"
     ? {
@@ -197,10 +161,11 @@ export async function sendInquiryEmails(inquiry: InquiryEmail) {
     greetingName: inquiry.name,
     paragraphs: acknowledgement.paragraphs,
     reference,
+    contact: settings,
   });
 
   const notificationRecipients = [
-    process.env.CONTACT_NOTIFICATION_EMAIL?.trim() ?? "",
+    settings.notifyEmail?.trim() ?? "",
     inquiry.additionalNotificationEmail?.trim() ?? "",
   ].filter((recipient, index, recipients) =>
     isEmail(recipient) && recipients.findIndex((value) => value.toLowerCase() === recipient.toLowerCase()) === index,
@@ -211,24 +176,31 @@ export async function sendInquiryEmails(inquiry: InquiryEmail) {
       subject: `New website inquiry: ${subject || "Contact request"}`,
       text: adminEmail.text,
       html: adminEmail.html,
-    }) : Promise.resolve("not-configured" as const),
+    }, config) : Promise.resolve("not-configured" as const),
   );
-  const results = await Promise.all([
-    ...(notificationEmails.length ? notificationEmails : [Promise.resolve("invalid-config" as const)]),
-    customerEmail ? deliver({
+  const notificationResults = await Promise.all(notificationEmails);
+  notificationResults.forEach((result, index) => logDelivery(inquiry.id, `company-notification-${index + 1}`, result));
+  let confirmationSent = false;
+  if (settings.autoReply && customerEmail) {
+    const confirmation = await deliver({
       to: inquiry.email,
       subject: acknowledgement.subject,
       text: customerEmail.text,
       html: customerEmail.html,
-    }) : Promise.resolve("not-configured" as const),
-  ]);
-  results.slice(0, -1).forEach((result, index) => logDelivery(inquiry.id, `company-notification-${index + 1}`, result));
-  const confirmation = results.at(-1) ?? "failed";
-  logDelivery(inquiry.id, "visitor-confirmation", confirmation);
-  return {
-    notificationSent: results.slice(0, -1).length > 0 && results.slice(0, -1).every((result) => result === "sent"),
-    confirmationSent: confirmation === "sent",
-  };
+    }, config);
+    logDelivery(inquiry.id, "visitor-confirmation", confirmation);
+    confirmationSent = confirmation === "sent";
+  }
+  return { notificationSent: notificationResults.length > 0 && notificationResults.every((result) => result === "sent"), confirmationSent };
+}
+
+export async function sendSmtpTestEmail(to: string): Promise<Delivery> {
+  const config = await getEffectiveSmtpConfig();
+  if (config.status !== "ready") return config.status;
+  const settings = await readContactSettings();
+  const email = renderGlobalTechEmail({ heading: "SMTP configuration test", paragraphs: ["This test message confirms that the GlobalTech website can send email with its current SMTP configuration."], contact: settings });
+  if (!email) return "not-configured";
+  return deliver({ to, subject: "GlobalTech SMTP test message", text: email.text, html: email.html }, config);
 }
 
 export async function sendAdminReplyEmail(to: string, subject: string, message: string, replyTo?: string): Promise<Delivery> {
@@ -241,7 +213,8 @@ export async function sendBrandedEmail(
   content: Parameters<typeof renderGlobalTechEmail>[0],
   replyTo?: string,
 ): Promise<Delivery> {
-  const email = renderGlobalTechEmail(content);
+  const settings = await readContactSettings();
+  const email = renderGlobalTechEmail({ ...content, contact: settings });
   if (!email) return "not-configured";
   if (!isEmail(to) || (replyTo && !isEmail(replyTo)) || /[\r\n]/.test(subject)) return "invalid-config";
   return deliver({ to, subject, text: email.text, html: email.html, ...(replyTo ? { replyTo } : {}) });

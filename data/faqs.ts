@@ -2,9 +2,10 @@ export type FaqCategory = "General" | "Services" | "Development" | "Pricing" | "
 
 export type FaqItem = {
   id: string;
-  category: FaqCategory;
+  category: string;
   question: string;
   answer: string;
+  answerHtml?: string;
   featured: boolean;
 };
 
