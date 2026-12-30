@@ -593,3 +593,7 @@ model ServiceRelation {
   @@id([serviceId, relatedServiceId])
   @@index([relatedServiceId])
 }
+
+model DatabaseLock {
+  key String @id @db.VarChar(64)
+}

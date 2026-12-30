@@ -2,6 +2,7 @@ import Link from "next/link";
 import { pageGate } from "@/lib/admin/access";
 import { moment } from "@/lib/admin/directory";
 import { prisma } from "@/lib/prisma";
+import { containsInsensitive } from "@/lib/database-query";
 import AccessDenied from "@/components/admin/AccessDenied";
 import { Badge, Heading } from "@/components/admin/Panel";
 
@@ -26,9 +27,9 @@ export default async function MessagesAdmin({ searchParams }) {
   const where = {
     ...(filter === "unread" ? { read: false } : filter === "read" ? { read: true } : filter === "replied" ? { repliedAt: { not: null } } : {}),
     ...(q ? { OR: [
-      { name: { contains: q, mode: "insensitive" } },
-      { email: { contains: q, mode: "insensitive" } },
-      { subject: { contains: q, mode: "insensitive" } },
+      { name: containsInsensitive(q) },
+      { email: containsInsensitive(q) },
+      { subject: containsInsensitive(q) },
     ] } : {}),
   };
   const [total, unread] = await Promise.all([

@@ -3,11 +3,13 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import test from "node:test";
 import type { PrismaClient } from "../generated/prisma/client";
 
-const testDatabaseUrl = process.env.PHASE1_TEST_DATABASE_URL;
+const mysqlTestDatabaseUrl = process.env.PHASE4_MYSQL_TEST_DATABASE_URL;
+const testDatabaseUrl = mysqlTestDatabaseUrl || process.env.PHASE4_TEST_DATABASE_URL || process.env.PHASE1_TEST_DATABASE_URL;
 if (testDatabaseUrl) {
   const target = new URL(testDatabaseUrl);
-  if (!/globaltech_phase1_test$/.test(target.pathname) || !["127.0.0.1", "localhost", "::1"].includes(target.hostname)) {
-    throw new Error("PHASE1_TEST_DATABASE_URL must point to the local isolated Phase 2 test database.");
+  const expectedDatabase = mysqlTestDatabaseUrl ? "globaltech_mysql_test" : process.env.PHASE4_TEST_DATABASE_URL ? "globaltech_phase4_test" : "globaltech_phase1_test";
+  if (target.pathname.slice(1) !== expectedDatabase || !["127.0.0.1", "localhost", "::1"].includes(target.hostname)) {
+    throw new Error(`Test database URL must point to localhost and database ${expectedDatabase}.`);
   }
 }
 

@@ -1,8 +1,10 @@
 import "dotenv/config";
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "../generated/prisma/client";
+import type { PrismaClient } from "../generated/prisma/client";
+import { createPrismaClient } from "../lib/create-prisma-client.js";
+import { lockDatabaseKey } from "../lib/database-locks.js";
+import { equalsInsensitive } from "../lib/database-query.js";
 
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) throw new Error("DATABASE_URL must be configured.");
@@ -131,13 +133,11 @@ for (const profile of profiles) {
   }
 }
 
-const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
-const TEAM_SEED_LOCK_KEY = 76018343;
-const CEO_ASSIGNMENT_LOCK_KEY = 76018342;
+const prisma = createPrismaClient(connectionString) as unknown as PrismaClient;
 
 async function seedProfiles() {
   return prisma.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT pg_advisory_xact_lock(${TEAM_SEED_LOCK_KEY}::bigint)::text`;
+    await lockDatabaseKey(tx, "team-seed");
     const actions: string[] = [];
     const departmentOrders = new Map<string, number>();
 
@@ -152,7 +152,7 @@ async function seedProfiles() {
       }
 
       const matches = await tx.teamMember.findMany({
-        where: { name: { equals: profile.name, mode: "insensitive" } },
+        where: { name: equalsInsensitive(profile.name) },
         orderBy: { id: "asc" },
         select: { id: true, department: true, seedKey: true },
       });
@@ -176,9 +176,10 @@ async function seedProfiles() {
         }
         departmentOrders.set(profile.department, departmentOrder);
       }
+      if (departmentOrder === undefined) throw new Error(`Unable to determine department order for ${profile.department}.`);
 
       if (profile.isCeo) {
-        await tx.$queryRaw`SELECT pg_advisory_xact_lock(${CEO_ASSIGNMENT_LOCK_KEY}::bigint)::text`;
+        await lockDatabaseKey(tx, "team-ceo");
         await tx.teamMember.updateMany({
           where: { isCeo: true, ...(existing ? { id: { not: existing.id } } : {}) },
           data: { isCeo: false },

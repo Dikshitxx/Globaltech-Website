@@ -3,6 +3,7 @@ import { HttpError, json, parse, route } from "@/lib/api";
 import { publicTestimonialBody } from "@/lib/admin/client-policies";
 import { enforceRateLimit, clientIp, rateLimitKey } from "@/lib/rateLimit";
 import { prisma } from "@/lib/prisma";
+import { equalsInsensitive } from "@/lib/database-query";
 import { decryptRecaptchaSecret, getTestimonialSecuritySetting } from "@/lib/site-settings";
 import { isStoredTestimonialImage } from "@/lib/admin/upload";
 import { clientSubmittedTestimonialData } from "@/lib/public-testimonial-data";
@@ -41,9 +42,9 @@ export const POST = route(async (request) => {
   const duplicate = await prisma.testimonial.findFirst({
     where: {
       source: "CLIENT_SUBMITTED",
-      clientName: { equals: input.clientName, mode: "insensitive" },
+      clientName: equalsInsensitive(input.clientName),
       email: input.email || null,
-      company: { equals: input.company, mode: "insensitive" },
+      company: equalsInsensitive(input.company),
       quote: input.quote,
       avatarUrl: input.avatarUrl || null,
       companyLogo: input.companyLogo || null,

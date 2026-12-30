@@ -1,8 +1,7 @@
 import "dotenv/config";
 import bcrypt from "bcryptjs";
 import { parsePhoneNumberFromString } from "libphonenumber-js";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "../generated/prisma/client";
+import { createPrismaClient } from "../lib/create-prisma-client.js";
 
 const email = process.env.ADMIN_BOOTSTRAP_EMAIL?.trim().toLowerCase();
 const password = process.env.ADMIN_BOOTSTRAP_PASSWORD;
@@ -10,7 +9,7 @@ const phoneInput = process.env.ADMIN_BOOTSTRAP_PHONE;
 const connectionString = process.env.DATABASE_URL;
 
 if (!connectionString) throw new Error("DATABASE_URL must be configured.");
-const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
+const prisma = createPrismaClient(connectionString);
 
 async function main() {
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {

@@ -2,6 +2,7 @@ import "server-only";
 import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 import type { Product as PublicProduct, ProductFeature } from "@/data/products.data";
 import { prisma } from "@/lib/prisma";
+import { stringList } from "@/lib/json-values";
 
 const db = prisma as unknown as PrismaClient;
 
@@ -57,12 +58,12 @@ function publicProduct(row: PublicProductRow): PublicProduct {
     heroTitle: row.heroTitle,
     heroDescription: row.heroDescription,
     features: row.features as unknown as ProductFeature[],
-    benefits: row.benefits,
-    useCases: row.useCases,
-    idealFor: row.idealFor,
-    highlights: row.highlights,
-    integrations: row.integrations,
-    keywords: row.keywords,
+    benefits: stringList(row.benefits),
+    useCases: stringList(row.useCases),
+    idealFor: stringList(row.idealFor),
+    highlights: stringList(row.highlights),
+    integrations: stringList(row.integrations),
+    keywords: stringList(row.keywords),
     images: {
       hero: heroImage ?? { src: "", alt: "", width: 300, height: 300 },
       card: cardImage ?? { src: "", alt: "", width: 300, height: 300 },

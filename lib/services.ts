@@ -1,6 +1,7 @@
 import "server-only";
 import type { PrismaClient } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { stringList } from "@/lib/json-values";
 
 const db = prisma as unknown as PrismaClient;
 
@@ -40,7 +41,18 @@ const publicServiceSelect = {
 
 function present(service: Awaited<ReturnType<typeof findPublishedRows>>[number]) {
   const { category, ...record } = service;
-  return { ...record, href: `/services/${record.slug}`, category: category.name, categorySlug: category.slug };
+  return {
+    ...record,
+    chips: stringList(record.chips),
+    features: stringList(record.features),
+    benefits: stringList(record.benefits),
+    useCases: stringList(record.useCases),
+    idealFor: stringList(record.idealFor),
+    highlights: stringList(record.highlights),
+    href: `/services/${record.slug}`,
+    category: category.name,
+    categorySlug: category.slug,
+  };
 }
 
 function findPublishedRows(featuredOnly = false) {

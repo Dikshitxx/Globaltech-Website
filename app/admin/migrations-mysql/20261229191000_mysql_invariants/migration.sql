@@ -1,0 +1,4 @@
+-- The application validates ProductRelation and ServiceRelation rows before writes.
+-- MariaDB 10.11 rejects CHECK constraints on columns that participate in
+-- ON UPDATE CASCADE foreign keys (error 1901). Keep this migration as a
+-- documented no-op so this migration history can deploy on MariaDB and MySQL.

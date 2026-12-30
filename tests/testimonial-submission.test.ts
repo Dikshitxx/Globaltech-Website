@@ -296,7 +296,10 @@ test("newsletter filters, status, ordering and pagination map to safe database q
   ];
   const filters = normalizeNewsletterFilters({ q: "@example.com", status: "confirmed", sort: "email", page: "2" });
   const where = newsletterWhere(filters);
-  assert.deepEqual(where, { confirmedAt: { not: null }, unsubscribedAt: null, email: { contains: "@example.com", mode: "insensitive" } });
+  const emailFilter = process.env.DATABASE_URL?.startsWith("mysql:")
+    ? { contains: "@example.com" }
+    : { contains: "@example.com", mode: "insensitive" };
+  assert.deepEqual(where, { confirmedAt: { not: null }, unsubscribedAt: null, email: emailFilter });
   const filtered = subscribers.filter((row) => row.email.toLowerCase().includes(filters.q.toLowerCase()) && row.confirmedAt !== null && row.unsubscribedAt === null);
   filtered.sort((a, b) => a.email.localeCompare(b.email));
   const pagination = newsletterPageWindow(filtered.length, filters.page, 1);

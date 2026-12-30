@@ -1,14 +1,16 @@
 import "dotenv/config";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { PrismaPg } from "@prisma/adapter-pg";
 import { Prisma, PrismaClient } from "../generated/prisma/client";
+import { createPrismaClient } from "../lib/create-prisma-client.js";
+import { databaseProvider } from "../lib/database-provider.js";
 import { getAllProducts } from "../data/products.data";
 
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) throw new Error("DATABASE_URL must be configured.");
 
-const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
+const prisma = createPrismaClient(connectionString) as unknown as PrismaClient;
+const provider = databaseProvider(connectionString);
 const migrationPath = path.join(
   process.cwd(),
   "app",
@@ -43,6 +45,10 @@ function equal(left: unknown, right: unknown) {
 
 async function main() {
   const products = getAllProducts();
+  const selfRelated = products.find((product) => product.relatedProducts.includes(product.slug));
+  if (selfRelated) {
+    throw new Error(`Product ${selfRelated.slug} cannot be related to itself.`);
+  }
   const needsReview = products.find((product) => unverifiedCopyPattern.test(JSON.stringify(product)));
   if (needsReview) {
     throw new Error(
@@ -53,17 +59,24 @@ async function main() {
     throw new Error(`Expected the six existing public products; found ${products.length}. No records were changed.`);
   }
 
-  const sql = await readFile(migrationPath, "utf8");
+  const sql = provider === "postgresql" ? await readFile(migrationPath, "utf8") : "";
   const summary = await prisma.$transaction(async (tx) => {
     const serviceCountBefore = await tx.service.count();
-    const currentTables = await tx.$queryRaw<Array<{ categories: string | null; products: string | null }>>`
-      SELECT to_regclass('"Category"')::text AS categories, to_regclass('"Product"')::text AS products
-    `;
-    const categoryCountBefore = currentTables[0]?.categories ? await tx.category.count() : 0;
-    const existingProductCount = currentTables[0]?.products ? await tx.product.count() : 0;
+    let categoryCountBefore = 0;
+    let existingProductCount = 0;
 
-    for (const statement of migrationStatements(sql)) {
-      await tx.$executeRawUnsafe(statement);
+    if (provider === "postgresql") {
+      const currentTables = await tx.$queryRaw<Array<{ categories: string | null; products: string | null }>>`
+        SELECT to_regclass('"Category"')::text AS categories, to_regclass('"Product"')::text AS products
+      `;
+      categoryCountBefore = currentTables[0]?.categories ? await tx.category.count() : 0;
+      existingProductCount = currentTables[0]?.products ? await tx.product.count() : 0;
+      for (const statement of migrationStatements(sql)) {
+        await tx.$executeRawUnsafe(statement);
+      }
+    } else {
+      categoryCountBefore = await tx.category.count();
+      existingProductCount = await tx.product.count();
     }
 
     const categoryIds = new Map<string, number>();

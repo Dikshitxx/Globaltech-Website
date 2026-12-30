@@ -1,9 +1,9 @@
 # Blog content
 
-`data/blog-posts.ts` is the single source for homepage, listing, and article content. Add a real article to the `blogPosts` array there; only entries with `status: "published"` are visible or included in search, category filters, related articles, and SEO output.
+Blog posts are stored in the database and managed through the admin blog tools. The public archive and article pages query published posts from Prisma; there is no static `blogPosts` array or demo-content environment toggle in the runtime path.
 
-Use a stable, lowercase `slug`, a real publication date, an accurate cover image and alt description, and the final excerpt and article copy. Keep image files in `public/images/blog/` and reference them with paths such as `/images/blog/filename.webp`. Set `featured: true` on at most one article to choose the highlighted story; otherwise the newest published article is featured.
+`data/blog-posts.ts` contains the eight demo article records used by `scripts/import-demo-blog-posts.ts`. The importer creates missing posts as drafts and skips existing slugs, so it can be re-run without publishing or overwriting existing content. Keep approved production copy in the CMS and publish it there only after review.
 
-The `content` field supports paragraphs with optional inline links, level-two and level-three headings, ordered and unordered lists, quotations, code blocks, images with captions, and tables. Heading IDs and the table of contents are generated from heading text. If an author is not available, omit `author` rather than adding placeholder attribution.
+Use a stable, lowercase slug, a real publication date, an accurate cover image and alt description, and final excerpt and article copy. The `content` field supports paragraphs, links, level-two and level-three headings, lists, quotations, code blocks, images with captions, and tables. Heading IDs and the table of contents are generated from heading text. Omit author attribution when a real author is not available.
 
-Keep new real articles in `draft` until their content and imagery are approved. The separate demo articles are visibly marked and appear during local development. Production builds exclude them unless `BLOG_DEMO_CONTENT=true` is set.
+Blog media is currently saved under `public/uploads/` and referenced from database records by URL. Those files are tracked in Git today; this local filesystem storage is not durable or shared across instances on serverless hosting. Review the storage decision in `docs/HANDOVER.md` before deployment.

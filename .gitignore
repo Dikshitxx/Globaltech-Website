@@ -42,6 +42,17 @@ yarn-error.log*
 *.db
 *.sqlite
 *.sqlite3
+*.dump
+*.dump.gz
+*.bak
+*.bak.gz
+*.backup
+*.backup.gz
+*.sql.gz
+*.tmp
+*.temp
+*.swp
+*~
 
 # env files (keep secrets local; commit only the example)
 .env*

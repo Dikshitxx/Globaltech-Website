@@ -1,14 +1,16 @@
 import "dotenv/config";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "../generated/prisma/client";
+import type { PrismaClient } from "../generated/prisma/client";
+import { createPrismaClient } from "../lib/create-prisma-client.js";
+import { databaseProvider } from "../lib/database-provider.js";
 import { services } from "../data/services";
 
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) throw new Error("DATABASE_URL must be configured.");
 
-const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
+const prisma = createPrismaClient(connectionString) as unknown as PrismaClient;
+const provider = databaseProvider(connectionString);
 const slugify = (value: string) => String(value).toLowerCase().trim().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const migrationPath = path.join(
   process.cwd(),
@@ -20,8 +22,9 @@ const migrationPath = path.join(
 );
 
 async function main() {
-  const sql = await readFile(migrationPath, "utf8");
-  const statements = sql.split(";").map((statement) => statement.trim()).filter(Boolean);
+  const statements = provider === "postgresql"
+    ? (await readFile(migrationPath, "utf8")).split(";").map((statement) => statement.trim()).filter(Boolean)
+    : [];
 
   await prisma.$transaction(async (tx) => {
     for (const statement of statements) await tx.$executeRawUnsafe(statement);
@@ -48,6 +51,11 @@ async function main() {
           imageAlt: service.imageAlt,
           href: `/services/${service.slug}`,
           chips: service.chips,
+          features: [],
+          benefits: [],
+          useCases: [],
+          idealFor: [],
+          highlights: [],
           published: true,
           publishedAt: new Date(),
           featured: true,
